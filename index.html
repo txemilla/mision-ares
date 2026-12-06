@@ -8,7 +8,7 @@
 </style>
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.4</small></header>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.5</small></header>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img src="images/hangar.png" alt="Gran hangar con cuatro naves de la expedición ARES">
@@ -24,6 +24,7 @@
 </section>
 </main>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 <audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
 <dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p>&gt; NAVE: ARES-01<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
@@ -51,6 +52,17 @@ function backToHangar(){document.body.classList.remove('in-bridge'); switchScene
 function openConsole(){document.getElementById('terminal').showModal();}
 const sounds={hangar:document.getElementById('hangarAudio'),bridge:document.getElementById('bridgeAudio')};
 let audioOn=false, currentScene='hangar', volume=.35, transition=0;
+function audioStatus(message){document.getElementById('audioStatus').textContent=message;}
+for(const [scene,a] of Object.entries(sounds)){
+ a.addEventListener('error',()=>audioStatus('ERROR: No se encuentra el archivo de audio de '+(scene==='hangar'?'hangar':'puente')+'. Revisa el nombre en GitHub.'));
+}
+function playScene(a){
+ const promise=a.play();
+ if(promise && promise.catch)promise.catch(err=>{
+  audioStatus('No se pudo reproducir el sonido: '+err.message+'. Pulsa ACTIVAR SONIDO de nuevo.');
+  console.error('ARES audio:',a.src,err);
+ });
+}
 function updateButton(){document.getElementById('audioToggle').textContent=audioOn?'🔇 SILENCIAR':'▶ ACTIVAR SONIDO';}
 function changeVolume(v){volume=Number(v)/100;if(audioOn){sounds[currentScene].volume=volume;}}
 function fadeTo(scene){
@@ -58,9 +70,10 @@ function fadeTo(scene){
  const old=sounds[currentScene], next=sounds[scene];
  currentScene=scene;
  if(!audioOn)return;
- if(old===next){next.volume=volume;next.play().catch(err=>console.warn("No se pudo reproducir el audio:",err));return;}
+ audioStatus(scene==='hangar'?'Ambiente: hangar':'Ambiente: puente de mando');
+ if(old===next){next.volume=volume;playScene(next);return;}
  next.volume=0;
- next.play().catch(err=>console.warn("No se pudo reproducir el audio:",err));
+ playScene(next);
  let step=0; const oldVolume=old.volume;
  transition=setInterval(()=>{
   step++;const f=Math.min(step/20,1);
@@ -73,8 +86,8 @@ function switchScene(scene){fadeTo(scene);}
 function toggleAudio(){
  clearInterval(transition);
  audioOn=!audioOn;
- if(audioOn){const a=sounds[currentScene];a.volume=volume;a.play().catch(err=>{audioOn=false;updateButton();alert("No se pudo reproducir el sonido. Comprueba los archivos de la carpeta audio. "+err.message);});}
- else {Object.values(sounds).forEach(a=>a.pause());}
+ if(audioOn){const a=sounds[currentScene];a.volume=volume;audioStatus(currentScene==='hangar'?'Ambiente: hangar':'Ambiente: puente de mando');playScene(a);}
+ else {Object.values(sounds).forEach(a=>a.pause());audioStatus('Sonido desactivado');}
  updateButton();
 }
 </script>
