@@ -8,7 +8,7 @@
 </style>
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.2</small></header>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.3</small></header>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img src="images/hangar.png" alt="Gran hangar con cuatro naves de la expedición ARES">
@@ -24,8 +24,8 @@
 </section>
 </main>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
-<audio id="hangarAudio" src="audio/hangar.mp3" loop preload="auto"></audio>
-<audio id="bridgeAudio" src="audio/puente.mp3" loop preload="auto"></audio>
+<audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
+<audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
 <dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-01<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
 <script>
 function enterShip(){document.body.classList.add('in-bridge'); switchScene('bridge');}
@@ -40,9 +40,9 @@ function fadeTo(scene){
  const old=sounds[currentScene], next=sounds[scene];
  currentScene=scene;
  if(!audioOn)return;
- if(old===next){next.volume=volume;next.play().catch(()=>{});return;}
+ if(old===next){next.volume=volume;next.play().catch(err=>console.warn("No se pudo reproducir el audio:",err));return;}
  next.volume=0;
- next.play().catch(()=>{});
+ next.play().catch(err=>console.warn("No se pudo reproducir el audio:",err));
  let step=0; const oldVolume=old.volume;
  transition=setInterval(()=>{
   step++;const f=Math.min(step/20,1);
@@ -55,7 +55,7 @@ function switchScene(scene){fadeTo(scene);}
 function toggleAudio(){
  clearInterval(transition);
  audioOn=!audioOn;
- if(audioOn){const a=sounds[currentScene];a.volume=volume;a.play().catch(()=>{audioOn=false;updateButton();});}
+ if(audioOn){const a=sounds[currentScene];a.volume=volume;a.play().catch(err=>{audioOn=false;updateButton();alert("No se pudo reproducir el sonido. Comprueba los archivos de la carpeta audio. "+err.message);});}
  else {Object.values(sounds).forEach(a=>a.pause());}
  updateButton();
 }
