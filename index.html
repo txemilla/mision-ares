@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARES — Prueba de navegación</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050807;color:#9af7a6;font-family:Consolas,'Courier New',monospace}header{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:#08100c;border-bottom:1px solid #31523a}header small{color:#7b9b80}main{max-width:1500px;margin:auto}.scene{position:relative;width:100%;aspect-ratio:16/9;background:#080e0b;overflow:hidden}.scene img{width:100%;height:100%;object-fit:contain;display:block}.hotspot{position:absolute;background:transparent;border:0;cursor:pointer;outline-offset:-3px}.hotspot:hover{background:rgba(130,255,140,.09);outline:1px solid rgba(140,255,150,.25)}.hotspot:focus-visible{outline:2px solid #aaffb5;background:rgba(130,255,140,.12)}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}button.action{background:#102317;color:#a6f7b0;border:1px solid #4a8255;border-radius:4px;padding:10px 15px;cursor:pointer;font:inherit}.action:hover{background:#1b3c27}.help{font-size:13px;color:#a3b7a5}dialog{border:1px solid #4e985d;background:#020a04;color:#9af7a6;max-width:min(540px,90vw);box-shadow:0 0 35px #000;padding:22px;font:inherit}dialog::backdrop{background:#000b}dialog h2{margin-top:0;font-size:18px}dialog p{line-height:1.6}#bridge{display:none}body.in-bridge #hangar{display:none}body.in-bridge #bridge{display:block}.status{margin-left:auto;color:#6aa878;font-size:12px}
+</style>
+</head>
+<body>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.1</small></header>
+<main>
+<section id="hangar" aria-label="Hangar de las naves ARES">
+<div class="scene"><img src="images/hangar.png" alt="Gran hangar con cuatro naves de la expedición ARES">
+<button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-01" title="Embarcar en ARES-01"></button>
+</div>
+<div class="toolbar"><span class="help">Haz clic en la nave ARES-01 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
+</section>
+<section id="bridge" aria-label="Puente de mando de ARES-01">
+<div class="scene"><img src="images/puente.png" alt="Puente de mando retrofuturista de la nave ARES">
+<button class="hotspot" style="left:30%;top:29%;width:42%;height:43%" onclick="openConsole()" aria-label="Abrir consola central de MAIA" title="Consola MAIA"></button>
+</div>
+<div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-01 · PUENTE</span></div>
+</section>
+</main>
+<dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-01<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
+<script>
+function enterShip(){document.body.classList.add('in-bridge');}
+function backToHangar(){document.body.classList.remove('in-bridge');}
+function openConsole(){document.getElementById('terminal').showModal();}
+</script>
+</body></html>
