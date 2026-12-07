@@ -5,10 +5,12 @@
 <title>ARES — Prueba de navegación</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050807;color:#9af7a6;font-family:Consolas,'Courier New',monospace}header{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:#08100c;border-bottom:1px solid #31523a}header small{color:#7b9b80}main{max-width:1500px;margin:auto}.scene{position:relative;width:100%;aspect-ratio:16/9;background:#080e0b;overflow:hidden}.scene img{width:100%;height:100%;object-fit:contain;display:block}.hotspot{position:absolute;background:transparent;border:0;cursor:pointer;outline-offset:-3px}.hotspot:hover{background:rgba(130,255,140,.09);outline:1px solid rgba(140,255,150,.25)}.hotspot:focus-visible{outline:2px solid #aaffb5;background:rgba(130,255,140,.12)}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}button.action{background:#102317;color:#a6f7b0;border:1px solid #4a8255;border-radius:4px;padding:10px 15px;cursor:pointer;font:inherit}.action:hover{background:#1b3c27}.help{font-size:13px;color:#a3b7a5}dialog{border:1px solid #4e985d;background:#020a04;color:#9af7a6;max-width:min(540px,90vw);box-shadow:0 0 35px #000;padding:22px;font:inherit}dialog::backdrop{background:#000b}dialog h2{margin-top:0;font-size:18px}dialog p{line-height:1.6}#bridge{display:none}body.in-bridge #hangar{display:none}body.in-bridge #bridge{display:block}.status{margin-left:auto;color:#6aa878;font-size:12px}.access-field{width:100%;padding:12px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;font:inherit;letter-spacing:2px}.access-error{color:#ff8585;min-height:1.4em}.access-actions{display:flex;gap:12px;flex-wrap:wrap}
+#engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:2/1}
 </style>
+<link rel="stylesheet" href="energia.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.5</small></header>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.7</small></header>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img src="images/hangar.png" alt="Gran hangar con cuatro naves de la expedición ARES">
@@ -20,15 +22,28 @@
 <div class="scene"><img src="images/puente.png" alt="Puente de mando retrofuturista de la nave ARES">
 <button class="hotspot" style="left:30%;top:29%;width:42%;height:43%" onclick="openConsole()" aria-label="Abrir consola central de MAIA" title="Consola MAIA"></button>
 </div>
-<div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-01 · PUENTE</span></div>
+<div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><button class="action" onclick="goEngineering()">IR A INGENIERÍA</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-01 · PUENTE</span></div>
+</section>
+<section id="engineering" aria-label="Ingeniería de ARES-01">
+<div class="scene"><img src="images/ingenieria.webp" alt="Compartimento de ingeniería con consolas de control y maquinaria">
+<button class="hotspot" style="left:13%;top:47%;width:43%;height:28%" onclick="openEnergy()" aria-label="Abrir terminal energético" title="Control energético"></button>
+<button class="hotspot" style="left:79%;top:40%;width:13%;height:24%" onclick="goBridge()" aria-label="Regresar al puente" title="Salida hacia el puente"></button>
+</div><div class="toolbar"><button class="action" onclick="goBridge()">← Volver al puente</button><span class="help">Haz clic en las consolas verdes para consultar el sistema energético.</span><span class="status">ARES-01 · INGENIERÍA</span></div>
 </section>
 </main>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 <audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
+<audio id="engineeringAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p>&gt; NAVE: ARES-01<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
 <dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-01<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
+<dialog id="energyTerminal" aria-labelledby="energyTitle">
+<header class="energy-header"><div><small>ARES-01 // INGENIERÍA</small><h2 id="energyTitle">CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
+<p class="energy-notice">MODO PRUEBA · DATOS PROVISIONALES · SIN SIMULACIÓN ACTIVA</p>
+<div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
+</dialog>
+<script src="energia.js"></script>
 <script>
 function enterShip(){
  document.getElementById('accessCode').value='';
@@ -48,13 +63,15 @@ function validateAccess(event){
  document.body.classList.add('in-bridge');
  switchScene('bridge');
 }
-function backToHangar(){document.body.classList.remove('in-bridge'); switchScene('hangar');}
+function backToHangar(){document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');}
+function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');switchScene('engineering');}
+function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');}
 function openConsole(){document.getElementById('terminal').showModal();}
-const sounds={hangar:document.getElementById('hangarAudio'),bridge:document.getElementById('bridgeAudio')};
+const sounds={engineering:document.getElementById('engineeringAudio'),hangar:document.getElementById('hangarAudio'),bridge:document.getElementById('bridgeAudio')};
 let audioOn=false, currentScene='hangar', volume=.35, transition=0;
 function audioStatus(message){document.getElementById('audioStatus').textContent=message;}
 for(const [scene,a] of Object.entries(sounds)){
- a.addEventListener('error',()=>audioStatus('ERROR: No se encuentra el archivo de audio de '+(scene==='hangar'?'hangar':'puente')+'. Revisa el nombre en GitHub.'));
+ a.addEventListener('error',()=>audioStatus('ERROR: No se encuentra el archivo de audio de '+({hangar:'hangar',bridge:'puente',engineering:'ingeniería'}[scene])+'. Revisa el nombre en GitHub.'));
 }
 function playScene(a){
  const promise=a.play();
@@ -65,12 +82,14 @@ function playScene(a){
 }
 function updateButton(){document.getElementById('audioToggle').textContent=audioOn?'🔇 SILENCIAR':'▶ ACTIVAR SONIDO';}
 function changeVolume(v){volume=Number(v)/100;if(audioOn){sounds[currentScene].volume=volume;}}
+function sceneLabel(scene){return {hangar:"Ambiente: hangar",bridge:"Ambiente: puente de mando",engineering:"Ambiente: ingeniería (provisional)"}[scene];}
 function fadeTo(scene){
  clearInterval(transition);
  const old=sounds[currentScene], next=sounds[scene];
  currentScene=scene;
+ for(const a of Object.values(sounds))if(a!==old && a!==next)a.pause();
  if(!audioOn)return;
- audioStatus(scene==='hangar'?'Ambiente: hangar':'Ambiente: puente de mando');
+ audioStatus(sceneLabel(scene));
  if(old===next){next.volume=volume;playScene(next);return;}
  next.volume=0;
  playScene(next);
@@ -86,7 +105,7 @@ function switchScene(scene){fadeTo(scene);}
 function toggleAudio(){
  clearInterval(transition);
  audioOn=!audioOn;
- if(audioOn){const a=sounds[currentScene];a.volume=volume;audioStatus(currentScene==='hangar'?'Ambiente: hangar':'Ambiente: puente de mando');playScene(a);}
+ if(audioOn){const a=sounds[currentScene];a.volume=volume;audioStatus(sceneLabel(currentScene));playScene(a);}
  else {Object.values(sounds).forEach(a=>a.pause());audioStatus('Sonido desactivado');}
  updateButton();
 }
