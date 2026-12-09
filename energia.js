@@ -1,22 +1,18 @@
 'use strict';
-// Datos de demostración, no estados de una nave ni parámetros aprobados.
-const energyMenus = [
- ['Estado general', [['Generación eléctrica','30 kW'],['Demanda simultánea','25 kW'],['Margen antes de pérdidas','5 kW'],['Modo operativo','Sin simulación']], 'Valores ilustrativos de la documentación v0.2.'],
- ['Generación', [['Fuente principal','Reactor de fisión'],['Potencia térmica','100 kW'],['Rendimiento','30 %'],['Potencia eléctrica','30 kW'],['Calor de conversión','70 kW']], 'Potencias y rendimiento provisionales.'],
- ['Distribución', [['Red A','Principal redundante'],['Red B','Principal redundante'],['Red E','Emergencia'],['Límites y rutas','Pendientes']], 'Sin conmutación operativa en esta versión.'],
- ['Consumidores', [['Generación de oxígeno','3 kW'],['Eliminación de CO₂','2 kW'],['Ventilación','1 kW'],['Reciclaje de agua','2 kW'],['Refrigeración del reactor','2 kW'],['Control térmico','2 kW'],['MAIA y ordenadores','2 kW'],['Navegación','1 kW'],['Comunicaciones','2 kW'],['Iluminación','1 kW'],['Laboratorio','3 kW'],['Cocina','2 kW'],['Auxiliares','2 kW'],['Total','25 kW']], 'Inventario provisional. No representa consumos medidos.'],
- ['Baterías', [['Capacidad','Pendiente'],['Estado de carga','Sin datos'],['Potencia máxima','Pendiente']], 'Respaldo inmediato y recargable.'],
- ['Pilas de combustible', [['Reactivos','H₂ y O₂'],['Depósitos','Independientes'],['Potencia nominal','Pendiente'],['Reservas','Pendientes']], 'Respaldo prolongado.'],
- ['Histórico', [['Telemetría','Sin registros']], 'Disponible cuando se conecte el motor de simulación.'],
- ['Incidencias', [['Registro de alarmas','Sin simulación']], 'No se han activado incidencias.']
-];
-function showEnergyMenu(index){
- const [name,rows,note]=energyMenus[index];
- const panel=document.getElementById('energyPanel');
- const title=document.createElement('h3');title.textContent=name;
- const table=document.createElement('table');table.setAttribute('aria-label',name);
- for(const [label,value] of rows){const tr=table.insertRow();const th=document.createElement('th');th.scope='row';th.style.textAlign='left';th.style.fontWeight='normal';th.textContent=label;tr.append(th);const td=tr.insertCell();td.textContent=value;if(/Pendiente|Sin datos|Sin simulación/.test(value))td.className='pending';}
- const p=document.createElement('p');p.textContent=note;panel.replaceChildren(title,table,p);
- [...document.getElementById('energyNav').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
-}
-function openEnergy(){const nav=document.getElementById('energyNav');if(!nav.children.length){energyMenus.forEach(([name],i)=>{const b=document.createElement('button');b.type='button';b.className='action';b.textContent=String(i+1).padStart(2,'0')+' · '+name;b.addEventListener('click',()=>showEnergyMenu(i));nav.append(b);});}showEnergyMenu(0);document.getElementById('energyTerminal').showModal();}
+const energyMenus=['Estado general','Generación','Distribución','Consumidores','Baterías','Pilas de combustible','Histórico','Incidencias'];
+let ship=null, remote=null; let selected=0;
+async function loadEnergy(){const panel=document.getElementById("energyPanel");panel.textContent="Consultando ARES-00…";try{const response=await fetch("https://ares-motor.morales-chema.workers.dev/api/naves/ARES-00/balance",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);remote=await response.json();ship=remote.energia.estado;showEnergyMenu(selected);}catch(e){remote=null;panel.textContent="Servidor no disponible: "+e.message;const b=document.createElement("button");b.className="action";b.textContent="Reintentar";b.onclick=loadEnergy;panel.append(b);}}
+const kw=n=>n.toFixed(2)+' kW', kg=n=>n.toFixed(2)+' kg', kwh=n=>n.toFixed(2)+' kWh';
+function showEnergyMenu(index){selected=index;if(!remote)return;const r=remote.balance, name=energyMenus[index], panel=document.getElementById('energyPanel');const rows=[
+[['Tiempo de misión','Día '+(1+Math.floor(ship.hours/24))+' · '+(ship.hours%24).toFixed(2)+' h'],['Tripulación',ship.profile==='H'?'HIBERNACIÓN':'DESPIERTA'],['Generación',kw(r.gen)],['Demanda',kw(r.demand)],['Suministro',kw(r.served)],['Déficit',kw(r.deficit)],['Margen nominal reactor',kw(ship.reactor?remote.parametros.REACTOR_PE_MAX-r.gen:0)],['Perfil',r.profile],['Estado',!ship.reactor?'EMERGENCIA':r.deficit||Object.values(ship.tripped).some(Boolean)?'DEGRADADO':ship.recovering&&ship.banks.some(e=>e<remote.parametros.BAT_CAPACIDAD)?'RECUPERACIÓN':'NORMAL']],
+[['Potencia térmica',kw(r.thermal)],['Potencia eléctrica',kw(r.gen)],['Rendimiento',(remote.parametros.REACTOR_RENDIMIENTO*100)+' %'],['Calor de conversión',kw(r.waste)],['Calor recuperado estimado',kw(r.recovered)],['Excedente eléctrico',kw(r.excess)]],
+Object.entries(r.network).map(([k,v])=>['Red '+k,kw(v)+' / '+remote.parametros['RED_'+k+'_MAX']+' kW · '+(ship.tripped[k]?'PROTECCIÓN ACTIVA':'Disponible')]),
+r.rows.sort((a,b)=>a.id-b.id).map(l=>[l.name,kw(l.served)+' / '+kw(l.requested)+' · '+l.route]),
+[...ship.banks.map((e,i)=>['Banco '+(i+1),kwh(e)+' · '+(e/remote.parametros.BAT_CAPACIDAD*100).toFixed(1)+' %']),['Carga',kw(r.charge)],['Descarga',kw(r.discharge)]],
+[['Potencia',kw(r.fuel)],['H₂',kg(ship.h2)],['O₂',kg(ship.o2)],['Agua producida',kg(ship.water)]],
+ship.history.length?ship.history.map(x=>[x.time.toFixed(2)+' h',x.text]):[['Registro','Sin operaciones']],
+[['Reactor',ship.reactor?'Operativo':'EL-01 · pérdida de generación (prueba)'],['Déficit',kw(r.deficit)],['EL-02',Object.entries(ship.tripped).filter(x=>x[1]).map(x=>'Red '+x[0]).join(', ')||'Sin protección activa'],['MAIA',r.deficit?'Suministro insuficiente. Revisar telemetría.':Object.values(ship.tripped).some(Boolean)?'Protección de distribución activa.':'Sin alertas eléctricas']]][index];
+const title=document.createElement('h3');title.textContent=name;const table=document.createElement('table');for(const [label,value] of rows){const tr=table.insertRow();const th=document.createElement('th');th.scope='row';th.style.textAlign='left';th.style.fontWeight='normal';th.textContent=label;tr.append(th);tr.insertCell().textContent=value;}const p=document.createElement('p');p.textContent='Cálculo remoto de solo lectura · rutas provisionales · operaciones deshabilitadas hasta autenticación.';panel.replaceChildren(title,table,p);
+const refresh=document.createElement('button');refresh.className='action';refresh.textContent='Actualizar desde servidor';refresh.onclick=loadEnergy;panel.append(refresh);
+[...document.getElementById('energyNav').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));}
+function openEnergy(){const nav=document.getElementById('energyNav');if(!nav.children.length)energyMenus.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='action';b.textContent=String(i+1).padStart(2,'0')+' · '+name;b.onclick=()=>showEnergyMenu(i);nav.append(b);});selected=0;loadEnergy();document.getElementById('energyTerminal').showModal();}

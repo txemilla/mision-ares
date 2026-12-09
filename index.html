@@ -14,21 +14,21 @@
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img src="images/hangar.png" alt="Gran hangar con cuatro naves de la expedición ARES">
-<button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-01" title="Embarcar en ARES-01"></button>
+<button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-00" title="Embarcar en ARES-00"></button>
 </div>
-<div class="toolbar"><span class="help">Haz clic en la nave ARES-01 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
+<div class="toolbar"><span class="help">Haz clic en la nave ARES-00 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
 </section>
-<section id="bridge" aria-label="Puente de mando de ARES-01">
+<section id="bridge" aria-label="Puente de mando de ARES-00">
 <div class="scene"><img src="images/puente.png" alt="Puente de mando retrofuturista de la nave ARES">
 <button class="hotspot" style="left:30%;top:29%;width:42%;height:43%" onclick="openConsole()" aria-label="Abrir consola central de MAIA" title="Consola MAIA"></button>
 </div>
-<div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><button class="action" onclick="goEngineering()">IR A INGENIERÍA</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-01 · PUENTE</span></div>
+<div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><button class="action" onclick="goEngineering()">IR A INGENIERÍA</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-00 · PUENTE</span></div>
 </section>
-<section id="engineering" aria-label="Ingeniería de ARES-01">
+<section id="engineering" aria-label="Ingeniería de ARES-00">
 <div class="scene"><img src="images/ingenieria.webp" alt="Compartimento de ingeniería con consolas de control y maquinaria">
 <button class="hotspot" style="left:13%;top:47%;width:43%;height:28%" onclick="openEnergy()" aria-label="Abrir terminal energético" title="Control energético"></button>
 <button class="hotspot" style="left:79%;top:40%;width:13%;height:24%" onclick="goBridge()" aria-label="Regresar al puente" title="Salida hacia el puente"></button>
-</div><div class="toolbar"><button class="action" onclick="goBridge()">← Volver al puente</button><span class="help">Haz clic en las consolas verdes para consultar el sistema energético.</span><span class="status">ARES-01 · INGENIERÍA</span></div>
+</div><div class="toolbar"><button class="action" onclick="goBridge()">← Volver al puente</button><span class="help">Haz clic en las consolas verdes para consultar el sistema energético.</span><span class="status">ARES-00 · INGENIERÍA</span></div>
 </section>
 </main>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
@@ -36,13 +36,14 @@
 <audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
 <audio id="engineeringAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
-<dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p>&gt; NAVE: ARES-01<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
-<dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-01<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
+<dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p>&gt; NAVE: ARES-00<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
+<dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-00<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
 <dialog id="energyTerminal" aria-labelledby="energyTitle">
-<header class="energy-header"><div><small>ARES-01 // INGENIERÍA</small><h2 id="energyTitle">CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
-<p class="energy-notice">MODO PRUEBA · DATOS PROVISIONALES · SIN SIMULACIÓN ACTIVA</p>
+<header class="energy-header"><div><small>ARES-00 // INGENIERÍA</small><h2 id="energyTitle">CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
+<p class="energy-notice">MODO PRUEBA REMOTA · MOTOR v0.8.3 · SOLO LECTURA</p>
 <div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
 </dialog>
+
 <script src="energia.js"></script>
 <script>
 function enterShip(){
