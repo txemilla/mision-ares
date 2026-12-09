@@ -40,11 +40,11 @@
 <dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-00<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
 <dialog id="energyTerminal" aria-labelledby="energyTitle">
 <header class="energy-header"><div><small>ARES-00 // INGENIERÍA</small><h2 id="energyTitle">CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
-<p class="energy-notice">MODO PRUEBA REMOTA · MOTOR v0.8.3 · SOLO LECTURA</p>
+<p class="energy-notice">MODO PRUEBA REMOTA · MOTOR v0.8.4 · SOLO LECTURA</p>
 <div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
 </dialog>
 
-<script src="energia.js"></script>
+<script src="energia.js?v=0.8.4"></script>
 <script>
 function enterShip(){
  document.getElementById('accessCode').value='';
