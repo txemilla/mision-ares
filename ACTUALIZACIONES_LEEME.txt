@@ -1,10 +1,7 @@
-ARES — SISTEMA DE VERSIONES 2026.12.20.1
+ARES publicación 2026.12.20.2
 
-1. Subir TODOS los archivos de esta carpeta a la RAÍZ del repositorio (no subir la carpeta mision-ares-main como subcarpeta).
-2. Eliminar del repositorio los antiguos .webp, energia.css y energia.js sin huella, una vez comprobada la publicación.
-3. Esperar a que GitHub Pages termine su despliegue (Actions / Pages).
-4. Abrir la dirección habitual añadiendo ?release=2026.12.20.1 al final (o &release= si ya tiene ?).
-5. En siguientes versiones cambiar la versión de version.json, index.html y los nombres con huella de los archivos que cambien.
-6. El botón BUSCAR ACTUALIZACIÓN solicita version.json sin caché y recarga con una URL nueva.
+Corrección: las cuatro vistas de Ingeniería se escalan al alto disponible del navegador, manteniendo proporciones y alineación de zonas clicables.
+Se conserva la navegación, imágenes, motor energético y audio.
 
-NOTA: GitHub Pages no permite controlar las cabeceras HTTP del HTML mediante este ZIP. Las etiquetas meta no sustituyen las cabeceras del servidor; por eso el parámetro release y las huellas son la protección principal. Si hay un service worker registrado de una versión anterior, puede requerir desregistrarlo manualmente.
+Copiar estos archivos sobre la raíz del repositorio local (sin borrar .git), Commit y Sync Changes.
+Comprobar: https://txemilla.github.io/mision-ares/?release=2026.12.20.2

@@ -2,19 +2,30 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.20.1</title>
+<title>ARES — Prueba de navegación · 2026.12.20.2</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050807;color:#9af7a6;font-family:Consolas,'Courier New',monospace}header{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:#08100c;border-bottom:1px solid #31523a}header small{color:#7b9b80}main{max-width:1500px;margin:auto}.scene{position:relative;width:100%;aspect-ratio:16/9;background:#080e0b;overflow:hidden}.scene img{width:100%;height:100%;object-fit:contain;display:block}.hotspot{position:absolute;background:transparent;border:0;cursor:pointer;outline-offset:-3px}.hotspot:hover{background:rgba(130,255,140,.09);outline:1px solid rgba(140,255,150,.25)}.hotspot:focus-visible{outline:2px solid #aaffb5;background:rgba(130,255,140,.12)}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}button.action{background:#102317;color:#a6f7b0;border:1px solid #4a8255;border-radius:4px;padding:10px 15px;cursor:pointer;font:inherit}.action:hover{background:#1b3c27}.help{font-size:13px;color:#a3b7a5}dialog{border:1px solid #4e985d;background:#020a04;color:#9af7a6;max-width:min(540px,90vw);box-shadow:0 0 35px #000;padding:22px;font:inherit}dialog::backdrop{background:#000b}dialog h2{margin-top:0;font-size:18px}dialog p{line-height:1.6}#bridge{display:none}body.in-bridge #hangar{display:none}body.in-bridge #bridge{display:block}.status{margin-left:auto;color:#6aa878;font-size:12px}.access-field{width:100%;padding:12px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;font:inherit;letter-spacing:2px}.access-error{color:#ff8585;min-height:1.4em}.access-actions{display:flex;gap:12px;flex-wrap:wrap}
 #engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:1672/941}#engineering .scene img{object-fit:fill}#engineering .scene[data-view="2"]{aspect-ratio:1774/887}#engineering .scene[data-view="3"]{aspect-ratio:1448/1086}#engineering .scene[data-view="4"]{aspect-ratio:1672/941}.view-controls{display:flex;flex-wrap:wrap;gap:8px}.view-controls .action[aria-current="true"]{border-color:#b6ffbd;background:#21432b}.view-info{min-width:100%;font-size:13px;color:#a3b7a5}.hotspot:hover{background:rgba(130,255,140,.035);outline:1px solid rgba(140,255,150,.25)}
+
+/* ARES: encaje de Ingeniería en la altura útil del navegador.
+   Las zonas interactivas comparten el mismo contenedor escalado. */
+body.in-engineering #engineering{display:flex;flex-direction:column;align-items:center;width:100%}
+#engineering #engineeringScene{flex:none;max-width:100%;margin-inline:auto}
+#engineering #engineeringScene img{width:100%;height:100%;display:block}
+#engineering #engineeringScene #engineeringHotspots{position:absolute;inset:0}
+#engineering>.toolbar{width:100%;padding:8px 12px;gap:7px;justify-content:center}
+#engineering .view-info{margin:2px 0;line-height:1.25;text-align:center}
+#engineering .view-controls{justify-content:center}
+#engineering .view-controls .action{padding:7px 10px}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.1</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.2</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.2</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img src="images/hangar.70c969dec546.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
@@ -61,7 +72,7 @@
 
 <script src="energia.e29a0f84f0da.js"></script>
 <script>
-const ARES_RELEASE='2026.12.20.1';
+const ARES_RELEASE='2026.12.20.2';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -123,6 +134,29 @@ const engineeringViews={
   {x:1,y:74,w:17,h:22,label:'Volver a la entrada de Ingeniería',view:1}
  ]}
 };
+
+/** Ajusta toda la escena (imagen y hotspots) sin deformarla ni desplazarlos. */
+function fitEngineeringScene(){
+ if(!document.body.classList.contains('in-engineering'))return;
+ const scene=document.getElementById('engineeringScene');
+ const img=document.getElementById('engineeringImage');
+ const section=document.getElementById('engineering');
+ const toolbar=section.querySelector(':scope > .toolbar');
+ const audioToolbar=document.getElementById('audioToggle')?.closest('.toolbar');
+ const audioStatus=document.getElementById('audioStatus');
+ const naturalWidth=Number(img.getAttribute('width'))||1672;
+ const naturalHeight=Number(img.getAttribute('height'))||941;
+ const ratio=naturalWidth/naturalHeight;
+ const top=scene.getBoundingClientRect().top;
+ const footerHeight=(audioToolbar?.getBoundingClientRect().height||0)+(audioStatus?.getBoundingClientRect().height||0);
+ const availableHeight=Math.max(140,window.innerHeight-top-toolbar.getBoundingClientRect().height-footerHeight-22);
+ const width=Math.min(section.clientWidth,availableHeight*ratio);
+ scene.style.width=width+'px';
+ scene.style.height=(width/ratio)+'px';
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitEngineeringScene));
+window.addEventListener('orientationchange',()=>requestAnimationFrame(fitEngineeringScene));
+
 function showEngineeringView(view){
  const config=engineeringViews[view];if(!config)return;
  const scene=document.getElementById('engineeringScene');
@@ -141,6 +175,7 @@ function showEngineeringView(view){
  });
  document.querySelectorAll('[data-engineering-view]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.engineeringView===String(view))));
  document.getElementById('engineeringHint').textContent=config.hint;
+ requestAnimationFrame(fitEngineeringScene);
 }
 showEngineeringView(1);
 
