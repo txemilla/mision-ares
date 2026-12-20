@@ -1,0 +1,4 @@
+ARES v0.4 — Publicación 2026.12.20.3
+Encaje proporcional de escenas en hangar, puente e Ingeniería.
+No se han modificado los recursos energéticos, imágenes ni sonidos.
+Subir archivos a la raíz del repositorio y sincronizar con GitHub.

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.20.2</title>
+<title>ARES — Prueba de navegación · 2026.12.20.3</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -20,21 +20,31 @@ body.in-engineering #engineering{display:flex;flex-direction:column;align-items:
 #engineering .view-info{margin:2px 0;line-height:1.25;text-align:center}
 #engineering .view-controls{justify-content:center}
 #engineering .view-controls .action{padding:7px 10px}
+
+/* ARES v0.4: un único encaje proporcional para todas las escenas.
+   El contenedor de cada imagen también contiene sus hotspots. */
+#hangar,#bridge{width:100%;flex-direction:column;align-items:center}
+body:not(.in-bridge):not(.in-engineering) #hangar{display:flex}
+body.in-bridge #bridge{display:flex}
+#hangar>.scene,#bridge>.scene{flex:none;max-width:100%;margin-inline:auto}
+#hangar>.scene img,#bridge>.scene img{object-fit:fill}
+#hangar>.toolbar,#bridge>.toolbar{width:100%;padding:8px 12px;gap:8px;justify-content:center}
+#hangar .status,#bridge .status{margin-left:0}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.2</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.2</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.3</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.3</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
-<div class="scene"><img src="images/hangar.70c969dec546.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
+<div class="scene"><img width="1672" height="941" src="images/hangar.70c969dec546.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
 <button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-00" title="Embarcar en ARES-00"></button>
 </div>
 <div class="toolbar"><span class="help">Haz clic en la nave ARES-00 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
 </section>
 <section id="bridge" aria-label="Puente de mando de ARES-00">
-<div class="scene"><img src="images/puente.7f39ebbb0ad4.webp" alt="Puente de mando retrofuturista de la nave ARES">
+<div class="scene"><img width="1774" height="887" src="images/puente.7f39ebbb0ad4.webp" alt="Puente de mando retrofuturista de la nave ARES">
 <button class="hotspot" style="left:30%;top:29%;width:42%;height:43%" onclick="openConsole()" aria-label="Abrir consola central de MAIA" title="Consola MAIA"></button>
 </div>
 <div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><button class="action" onclick="goEngineering()">IR A INGENIERÍA</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-00 · PUENTE</span></div>
@@ -72,7 +82,7 @@ body.in-engineering #engineering{display:flex;flex-direction:column;align-items:
 
 <script src="energia.e29a0f84f0da.js"></script>
 <script>
-const ARES_RELEASE='2026.12.20.2';
+const ARES_RELEASE='2026.12.20.3';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -105,10 +115,11 @@ function validateAccess(event){
  document.getElementById('accessDialog').close();
  document.body.classList.add('in-bridge');
  switchScene('bridge');
+ requestAnimationFrame(fitAresScene);
 }
-function backToHangar(){document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');}
-function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');}
-function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');}
+function backToHangar(){document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
+function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
+function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
 function openConsole(){document.getElementById('terminal').showModal();}
 // Navegación local: solo cambia la vista; no modifica el estado de la simulación.
 const engineeringViews={
@@ -135,28 +146,32 @@ const engineeringViews={
  ]}
 };
 
-/** Ajusta toda la escena (imagen y hotspots) sin deformarla ni desplazarlos. */
-function fitEngineeringScene(){
- if(!document.body.classList.contains('in-engineering'))return;
- const scene=document.getElementById('engineeringScene');
- const img=document.getElementById('engineeringImage');
- const section=document.getElementById('engineering');
+/** Encaje común de todas las escenas: hangar, puente e Ingeniería.
+ * Imagen y zonas clicables permanecen en el mismo sistema de coordenadas. */
+function fitAresScene(){
+ const active=document.body.classList.contains('in-engineering')?'engineering':
+              document.body.classList.contains('in-bridge')?'bridge':'hangar';
+ const section=document.getElementById(active);
+ const scene=active==='engineering'?document.getElementById('engineeringScene'):section.querySelector('.scene');
+ const img=scene.querySelector('img');
  const toolbar=section.querySelector(':scope > .toolbar');
  const audioToolbar=document.getElementById('audioToggle')?.closest('.toolbar');
  const audioStatus=document.getElementById('audioStatus');
- const naturalWidth=Number(img.getAttribute('width'))||1672;
- const naturalHeight=Number(img.getAttribute('height'))||941;
+ const naturalWidth=Number(img.getAttribute('width'))||img.naturalWidth||1672;
+ const naturalHeight=Number(img.getAttribute('height'))||img.naturalHeight||941;
  const ratio=naturalWidth/naturalHeight;
  const top=scene.getBoundingClientRect().top;
  const footerHeight=(audioToolbar?.getBoundingClientRect().height||0)+(audioStatus?.getBoundingClientRect().height||0);
- const availableHeight=Math.max(140,window.innerHeight-top-toolbar.getBoundingClientRect().height-footerHeight-22);
- const width=Math.min(section.clientWidth,availableHeight*ratio);
+ const toolbarHeight=toolbar?.getBoundingClientRect().height||0;
+ const availableHeight=Math.max(80,window.innerHeight-top-toolbarHeight-footerHeight-18);
+ const width=Math.max(1,Math.min(section.clientWidth,availableHeight*ratio));
  scene.style.width=width+'px';
  scene.style.height=(width/ratio)+'px';
 }
-window.addEventListener('resize',()=>requestAnimationFrame(fitEngineeringScene));
-window.addEventListener('orientationchange',()=>requestAnimationFrame(fitEngineeringScene));
-
+function fitEngineeringScene(){fitAresScene();}
+window.addEventListener('resize',()=>requestAnimationFrame(fitAresScene));
+window.addEventListener('orientationchange',()=>requestAnimationFrame(fitAresScene));
+window.addEventListener('load',()=>requestAnimationFrame(fitAresScene));
 function showEngineeringView(view){
  const config=engineeringViews[view];if(!config)return;
  const scene=document.getElementById('engineeringScene');
@@ -178,6 +193,7 @@ function showEngineeringView(view){
  requestAnimationFrame(fitEngineeringScene);
 }
 showEngineeringView(1);
+requestAnimationFrame(fitAresScene);
 
 const sounds={engineering:document.getElementById('engineeringAudio'),hangar:document.getElementById('hangarAudio'),bridge:document.getElementById('bridgeAudio')};
 let audioOn=false, currentScene='hangar', volume=.35, transition=0;
