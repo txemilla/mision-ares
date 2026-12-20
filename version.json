@@ -1,0 +1,14 @@
+{
+  "version": "2026.12.20.1",
+  "published": "2026-12-20",
+  "assets": {
+    "energia.css": "energia.b076c81da569.css",
+    "energia.js": "energia.e29a0f84f0da.js",
+    "images/hangar.webp": "images/hangar.70c969dec546.webp",
+    "images/ingenieria.webp": "images/ingenieria.4dc5a77934d2.webp",
+    "images/ingenieria_vista02_consola_maia.webp": "images/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp",
+    "images/ingenieria_vista03_pilas_pem.webp": "images/ingenieria_vista03_pilas_pem.11ce63da592b.webp",
+    "images/ingenieria_vista04_pasarela.webp": "images/ingenieria_vista04_pasarela.b6bd694cafbc.webp",
+    "images/puente.webp": "images/puente.7f39ebbb0ad4.webp"
+  }
+}

@@ -1,0 +1,8 @@
+Vistas de Ingeniería incorporadas (WebP original, sin recomprimir):
+ingenieria.webp: Vista 01 Entrada, aprobada, sustituye imagen anterior; index.html la usa automáticamente.
+ingenieria_vista02_consola_maia.webp: Vista 02 Consola MAIA / taller (nombre descriptivo provisional).
+ingenieria_vista03_pilas_pem.webp: Vista 03 Pilas PEM.
+ingenieria_vista04_pasarela.webp: Vista 04 Pasarela de armarios.
+
+Las vistas 02-04 están disponibles como recursos pero aún NO enlazadas a navegación: falta definir puntos clicables y transiciones.
+No se han modificado HTML, JS, CSS ni WAV.

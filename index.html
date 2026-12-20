@@ -2,33 +2,48 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación</title>
+<title>ARES — Prueba de navegación · 2026.12.20.1</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050807;color:#9af7a6;font-family:Consolas,'Courier New',monospace}header{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:#08100c;border-bottom:1px solid #31523a}header small{color:#7b9b80}main{max-width:1500px;margin:auto}.scene{position:relative;width:100%;aspect-ratio:16/9;background:#080e0b;overflow:hidden}.scene img{width:100%;height:100%;object-fit:contain;display:block}.hotspot{position:absolute;background:transparent;border:0;cursor:pointer;outline-offset:-3px}.hotspot:hover{background:rgba(130,255,140,.09);outline:1px solid rgba(140,255,150,.25)}.hotspot:focus-visible{outline:2px solid #aaffb5;background:rgba(130,255,140,.12)}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}button.action{background:#102317;color:#a6f7b0;border:1px solid #4a8255;border-radius:4px;padding:10px 15px;cursor:pointer;font:inherit}.action:hover{background:#1b3c27}.help{font-size:13px;color:#a3b7a5}dialog{border:1px solid #4e985d;background:#020a04;color:#9af7a6;max-width:min(540px,90vw);box-shadow:0 0 35px #000;padding:22px;font:inherit}dialog::backdrop{background:#000b}dialog h2{margin-top:0;font-size:18px}dialog p{line-height:1.6}#bridge{display:none}body.in-bridge #hangar{display:none}body.in-bridge #bridge{display:block}.status{margin-left:auto;color:#6aa878;font-size:12px}.access-field{width:100%;padding:12px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;font:inherit;letter-spacing:2px}.access-error{color:#ff8585;min-height:1.4em}.access-actions{display:flex;gap:12px;flex-wrap:wrap}
-#engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:2/1}
+#engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:1672/941}#engineering .scene img{object-fit:fill}#engineering .scene[data-view="2"]{aspect-ratio:1774/887}#engineering .scene[data-view="3"]{aspect-ratio:1448/1086}#engineering .scene[data-view="4"]{aspect-ratio:1672/941}.view-controls{display:flex;flex-wrap:wrap;gap:8px}.view-controls .action[aria-current="true"]{border-color:#b6ffbd;background:#21432b}.view-info{min-width:100%;font-size:13px;color:#a3b7a5}.hotspot:hover{background:rgba(130,255,140,.035);outline:1px solid rgba(140,255,150,.25)}
 </style>
-<link rel="stylesheet" href="energia.css">
+<link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · v0.7</small></header>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.1</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
-<div class="scene"><img src="images/hangar.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
+<div class="scene"><img src="images/hangar.70c969dec546.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
 <button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-00" title="Embarcar en ARES-00"></button>
 </div>
 <div class="toolbar"><span class="help">Haz clic en la nave ARES-00 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
 </section>
 <section id="bridge" aria-label="Puente de mando de ARES-00">
-<div class="scene"><img src="images/puente.webp" alt="Puente de mando retrofuturista de la nave ARES">
+<div class="scene"><img src="images/puente.7f39ebbb0ad4.webp" alt="Puente de mando retrofuturista de la nave ARES">
 <button class="hotspot" style="left:30%;top:29%;width:42%;height:43%" onclick="openConsole()" aria-label="Abrir consola central de MAIA" title="Consola MAIA"></button>
 </div>
 <div class="toolbar"><button class="action" onclick="backToHangar()">← Volver al hangar</button><button class="action" onclick="goEngineering()">IR A INGENIERÍA</button><span class="help">Haz clic en las pantallas centrales para abrir MAIA.</span><span class="status">ARES-00 · PUENTE</span></div>
 </section>
 <section id="engineering" aria-label="Ingeniería de ARES-00">
-<div class="scene"><img src="images/ingenieria.webp" alt="Compartimento de ingeniería con consolas de control y maquinaria">
-<button class="hotspot" style="left:13%;top:47%;width:43%;height:28%" onclick="openEnergy()" aria-label="Abrir terminal energético" title="Control energético"></button>
-<button class="hotspot" style="left:79%;top:40%;width:13%;height:24%" onclick="goBridge()" aria-label="Regresar al puente" title="Salida hacia el puente"></button>
-</div><div class="toolbar"><button class="action" onclick="goBridge()">← Volver al puente</button><span class="help">Haz clic en las consolas verdes para consultar el sistema energético.</span><span class="status">ARES-00 · INGENIERÍA</span></div>
+<div id="engineeringScene" class="scene" data-view="1">
+<img id="engineeringImage" src="images/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
+<div id="engineeringHotspots"></div>
+</div>
+<div class="toolbar">
+<button class="action" onclick="goBridge()">← Volver al puente</button>
+<div class="view-controls" role="group" aria-label="Vistas de Ingeniería">
+<button class="action" data-engineering-view="1" onclick="showEngineeringView(1)">01 · Entrada</button>
+<button class="action" data-engineering-view="2" onclick="showEngineeringView(2)">02 · MAIA y taller</button>
+<button class="action" data-engineering-view="3" onclick="showEngineeringView(3)">03 · Pilas PEM</button>
+<button class="action" data-engineering-view="4" onclick="showEngineeringView(4)">04 · Pasarela</button>
+</div>
+<span class="status">ARES-00 · INGENIERÍA</span>
+<p class="view-info" id="engineeringHint" aria-live="polite">Haz clic en los equipos para explorar Ingeniería. También puedes usar los accesos de vista.</p>
+</div>
 </section>
 </main>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
@@ -44,8 +59,24 @@
 <div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
 </dialog>
 
-<script src="energia.js?v=0.8.5"></script>
+<script src="energia.e29a0f84f0da.js"></script>
 <script>
+const ARES_RELEASE='2026.12.20.1';
+async function forceReleaseRefresh(){
+ const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
+ try {
+  const response=await fetch('version.json?check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const remote=await response.json();
+  const target=String(remote.version||ARES_RELEASE);
+  status.textContent='PUBLICACIÓN DISPONIBLE: '+target;
+  const url=new URL(location.href);url.searchParams.set('release',target);url.searchParams.set('refresh',Date.now().toString());
+  location.replace(url.href);
+ } catch(e) {
+  status.textContent='NO SE PUDO COMPROBAR LA VERSIÓN';
+  const url=new URL(location.href);url.searchParams.set('release',ARES_RELEASE);url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
+ }
+}
 function enterShip(){
  document.getElementById('accessCode').value='';
  document.getElementById('accessMessage').textContent='';
@@ -65,9 +96,54 @@ function validateAccess(event){
  switchScene('bridge');
 }
 function backToHangar(){document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');}
-function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');switchScene('engineering');}
+function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');}
 function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');}
 function openConsole(){document.getElementById('terminal').showModal();}
+// Navegación local: solo cambia la vista; no modifica el estado de la simulación.
+const engineeringViews={
+ 1:{src:'images/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa las pilas de la izquierda, los armarios de la pasarela o el interior de la sala.',zones:[
+  {x:3,y:45,w:22,h:30,label:'Acercarse a las pilas de combustible PEM',view:3},
+  {x:24,y:31,w:55,h:16,label:'Subir a la pasarela de armarios',view:4},
+  {x:44,y:53,w:25,h:29,label:'Avanzar hacia la consola MAIA y el taller',view:2}
+ ]},
+ 2:{src:'images/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp',w:1774,h:887,alt:'Consola MAIA, sistema SGA-01 y taller de mantenimiento',hint:'Pulsa la consola MAIA para abrir su terminal; utiliza la zona izquierda para acceder a la pasarela.',zones:[
+  {x:43,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
+  {x:0,y:14,w:23,h:35,label:'Ir a los armarios de la pasarela',view:4},
+  {x:17,y:50,w:13,h:25,label:'Regresar a la entrada de Ingeniería',view:1}
+ ]},
+ 3:{src:'images/ingenieria_vista03_pilas_pem.11ce63da592b.webp',w:1448,h:1086,alt:'Detalle de las pilas de combustible PEM-01 y PEM-02 y regulación de reactivos',hint:'Inspecciona las pilas y la regulación PEM. Los controles físicos quedan reservados para una fase posterior.',zones:[
+  {x:24,y:51,w:23,h:30,label:'Consultar supervisión energética de PEM-01',action:'energy'},
+  {x:54,y:51,w:22,h:30,label:'Consultar supervisión energética de PEM-02',action:'energy'},
+  {x:78,y:52,w:18,h:28,label:'Consultar regulación de reactivos PEM',action:'energy'},
+  {x:1,y:76,w:18,h:17,label:'Regresar a la entrada de Ingeniería',view:1}
+ ]},
+ 4:{src:'images/ingenieria_vista04_pasarela.b6bd694cafbc.webp',w:1672,h:941,alt:'Pasarela de control con armarios de energía, propulsión, fluidos y otros sistemas',hint:'Pulsa el armario 14 de energía para consultar el terminal. Los demás equipos aún no tienen un sistema operativo desarrollado.',zones:[
+  {x:20,y:31,w:6,h:22,label:'Abrir control energético del armario 14',action:'energy'},
+  {x:83,y:70,w:15,h:24,label:'Bajar de la pasarela a la entrada',view:1},
+  {x:1,y:74,w:17,h:22,label:'Volver a la entrada de Ingeniería',view:1}
+ ]}
+};
+function showEngineeringView(view){
+ const config=engineeringViews[view];if(!config)return;
+ const scene=document.getElementById('engineeringScene');
+ const img=document.getElementById('engineeringImage');
+ scene.dataset.view=String(view);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
+ const root=document.getElementById('engineeringHotspots');root.replaceChildren();
+ config.zones.forEach(z=>{
+  const button=document.createElement('button');button.type='button';button.className='hotspot';
+  button.style.left=z.x+'%';button.style.top=z.y+'%';button.style.width=z.w+'%';button.style.height=z.h+'%';
+  button.setAttribute('aria-label',z.label);button.title=z.label;
+  button.addEventListener('click',()=>{
+   if(z.view)showEngineeringView(z.view);
+   else if(z.action==='energy')openEnergy();
+   else if(z.action==='maia')openConsole();
+  });root.append(button);
+ });
+ document.querySelectorAll('[data-engineering-view]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.engineeringView===String(view))));
+ document.getElementById('engineeringHint').textContent=config.hint;
+}
+showEngineeringView(1);
+
 const sounds={engineering:document.getElementById('engineeringAudio'),hangar:document.getElementById('hangarAudio'),bridge:document.getElementById('bridgeAudio')};
 let audioOn=false, currentScene='hangar', volume=.35, transition=0;
 function audioStatus(message){document.getElementById('audioStatus').textContent=message;}
