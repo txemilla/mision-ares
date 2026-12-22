@@ -1,6 +1,3 @@
-ARES — Corrección de zona clicable v2026.12.22.5
-
-La zona ARES-01 se ha recalibrado siguiendo el contorno rojo señalado por el profesor en la captura 21:37.
-ARES-00, escenas, sonido y motor energético permanecen sin cambios.
-
-Copiar index.html y version.json a la raíz del repositorio. Commit y Push origin.
+ARES — ajuste de zona clicable v2026.12.22.6
+ARES-01: desplazamiento horizontal de +12 puntos porcentuales, equivalente a la mitad del ancho de su zona (24%).
+ARES-00 sin cambios. Copiar index.html y version.json en la raíz del repositorio.
