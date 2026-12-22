@@ -1,9 +1,1 @@
-ARES — Corrección de zonas clicables 2026.12.22.2
-
-Sustituye solamente index.html y version.json en la raíz del repositorio.
-No borrar ni modificar imágenes, audio, scripts o CSS.
-ARES-00: zona ajustada a la dársena izquierda.
-ARES-01: zona ajustada a la nave central.
-Los botones inferiores permanecen como accesos alternativos.
-Commit: Ajuste de zonas clicables del hangar ARES
-Push origin y comprobar: https://txemilla.github.io/mision-ares/?release=2026.12.22.2
+ARES 2026.12.22.4 — Ajuste de ARES-01 hacia la izquierda. Sustituir solo index.html y version.json. No cambiar recursos multimedia ni Worker.
