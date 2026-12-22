@@ -1,3 +1,12 @@
-ARES — ajuste de zona clicable v2026.12.22.6
-ARES-01: desplazamiento horizontal de +12 puntos porcentuales, equivalente a la mitad del ancho de su zona (24%).
-ARES-00 sin cambios. Copiar index.html y version.json en la raíz del repositorio.
+ARES — Identidad de naves · 2026.12.22.7
+
+1. Haz copia de seguridad de la versión publicada.
+2. Extrae y copia index.html y version.json en la raíz de mision-ares.
+3. NO borres imágenes, audio, CSS, JS ni .git.
+4. Commit: Separación de identidad ARES-00 y ARES-01
+5. Push origin.
+6. Prueba ambas entradas, MAIA, Ingeniería, regreso al hangar y terminal energético.
+
+Alcance: identificación visual y navegación local. Ambas naves comparten temporalmente ARES2026, solo para demostración. No hay autenticación por nave ni inicialización de ARES-01 en D1. ARES-01 NO consulta el balance remoto de ARES-00. El Worker no cambia.
+
+URL: https://txemilla.github.io/mision-ares/?release=2026.12.22.7
