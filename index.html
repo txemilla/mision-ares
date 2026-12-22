@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.22.7</title>
+<title>ARES — Prueba de navegación · 2026.12.22.9</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -34,8 +34,8 @@ body.in-bridge #bridge{display:flex}
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.7</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.7</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.9</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.9</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -57,6 +57,7 @@ body.in-bridge #bridge{display:flex}
 </div>
 <div class="toolbar">
 <button class="action" onclick="goBridge()">← Volver al puente</button>
+<button class="action" type="button" onclick="openEnergy()" aria-label="Abrir terminal de control energético">05 · TERMINAL ENERGÉTICO</button>
 <div class="view-controls" role="group" aria-label="Vistas de Ingeniería">
 <button class="action" data-engineering-view="1" onclick="showEngineeringView(1)">01 · Entrada</button>
 <button class="action" data-engineering-view="2" onclick="showEngineeringView(2)">02 · MAIA y taller</button>
@@ -81,9 +82,40 @@ body.in-bridge #bridge{display:flex}
 <div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
 </dialog>
 
-<script src="energia.96af28f2f666.js"></script>
 <script>
-const ARES_RELEASE='2026.12.22.8';
+'use strict';
+const energyMenus=['Estado general','Generación','Distribución','Consumidores','Baterías','Pilas de combustible','Histórico','Incidencias'];
+let ship=null, remote=null; let selected=0;
+let accessKey='', sessionShip=null, requestSequence=0;
+function currentEnergyShip(){return typeof selectedShip==='string' && ['ARES-00','ARES-01'].includes(selectedShip)?selectedShip:null;}
+function discardEnergySession(){requestSequence++;const token=accessKey;accessKey='';sessionShip=null;remote=null;ship=null;if(token)fetch(apiBase+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store'}).catch(()=>{});}
+
+const apiBase='https://ares-motor.morales-chema.workers.dev';
+function loginEnergy(message='Acceso de nave requerido'){
+ const panel=document.getElementById('energyPanel');remote=null;ship=null;const requestedShip=currentEnergyShip();if(!requestedShip){panel.textContent='Selecciona una nave en el hangar.';return;}
+ const form=document.createElement('form'), label=document.createElement('label'), input=document.createElement('input'), button=document.createElement('button');
+ label.textContent=message+' · Clave de acceso ';input.type='password';input.required=true;input.autocomplete='off';input.maxLength=128;label.append(input);button.type='submit';button.className='action';button.textContent='Acceder';form.append(label,button);form.onsubmit=async e=>{e.preventDefault();button.disabled=true;const key=input.value;input.value='';try{const r=await fetch(apiBase+(requestedShip==='ARES-00'?'/api/login':'/api/login/ARES-01'),{method:'POST',headers:{Authorization:'Bearer '+key},cache:'no-store'});if(!r.ok){loginEnergy(r.status===401?'Clave incorrecta':r.status===429?'Demasiados intentos; espera un minuto':'Acceso no disponible');return;}const data=await r.json();if(currentEnergyShip()!==requestedShip){return;}if(data.nave_id && data.nave_id!==requestedShip){loginEnergy('La sesión pertenece a otra nave');return;}accessKey=data.token;sessionShip=requestedShip;loadEnergy();}catch{loginEnergy('Servidor no disponible');}};panel.replaceChildren(form);input.focus();
+}
+async function loadEnergy(){const panel=document.getElementById('energyPanel');const requestedShip=currentEnergyShip();if(!requestedShip){panel.textContent='Nave no seleccionada';return;}if(sessionShip!==requestedShip){discardEnergySession();loginEnergy();return;}if(!accessKey){loginEnergy();return;}const seq=++requestSequence;remote=null;ship=null;panel.textContent='Consultando '+requestedShip+'…';try{const response=await fetch(apiBase+'/api/naves/'+requestedShip+'/balance',{cache:'no-store',headers:{Authorization:'Bearer '+accessKey}});if(seq!==requestSequence||currentEnergyShip()!==requestedShip)return;if(response.status===401){accessKey='';sessionShip=null;loginEnergy('Sesión caducada o no autorizada');return;}if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(seq!==requestSequence||currentEnergyShip()!==requestedShip)return;if(data.nave?.id!==requestedShip)throw Error('Respuesta de nave incorrecta');remote=data;ship=remote.energia.estado;showEnergyMenu(selected);}catch(e){if(seq!==requestSequence||currentEnergyShip()!==requestedShip)return;panel.textContent='Servidor no disponible: '+e.message;const b=document.createElement('button');b.className='action';b.textContent='Reintentar';b.onclick=loadEnergy;panel.append(b);}}
+const kw=n=>n.toFixed(2)+' kW', kg=n=>n.toFixed(2)+' kg', kwh=n=>n.toFixed(2)+' kWh';
+function showEnergyMenu(index){selected=index;if(!remote)return;const r=remote.balance, name=energyMenus[index], panel=document.getElementById('energyPanel');const rows=[
+[['Tiempo de misión','Día '+(1+Math.floor(ship.hours/24))+' · '+(ship.hours%24).toFixed(2)+' h'],['Tripulación',ship.profile==='H'?'HIBERNACIÓN':'DESPIERTA'],['Generación',kw(r.gen)],['Demanda',kw(r.demand)],['Suministro',kw(r.served)],['Déficit',kw(r.deficit)],['Margen nominal reactor',kw(ship.reactor?remote.parametros.REACTOR_PE_MAX-r.gen:0)],['Perfil',r.profile],['Estado',!ship.reactor?'EMERGENCIA':r.deficit||Object.values(ship.tripped).some(Boolean)?'DEGRADADO':ship.recovering&&ship.banks.some(e=>e<remote.parametros.BAT_CAPACIDAD)?'RECUPERACIÓN':'NORMAL']],
+[['Potencia térmica',kw(r.thermal)],['Potencia eléctrica',kw(r.gen)],['Rendimiento',(remote.parametros.REACTOR_RENDIMIENTO*100)+' %'],['Calor de conversión',kw(r.waste)],['Calor recuperado estimado',kw(r.recovered)],['Excedente eléctrico',kw(r.excess)]],
+Object.entries(r.network).map(([k,v])=>['Red '+k,kw(v)+' / '+remote.parametros['RED_'+k+'_MAX']+' kW · '+(ship.tripped[k]?'PROTECCIÓN ACTIVA':'Disponible')]),
+r.rows.sort((a,b)=>a.id-b.id).map(l=>[l.name,kw(l.served)+' / '+kw(l.requested)+' · '+l.route]),
+[...ship.banks.map((e,i)=>['Banco '+(i+1),kwh(e)+' · '+(e/remote.parametros.BAT_CAPACIDAD*100).toFixed(1)+' %']),['Carga',kw(r.charge)],['Descarga',kw(r.discharge)]],
+[['Potencia',kw(r.fuel)],['H₂',kg(ship.h2)],['O₂',kg(ship.o2)],['Agua producida',kg(ship.water)]],
+ship.history.length?ship.history.map(x=>[x.time.toFixed(2)+' h',x.text]):[['Registro','Sin operaciones']],
+[['Reactor',ship.reactor?'Operativo':'EL-01 · pérdida de generación (prueba)'],['Déficit',kw(r.deficit)],['EL-02',Object.entries(ship.tripped).filter(x=>x[1]).map(x=>'Red '+x[0]).join(', ')||'Sin protección activa'],['MAIA',r.deficit?'Suministro insuficiente. Revisar telemetría.':Object.values(ship.tripped).some(Boolean)?'Protección de distribución activa.':'Sin alertas eléctricas']]][index];
+const title=document.createElement('h3');title.textContent=name;const table=document.createElement('table');for(const [label,value] of rows){const tr=table.insertRow();const th=document.createElement('th');th.scope='row';th.style.textAlign='left';th.style.fontWeight='normal';th.textContent=label;tr.append(th);tr.insertCell().textContent=value;}const p=document.createElement('p');p.textContent='Cálculo remoto de solo lectura · rutas provisionales · acceso autorizado · operaciones deshabilitadas.';panel.replaceChildren(title,table,p);
+const refresh=document.createElement('button');refresh.className='action';refresh.textContent='Actualizar desde servidor';refresh.onclick=loadEnergy;panel.append(refresh);const logout=document.createElement("button");logout.className="action";logout.textContent="Cerrar sesión";logout.onclick=async()=>{logout.disabled=true;requestSequence++;try{const r=await fetch(apiBase+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+accessKey}});if(!r.ok&&r.status!==401)throw Error("HTTP "+r.status);accessKey="";sessionShip=null;loginEnergy();}catch{logout.disabled=false;alert("No se pudo revocar la sesión. Reintenta.");}};panel.append(logout);
+[...document.getElementById('energyNav').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));}
+function openEnergy(){const nav=document.getElementById('energyNav');if(!nav.children.length)energyMenus.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='action';b.textContent=String(i+1).padStart(2,'0')+' · '+name;b.onclick=()=>showEnergyMenu(i);nav.append(b);});selected=0;if(sessionShip!==currentEnergyShip())discardEnergySession();loadEnergy();document.getElementById('energyTerminal').showModal();}
+
+</script>
+<script>
+const ARES_RELEASE='2026.12.22.9';
+window.addEventListener('DOMContentLoaded',()=>{document.getElementById('releaseStatus').textContent='RECURSOS: '+ARES_RELEASE;});
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -91,6 +123,7 @@ async function forceReleaseRefresh(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const remote=await response.json();
   const target=String(remote.version||ARES_RELEASE);
+  if(target!==ARES_RELEASE){status.textContent='MANIFIESTO '+target+' · PÁGINA '+ARES_RELEASE+' (esperando sincronización)';return;}
   status.textContent='PUBLICACIÓN DISPONIBLE: '+target;
   const url=new URL(location.href);url.searchParams.set('release',target);url.searchParams.set('refresh',Date.now().toString());
   location.replace(url.href);

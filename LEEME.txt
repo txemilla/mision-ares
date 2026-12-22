@@ -1,5 +1,3 @@
-ARES 2026.12.22.8
-Sustituir index.html y version.json en raíz y añadir energia.96af28f2f666.js en raíz.
-NO borrar otros archivos. No modificar Cloudflare.
-Clave ARES2026: embarque demostración, no autenticación real.
-En Ingeniería el terminal solicita la clave Cloudflare correspondiente a cada nave.
+Versión 2026.12.22.9. Sustituye SOLO index.html y version.json en la RAÍZ del repositorio.
+No borrar recursos existentes. Código del terminal incluido en index.html para evitar error 404 de JS externo.
+El terminal se abre desde botón 05 en Ingeniería o desde las zonas de equipos.
