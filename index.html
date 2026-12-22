@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.22.2</title>
+<title>ARES — Prueba de navegación · 2026.12.22.3</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -34,13 +34,13 @@ body.in-bridge #bridge{display:flex}
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.2</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.2</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.3</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.3</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
 <button class="hotspot" style="left:3%;top:32%;width:26%;height:38%;clip-path:polygon(5% 7%,87% 0,100% 20%,100% 95%,12% 100%,0 72%)" onclick="enterShip('ARES-00')" aria-label="Seleccionar ARES-00" title="ARES-00 · nave docente"></button>
-<button class="hotspot" style="left:33%;top:37%;width:39%;height:44%;clip-path:polygon(17% 0,78% 3%,100% 33%,95% 83%,70% 100%,5% 95%,0 45%)" onclick="enterShip('ARES-01')" aria-label="Seleccionar ARES-01" title="ARES-01 · nave piloto"></button>
+<button class="hotspot" style="left:46%;top:27%;width:34%;height:53%;clip-path:polygon(33% 0,92% 0,100% 26%,94% 76%,72% 100%,6% 96%,0 46%,13% 17%)" onclick="enterShip('ARES-01')" aria-label="Seleccionar ARES-01" title="ARES-01 · nave piloto"></button>
 </div>
 <div class="toolbar"><span class="help">Selecciona una dársena: ARES-00 (docente) o ARES-01 (piloto).</span><button class="action" type="button" onclick="enterShip('ARES-00')">ARES-00 · DOCENTE</button><button class="action" type="button" onclick="enterShip('ARES-01')">ARES-01 · PILOTO</button><span class="status">COMPLEJO ARES</span></div>
 </section>
@@ -83,7 +83,7 @@ body.in-bridge #bridge{display:flex}
 
 <script src="energia.e29a0f84f0da.js"></script>
 <script>
-const ARES_RELEASE='2026.12.22.2';
+const ARES_RELEASE='2026.12.22.3';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
