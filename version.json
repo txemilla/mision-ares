@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.22.7",
+  "version": "2026.12.22.8",
   "published": "2026-12-22",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
-    "energia.js": "energia.e29a0f84f0da.js",
+    "energia.js": "energia.96af28f2f666.js",
     "images/hangar.webp": "images/hangar_ares_2026_12_22_1.webp",
     "images/ingenieria.webp": "images/ingenieria.4dc5a77934d2.webp",
     "images/ingenieria_vista02_consola_maia.webp": "images/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp",

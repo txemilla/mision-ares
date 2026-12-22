@@ -81,9 +81,9 @@ body.in-bridge #bridge{display:flex}
 <div class="energy-layout"><nav id="energyNav" aria-label="Menús de energía"></nav><section id="energyPanel" aria-live="polite"></section></div>
 </dialog>
 
-<script src="energia.e29a0f84f0da.js"></script>
+<script src="energia.96af28f2f666.js"></script>
 <script>
-const ARES_RELEASE='2026.12.22.7';
+const ARES_RELEASE='2026.12.22.8';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -126,7 +126,7 @@ function validateAccess(event){
  switchScene('bridge');
  requestAnimationFrame(fitAresScene);
 }
-function backToHangar(){if(document.getElementById('energyTerminal').open)document.getElementById('energyTerminal').close();selectedShip=null;document.body.classList.remove('in-bridge','in-engineering');switchScene('hangar');requestAnimationFrame(fitAresScene);}
+function backToHangar(){discardEnergySession();if(document.getElementById('energyTerminal').open)document.getElementById('energyTerminal').close();selectedShip=null;document.body.classList.remove('in-bridge','in-engineering');switchScene('hangar');requestAnimationFrame(fitAresScene);}
 function goEngineering(){if(!validShips.has(selectedShip))return;document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
 function goBridge(){if(!validShips.has(selectedShip))return;document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
 function updateShipLabels(){
@@ -140,15 +140,6 @@ function updateShipLabels(){
  document.getElementById('maiaShipLabel').style.whiteSpace='pre-line';
 }
 function openConsole(){if(!validShips.has(selectedShip))return;updateShipLabels();document.getElementById('terminal').showModal();}
-// La nave piloto es navegable en demostración local; no consulta datos de ARES-00.
-const originalOpenEnergy=openEnergy;
-openEnergy=function(){
- if(selectedShip!=='ARES-00'){
-  alert('ARES-01: navegación piloto disponible. El balance energético remoto aún no está habilitado para esta nave. No se consultarán datos de ARES-00.');
-  return;
- }
- originalOpenEnergy();
-};
 // Navegación local: solo cambia la vista; no modifica el estado de la simulación.
 const engineeringViews={
  1:{src:'images/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa las pilas de la izquierda, los armarios de la pasarela o el interior de la sala.',zones:[
