@@ -1,1 +1,1 @@
-Versión 2026.12.22.11. Sustituye index.html y version.json. En Ingeniería, vista 4 (pasarela), pulsa el número 05 sobre el equipo para abrir el terminal energético. Se mantienen los otros accesos y la conexión Cloudflare.
+Sustituye index.html y version.json. En Ingeniería vista 04, la zona invisible se sitúa sobre el armario físico 05 (derecha del 03). Sin número superpuesto. Se conserva acceso alternativo en barra inferior.

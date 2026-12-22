@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.22.11</title>
+<title>ARES — Prueba de navegación · 2026.12.22.12</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -36,15 +36,12 @@ body.in-bridge #bridge{display:flex}
 #engineering #engineeringScene #energyQuickAccess:hover,#engineering #engineeringScene #energyQuickAccess:focus-visible{background:#204b2b;outline:2px solid #aaffb5}
 @media(max-width:600px){#engineering #engineeringScene #energyQuickAccess{top:5px;right:5px;padding:6px 8px;font-size:10px}}
 
-/* Zona activa del equipo 05 en la pasarela: número visible y pulsable. */
-#engineeringHotspots .energy-five-hotspot{z-index:9;display:flex;align-items:center;justify-content:center;min-width:36px;min-height:44px;background:rgba(2,18,8,.35);border:2px solid #a1e9aa;color:#c5ffca;font:700 clamp(14px,1.8vw,25px) Consolas,monospace;text-shadow:0 1px 5px #000;cursor:pointer}
-#engineeringHotspots .energy-five-hotspot:hover,#engineeringHotspots .energy-five-hotspot:focus-visible{background:rgba(14,79,31,.85);outline:2px solid #baffc1}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.11</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.11</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.12</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.12</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -63,7 +60,7 @@ body.in-bridge #bridge{display:flex}
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <div id="engineeringHotspots"></div>
-<button id="energyQuickAccess" type="button" onclick="openEnergy()" aria-label="Abrir terminal energético 05">05 · TERMINAL ENERGÉTICO</button>
+
 </div>
 <div class="toolbar">
 <button class="action" onclick="goBridge()">← Volver al puente</button>
@@ -124,7 +121,7 @@ function openEnergy(){const nav=document.getElementById('energyNav');if(!nav.chi
 
 </script>
 <script>
-const ARES_RELEASE='2026.12.22.11';
+const ARES_RELEASE='2026.12.22.12';
 window.addEventListener('DOMContentLoaded',()=>{document.getElementById('releaseStatus').textContent='RECURSOS: '+ARES_RELEASE;});
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
@@ -202,7 +199,7 @@ const engineeringViews={
   {x:1,y:76,w:18,h:17,label:'Regresar a la entrada de Ingeniería',view:1}
  ]},
  4:{src:'images/ingenieria_vista04_pasarela.b6bd694cafbc.webp',w:1672,h:941,alt:'Pasarela de control con armarios de energía, propulsión, fluidos y otros sistemas',hint:'Pulsa el equipo 05 de energía para consultar el terminal. Los demás equipos aún no tienen un sistema operativo desarrollado.',zones:[
-  {x:20,y:31,w:6,h:22,label:'Abrir terminal energético 05',action:'energy'},
+  {x:51,y:18,w:16,h:49,label:'Abrir terminal energético del armario 05',action:'energy'},
   {x:83,y:70,w:15,h:24,label:'Bajar de la pasarela a la entrada',view:1},
   {x:1,y:74,w:17,h:22,label:'Volver a la entrada de Ingeniería',view:1}
  ]}
@@ -244,7 +241,7 @@ function showEngineeringView(view){
   const button=document.createElement('button');button.type='button';button.className='hotspot';
   button.style.left=z.x+'%';button.style.top=z.y+'%';button.style.width=z.w+'%';button.style.height=z.h+'%';
   button.setAttribute('aria-label',z.label);button.title=z.label;
-  if(view===4&&z.action==='energy'){button.textContent='05';button.classList.add('energy-five-hotspot');}
+  // Zona invisible sobre el armario 05 real; sin etiquetas superpuestas.
   button.addEventListener('click',()=>{
    if(z.view)showEngineeringView(z.view);
    else if(z.action==='energy')openEnergy();
