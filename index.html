@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.20.3</title>
+<title>ARES — Prueba de navegación · 2026.12.22.1</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -34,14 +34,15 @@ body.in-bridge #bridge{display:flex}
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.20.3</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.20.3</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.1</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
-<div class="scene"><img width="1672" height="941" src="images/hangar.70c969dec546.webp" alt="Gran hangar con cuatro naves de la expedición ARES">
-<button class="hotspot" style="left:2%;top:27%;width:43%;height:47%" onclick="enterShip()" aria-label="Embarcar en ARES-00" title="Embarcar en ARES-00"></button>
+<div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
+<button class="hotspot" style="left:6%;top:24%;width:34%;height:51%" onclick="enterShip('ARES-00')" aria-label="Seleccionar ARES-00" title="ARES-00 · nave docente"></button>
+<button class="hotspot" style="left:44%;top:25%;width:39%;height:48%" onclick="enterShip('ARES-01')" aria-label="Seleccionar ARES-01" title="ARES-01 · nave piloto"></button>
 </div>
-<div class="toolbar"><span class="help">Haz clic en la nave ARES-00 (la primera, con franja roja) para embarcar.</span><span class="status">HANGAR 01</span></div>
+<div class="toolbar"><span class="help">Selecciona una dársena: ARES-00 (docente) o ARES-01 (piloto).</span><button class="action" type="button" onclick="enterShip('ARES-00')">ARES-00 · DOCENTE</button><button class="action" type="button" onclick="enterShip('ARES-01')">ARES-01 · PILOTO</button><span class="status">COMPLEJO ARES</span></div>
 </section>
 <section id="bridge" aria-label="Puente de mando de ARES-00">
 <div class="scene"><img width="1774" height="887" src="images/puente.7f39ebbb0ad4.webp" alt="Puente de mando retrofuturista de la nave ARES">
@@ -72,8 +73,8 @@ body.in-bridge #bridge{display:flex}
 <audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
 <audio id="engineeringAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
-<dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p>&gt; NAVE: ARES-00<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
-<dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p>&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-00<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
+<dialog id="accessDialog"><h2>ARES // CONTROL DE ACCESO</h2><p id="accessShipLabel">&gt; NAVE: ARES-00<br>&gt; IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA</p><form id="accessForm" onsubmit="validateAccess(event)"><label for="accessCode">CÓDIGO DE ACCESO</label><p><input class="access-field" id="accessCode" type="password" autocomplete="off" required placeholder="INTRODUCIR CLAVE"></p><p id="accessMessage" class="access-error" aria-live="polite"></p><div class="access-actions"><button class="action" type="submit">VALIDAR CÓDIGO</button><button class="action" type="button" onclick="document.getElementById('accessDialog').close()">CANCELAR</button></div></form><p class="help">PRUEBA · CLAVE: ARES2026</p></dialog>
+<dialog id="terminal"><h2>MAIA // TERMINAL DE A BORDO</h2><p id="maiaShipLabel">&gt; SISTEMA OPERATIVO<br>&gt; NAVE: ARES-00<br>&gt; ESTADO: EN PREPARACIÓN<br>&gt; PRUEBA DE INTERACCIÓN COMPLETADA</p><p>Esta consola es una demostración. Más adelante podrá mostrar datos reales de la misión.</p><form method="dialog"><button class="action">CERRAR TERMINAL</button></form></dialog>
 <dialog id="energyTerminal" aria-labelledby="energyTitle">
 <header class="energy-header"><div><small>ARES-00 // INGENIERÍA</small><h2 id="energyTitle">CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
 <p class="energy-notice">MODO PRUEBA REMOTA · MOTOR v0.8.5 · SOLO LECTURA</p>
@@ -82,7 +83,7 @@ body.in-bridge #bridge{display:flex}
 
 <script src="energia.e29a0f84f0da.js"></script>
 <script>
-const ARES_RELEASE='2026.12.20.3';
+const ARES_RELEASE='2026.12.22.1';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -98,7 +99,12 @@ async function forceReleaseRefresh(){
   const url=new URL(location.href);url.searchParams.set('release',ARES_RELEASE);url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
  }
 }
-function enterShip(){
+let selectedShip='ARES-00';
+function enterShip(shipId='ARES-00'){
+ if(!['ARES-00','ARES-01'].includes(shipId))return;
+ selectedShip=shipId;
+ document.getElementById('accessShipLabel').textContent='> NAVE: '+shipId+'\n> IDENTIFICACIÓN DE TRIPULACIÓN REQUERIDA';
+ document.getElementById('accessShipLabel').style.whiteSpace='pre-line';
  document.getElementById('accessCode').value='';
  document.getElementById('accessMessage').textContent='';
  document.getElementById('accessDialog').showModal();
@@ -113,6 +119,7 @@ function validateAccess(event){
   return;
  }
  document.getElementById('accessDialog').close();
+ updateShipLabels();
  document.body.classList.add('in-bridge');
  switchScene('bridge');
  requestAnimationFrame(fitAresScene);
@@ -120,7 +127,22 @@ function validateAccess(event){
 function backToHangar(){document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
 function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
 function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
-function openConsole(){document.getElementById('terminal').showModal();}
+function updateShipLabels(){
+ document.querySelector('#bridge .status').textContent=selectedShip+' · PUENTE';
+ document.querySelector('#engineering .status').textContent=selectedShip+' · INGENIERÍA';
+ document.getElementById('maiaShipLabel').textContent='> SISTEMA OPERATIVO\n> NAVE: '+selectedShip+'\n> ESTADO: EN PREPARACIÓN\n> PRUEBA DE INTERACCIÓN COMPLETADA';
+ document.getElementById('maiaShipLabel').style.whiteSpace='pre-line';
+}
+function openConsole(){updateShipLabels();document.getElementById('terminal').showModal();}
+// La nave piloto es navegable en demostración local; no consulta datos de ARES-00.
+const originalOpenEnergy=openEnergy;
+openEnergy=function(){
+ if(selectedShip!=='ARES-00'){
+  alert('ARES-01: navegación piloto disponible. El balance energético remoto aún no está habilitado para esta nave.');
+  return;
+ }
+ originalOpenEnergy();
+};
 // Navegación local: solo cambia la vista; no modifica el estado de la simulación.
 const engineeringViews={
  1:{src:'images/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa las pilas de la izquierda, los armarios de la pasarela o el interior de la sala.',zones:[

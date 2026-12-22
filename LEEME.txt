@@ -1,0 +1,9 @@
+ARES — Actualización de hangar 2026.12.22.1
+
+Copiar index.html, version.json y la imagen hangar_ares_2026_12_22_1.webp a la raíz del repositorio y a su carpeta images/ respectivamente. Los archivos energia.* se incluyen sin modificar como referencia; no es necesario reemplazarlos si ya están publicados. Conservar todas las demás imágenes, CSS, JS y WAV.
+
+ARES-00: acceso docente y balance remoto sin cambios. ARES-01: navegación local piloto, sin acceso a D1 ni balance remoto. El código ARES2026 es una clave DEMO de navegación, no autenticación segura; el terminal energético mantiene autenticación propia.
+
+La nueva imagen contiene señalización ilustrativa; los accesos efectivos son los dos botones de la barra y las zonas clicables de la escena. No se ha modificado Cloudflare ni la base D1.
+
+Pruebas: cargar hangar, entrar y volver desde ambas naves, comprobar MAIA, comprobar Ingeniería, comprobar energía ARES-00 y bloqueo del balance ARES-01, verificar audio y escalado.
