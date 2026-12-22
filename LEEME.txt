@@ -1,1 +1,6 @@
-ARES 2026.12.22.4 — Ajuste de ARES-01 hacia la izquierda. Sustituir solo index.html y version.json. No cambiar recursos multimedia ni Worker.
+ARES — Corrección de zona clicable v2026.12.22.5
+
+La zona ARES-01 se ha recalibrado siguiendo el contorno rojo señalado por el profesor en la captura 21:37.
+ARES-00, escenas, sonido y motor energético permanecen sin cambios.
+
+Copiar index.html y version.json a la raíz del repositorio. Commit y Push origin.
