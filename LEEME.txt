@@ -1,3 +1,1 @@
-Versión 2026.12.22.9. Sustituye SOLO index.html y version.json en la RAÍZ del repositorio.
-No borrar recursos existentes. Código del terminal incluido en index.html para evitar error 404 de JS externo.
-El terminal se abre desde botón 05 en Ingeniería o desde las zonas de equipos.
+Versión 2026.12.22.11. Sustituye index.html y version.json. En Ingeniería, vista 4 (pasarela), pulsa el número 05 sobre el equipo para abrir el terminal energético. Se mantienen los otros accesos y la conexión Cloudflare.
