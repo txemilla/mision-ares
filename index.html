@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.22.3</title>
+<title>ARES — Prueba de navegación · 2026.12.23.1</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -33,12 +33,17 @@ body.in-bridge #bridge{display:flex}
 
 #clockTerminal{width:min(980px,94vw);max-width:94vw;max-height:90vh;overflow:auto}
 .clock-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.clock-metrics>div{flex:1;min-width:145px;border:1px solid #31523a;padding:12px}.clock-metrics small,.clock-metrics strong{display:block}.clock-metrics strong{font-size:20px;margin-top:8px}.clock-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.clock-actions input{font:inherit;width:100px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;padding:7px}.clock-table{width:100%;border-collapse:collapse;font-size:13px}.clock-table th,.clock-table td{border-bottom:1px solid #31523a;padding:9px;text-align:left;white-space:nowrap}.clock-table button.action{padding:5px 8px;margin:2px;font-size:12px}button.action:disabled{opacity:.45;cursor:not-allowed}#clockMessage{white-space:pre-line;overflow-wrap:anywhere}
+#crewEnergyTerminal{width:min(980px,94vw);max-width:94vw;max-height:90vh;overflow:auto}
+#crewEnergyTerminal header{padding:0 0 12px;gap:12px;flex-wrap:wrap;background:transparent}
+#crewEnergyTerminal h2{margin:8px 0 0}
+#crewChart{display:block;width:100%;height:auto;background:#06140b;border:1px solid #31523a}
+#crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.22.3</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.22.3</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.23.1</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.23.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -100,10 +105,28 @@ body.in-bridge #bridge{display:flex}
 <p id="clockMessage" role="status" aria-live="polite"></p>
 <form method="dialog"><button class="action">CERRAR TERMINAL</button></form>
 </dialog>
+<dialog id="crewEnergyTerminal" aria-labelledby="crewEnergyTitle">
+<header><div><small>ARES-01 // INGENIERÍA</small><h2 id="crewEnergyTitle">05 · CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
+<p class="help">LECTURA REMOTA · REACTOR / BRAYTON · No modifica el tiempo ni el estado de la nave.</p>
+<form id="crewEnergyLogin"><label for="crewEnergyKey">CLAVE DE TRIPULACIÓN ARES-01</label><p><input id="crewEnergyKey" class="access-field" type="password" autocomplete="off" required></p><button class="action">CONECTAR</button></form>
+<div id="crewEnergyData" hidden>
+<div class="clock-actions"><button class="action" id="crewRefresh">ACTUALIZAR LECTURA</button><button class="action" id="crewLogout">CERRAR SESIÓN</button></div>
+<p id="crewIdentity"></p>
+<div id="crewMetrics" class="clock-metrics"></div>
+<h3>EVOLUCIÓN DEL RENDIMIENTO</h3>
+<p class="help">Medidas obtenidas durante esta sesión. El eje horizontal indica segundos simulados; las consultas repetidas al mismo instante no generan puntos nuevos.</p>
+<canvas id="crewChart" width="920" height="250" role="img" aria-label="Evolución temporal del rendimiento eléctrico"></canvas>
+<p id="crewChartNote" class="help"></p>
+<h3>REGISTRO DE MEDIDAS</h3>
+<div style="overflow:auto"><table class="clock-table"><thead><tr><th>Tiempo (s)</th><th>η (%)</th><th>P disponible (kW)</th><th>P eléctrica (kW)</th><th>P térmica (kW)</th><th>Q recuperado (kW)</th><th>Q rechazo (kW)</th></tr></thead><tbody id="crewSamples"></tbody></table></div>
+</div>
+<p id="crewEnergyMessage" role="status" aria-live="polite"></p>
+</dialog>
 <script src="energia.e29a0f84f0da.js"></script>
+<script src="energia_ares01_2026_12_23_1.js"></script>
 <script src="puente_ares00_2026_12_22_3.js"></script>
 <script>
-const ARES_RELEASE='2026.12.22.3';
+const ARES_RELEASE='2026.12.23.1';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -144,7 +167,7 @@ function validateAccess(event){
  switchScene('bridge');
  requestAnimationFrame(fitAresScene);
 }
-function backToHangar(){ if(clockBusy){alert("Espera a que termine la operación docente.");return;} closeClockSession();document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
+function backToHangar(){ if(clockBusy){alert("Espera a que termine la operación docente.");return;} closeClockSession();closeCrewEnergySession();document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
 function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
 function goBridge(){document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
 function updateShipLabels(){
@@ -155,11 +178,11 @@ function updateShipLabels(){
  document.getElementById('maiaShipLabel').style.whiteSpace='pre-line';
 }
 function openConsole(){updateShipLabels();document.getElementById('terminal').showModal();}
-// La nave piloto es navegable en demostración local; no consulta datos de ARES-00.
+// ARES-01 usa su propia sesión de tripulación y su balance remoto.
 const originalOpenEnergy=typeof openEnergy==='function'?openEnergy:null;
 openEnergy=function(){
  if(selectedShip!=='ARES-00'){
-  alert('ARES-01: navegación piloto disponible. El balance energético remoto aún no está habilitado para esta nave.');
+  openCrewEnergy();
   return;
  }
  if(originalOpenEnergy)originalOpenEnergy();else alert("Terminal energético no disponible: comprueba los scripts existentes.");

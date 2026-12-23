@@ -1,31 +1,34 @@
-ARES – Puente docente ARES-00 | Publicación 2026.12.22.3
-Basado en ARES_hangar_clics_2026_12_22_2.zip.
+ARES · Terminal energético ARES-01 · publicación 2026.12.23.1
+Base: actualización del puente docente 2026.12.22.3.
 
-INSTALACIÓN EN GITHUB (rama y raíz actuales de GitHub Pages)
-1. Sustituye index.html y version.json en la raíz.
-2. Añade puente_ares00_2026_12_22_3.js en la raíz.
-3. Añade images/puente_ares00_hangar_2026_12_22.webp dentro de images.
-4. No borres el puente original, ni otros recursos, audio, scripts o CSS.
-5. Commit y publica; comprueba:
-   https://txemilla.github.io/mision-ares/?release=2026.12.22.3
+INSTALACIÓN EN GITHUB PAGES
+Sustituye index.html y version.json en la raíz y añade
+energia_ares01_2026_12_23_1.js en la misma ubicación.
+Conserva TODOS los demás archivos, especialmente el JS del puente docente,
+el CSS y JS energéticos anteriores, imágenes y audio.
+No es necesario cambiar Worker ni D1.
+Publica el commit y abre:
+https://txemilla.github.io/mision-ares/?release=2026.12.23.1
 
-ARES-00: siete consolas, puente en hangar. Reloj maestro y flota usan
-la API existente v0.4.3. Requieren la clave docente real de Cloudflare;
-no la escribas en GitHub. Cada operación con efectos pide confirmación
-excepto sincronización, que se ejecuta por orden explícita. Consultar no
-sincroniza ni avanza la misión. No se ha modificado el Worker ni D1.
-La clave ARES2026 de navegación piloto heredada sigue siendo una
-demostración pública y no protege los recursos estáticos. Las operaciones
-reales están protegidas por el servidor.
+PRUEBA
+1. Hangar > ARES-01 > código de navegación de demostración ya existente.
+2. Ingeniería > 04 Pasarela > armario 14 de energía (o desde las pilas PEM).
+3. Introduce la clave REAL ARES_01_KEY que configuraste en Cloudflare.
+   No es la clave docente ni el código de navegación; no la añadas a GitHub.
+4. Debe aparecer RN-300-001 / BR-90-001, con rendimiento dinámico,
+   generación y capacidad disponible, balances térmicos y eléctricos.
+5. Para comparar lecturas: deja ARES-01 abierta y abre ARES-00 en otra pestaña.
+   Avanza el tiempo desde el reloj docente según los procedimientos aprobados,
+   vuelve a ARES-01 y pulsa ACTUALIZAR LECTURA. La gráfica usa los instantes
+   realmente registrados, sin avanzar el reloj desde este terminal.
+   No genera nuevas muestras si el tiempo simulado sigue en el mismo instante.
+6. Cierra sesión al terminar.
 
-ARES-01 conserva el puente y la zona MAIA existentes.
-Comunicaciones, incidencias, trayectoria y telemetría son accesos
-informativos pendientes de sus respectivas implementaciones.
-MAIA conserva el terminal existente de demostración.
-
-PRUEBA: entrar ARES-00, clicar las siete consolas, abrir reloj,
-introducir clave docente, consultar (no iniciar), cerrar sesión.
-Comprobar ARES-01: no aparecen las consolas docentes.
-Las pruebas automatizadas locales validaron lógica con DOM y API
-simulados. No se pudo hacer una prueba visual en navegador local,
-ni se enviaron operaciones al Worker real.
+ALCANCE
+Solo lectura del balance/API v0.4.4. El gráfico y las últimas 120 medidas se
+mantienen en memoria de la sesión de tripulación, no en D1 ni en localStorage.
+El registro no es telemetría histórica. No hay sondeo automático.
+ARES-00 y su terminal energético anterior conservan su funcionamiento.
+Pruebas locales con DOM y API simulados: login, lectura, unidades, deduplicación,
+avance, pérdida de generación, reinicio de tiempo, sesión caducada (401),
+logout y aislamiento. No se ha publicado ni probado en el Worker real.
