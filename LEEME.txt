@@ -1,34 +1,59 @@
-ARES · Terminal energético ARES-01 · publicación 2026.12.23.1
-Base: actualización del puente docente 2026.12.22.3.
+ARES | Actualización del reloj automático | Web 2026.12.23.2 / API 0.4.5
+Fecha: 23/12/2026. Estado: propuesta implementada y probada localmente;
+pendiente despliegue, activación de Cron y validación de CPU y cuotas en Cloudflare.
 
-INSTALACIÓN EN GITHUB PAGES
-Sustituye index.html y version.json en la raíz y añade
-energia_ares01_2026_12_23_1.js en la misma ubicación.
-Conserva TODOS los demás archivos, especialmente el JS del puente docente,
-el CSS y JS energéticos anteriores, imágenes y audio.
-No es necesario cambiar Worker ni D1.
-Publica el commit y abre:
-https://txemilla.github.io/mision-ares/?release=2026.12.23.1
+ORDEN DE INSTALACIÓN
+1. Desde ARES-00, pausa el maestro. Sincroniza las naves pendientes con el
+   maestro congelado. Guarda una copia de la versión 0.4.4 del Worker.
+2. En Cloudflare Workers & Pages > ares-motor, reemplaza el código completo
+   por ares-motor_reloj_automatico_v0.4.5.txt (archivo separado). Despliega.
+   Conserva DB, secretos, API_LIMIT, LOGIN_LIMIT; no hagas migraciones D1.
+3. En Settings > Triggers > Cron Triggers añade exactamente * * * * *
+   (una vez por minuto). No dupliques el trigger. Puede tardar hasta 15 min
+   en propagarse. Eliminar este trigger desactiva la automatización.
+4. En GitHub sustituye index.html y version.json. Añade los dos JS nuevos:
+   energia_ares01_2026_12_23_2.js y puente_ares00_2026_12_23_2.js.
+   No modifiques imágenes, audio, scripts y CSS existentes.
+5. Abre https://txemilla.github.io/mision-ares/?release=2026.12.23.2 .
+   Inicia sesión docente. Reanuda el reloj y, si está pausada, ARES-01.
+   Abre el terminal de Ingeniería de ARES-01 en otra pestaña. Espera 2-3
+   minutos sin pulsar SINCRONIZAR ni ACTUALIZAR LECTURA. Comprueba los tiempos
+   y las medidas. Las pestañas ocultas no hacen sondeo; al volver a ellas,
+   la lectura es automática. El navegador no impone el tiempo al servidor.
+6. Pausa individual y global; comprueba que la nave no supera el tiempo
+   congelado. Si quedaba atraso previo, puede liquidarse al siguiente Cron.
+   El botón de reanudar maestro sigue exigiendo liquidar el atraso previo;
+   puede esperarse al Cron o utilizar las órdenes docentes existentes.
+7. Workers Logs/Observability: busca ARES_CRON y comprueba éxitos y CPU.
+   Si hay errores de cuota/CPU o conflictos repetidos, pausa el maestro,
+   elimina Cron y utiliza sincronización manual. La versión anterior
+   permanece compatible con D1 (no se modifica esquema).
 
-PRUEBA
-1. Hangar > ARES-01 > código de navegación de demostración ya existente.
-2. Ingeniería > 04 Pasarela > armario 14 de energía (o desde las pilas PEM).
-3. Introduce la clave REAL ARES_01_KEY que configuraste en Cloudflare.
-   No es la clave docente ni el código de navegación; no la añadas a GitHub.
-4. Debe aparecer RN-300-001 / BR-90-001, con rendimiento dinámico,
-   generación y capacidad disponible, balances térmicos y eléctricos.
-5. Para comparar lecturas: deja ARES-01 abierta y abre ARES-00 en otra pestaña.
-   Avanza el tiempo desde el reloj docente según los procedimientos aprobados,
-   vuelve a ARES-01 y pulsa ACTUALIZAR LECTURA. La gráfica usa los instantes
-   realmente registrados, sin avanzar el reloj desde este terminal.
-   No genera nuevas muestras si el tiempo simulado sigue en el mismo instante.
-6. Cierra sesión al terminar.
-
-ALCANCE
-Solo lectura del balance/API v0.4.4. El gráfico y las últimas 120 medidas se
-mantienen en memoria de la sesión de tripulación, no en D1 ni en localStorage.
-El registro no es telemetría histórica. No hay sondeo automático.
-ARES-00 y su terminal energético anterior conservan su funcionamiento.
-Pruebas locales con DOM y API simulados: login, lectura, unidades, deduplicación,
-avance, pérdida de generación, reinicio de tiempo, sesión caducada (401),
-logout y aislamiento. No se ha publicado ni probado en el Worker real.
+DISEÑO TÉCNICO
+- El evento scheduled interno no expone endpoint público ni usa las claves.
+- Una sola referencia: reloj maestro. Cron liquida únicamente tiempo
+  pendiente; no suma 60 s artificialmente. Respeta las pausas de cada nave.
+- Cada nave guarda estado y marca temporal en un batch atómico con las
+  comprobaciones de concurrencia ya utilizadas. No se pierde atraso.
+- Límite automático provisional: 300 s SIMULADOS por nave por ejecución;
+  permite recuperación gradual tras una interrupción. Los saltos docentes
+  conservan su límite y restricciones anteriores.
+- Cron no escribe si el maestro no está iniciado o la nave no tiene atraso.
+  Tras pausa global puede liquidar lo ya transcurrido, nunca crear más tiempo.
+- La interfaz solo hace GET cada 60 s reales mientras el terminal está
+  abierto, visible y autenticado. También al volver a la pestaña.
+  Lectura manual disponible; dos procesos independientes pueden quedar
+  desfasados hasta un ciclo o más si Cloudflare retrasa Cron.
+- Gráfica local hasta 120 medidas, sin duplicados al mismo tiempo simulado;
+  no equivale a telemetría histórica persistente.
+- La prueba de producción debe empezar SOLO con ARES-00/01. No se activa
+  la flota restante. No se garantiza el plan Free para 11 naves sin medir
+  CPU, consultas D1, filas leídas/escritas y retardo.
+  Documentación: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+  https://developers.cloudflare.com/workers/platform/limits/
+- Pruebas locales SQLite: regresiones API 0.4.4, Cron sin misión iniciada,
+  avance nominal, duplicados, pausa individual y global, recuperación de
+  atraso, incidencia, conflicto concurrente y acceso no permitido.
+- Pruebas locales JS/DOM simulado: sondeo cada 60 s, lectura sin escritura,
+  deduplicación, pausa por pestaña oculta/terminal cerrado, sesión y errores.
+- No se ha desplegado el Worker ni se ha probado el Cron real.

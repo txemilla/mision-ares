@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.23.1",
+  "version": "2026.12.23.2",
   "published": "2026-12-23",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -11,7 +11,7 @@
     "images/ingenieria_vista04_pasarela.webp": "images/ingenieria_vista04_pasarela.b6bd694cafbc.webp",
     "images/puente.webp": "images/puente.7f39ebbb0ad4.webp",
     "images/puente_ares00.webp": "images/puente_ares00_hangar_2026_12_22.webp",
-    "puente_ares00.js": "puente_ares00_2026_12_22_3.js",
-    "energia_ares01.js": "energia_ares01_2026_12_23_1.js"
+    "puente_ares00.js": "puente_ares00_2026_12_23_2.js",
+    "energia_ares01.js": "energia_ares01_2026_12_23_2.js"
   }
 }

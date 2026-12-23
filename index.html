@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.23.1</title>
+<title>ARES — Prueba de navegación · 2026.12.23.2</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -42,8 +42,8 @@ body.in-bridge #bridge{display:flex}
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.23.1</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.23.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.23.2</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.23.2</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -92,7 +92,7 @@ body.in-bridge #bridge{display:flex}
 <dialog id="bridgeInfo"><h2 id="bridgeInfoTitle"></h2><p id="bridgeInfoText"></p><form method="dialog"><button class="action">CERRAR</button></form></dialog>
 <dialog id="clockTerminal" aria-labelledby="clockTitle">
 <h2 id="clockTitle">ARES-00 // RELOJ MAESTRO</h2>
-<p class="help">Acceso docente verificado por el servidor. No modifica la misión al abrir o consultar.</p>
+<p class="help">Acceso docente verificado por el servidor. Consulta automática cada 60 s con el terminal abierto. No modifica la misión al abrir o consultar.</p>
 <form id="clockLogin"><label for="clockKey">CLAVE DOCENTE DE CLOUDFLARE</label><p><input id="clockKey" type="password" class="access-field" autocomplete="off" required></p><button class="action">CONECTAR</button></form>
 <div id="clockControls" hidden>
 <div class="clock-metrics"><div><small>ESTADO</small><strong id="clockState">—</strong></div><div><small>TIEMPO MAESTRO</small><strong id="clockTime">—</strong></div><div><small>FACTOR</small><strong id="clockFactor">—</strong></div></div>
@@ -107,7 +107,7 @@ body.in-bridge #bridge{display:flex}
 </dialog>
 <dialog id="crewEnergyTerminal" aria-labelledby="crewEnergyTitle">
 <header><div><small>ARES-01 // INGENIERÍA</small><h2 id="crewEnergyTitle">05 · CONTROL ENERGÉTICO</h2></div><form method="dialog"><button class="action">CERRAR ×</button></form></header>
-<p class="help">LECTURA REMOTA · REACTOR / BRAYTON · No modifica el tiempo ni el estado de la nave.</p>
+<p class="help">LECTURA REMOTA · REACTOR / BRAYTON · Consulta automática cada 60 s con el terminal abierto. No modifica el tiempo ni el estado de la nave.</p>
 <form id="crewEnergyLogin"><label for="crewEnergyKey">CLAVE DE TRIPULACIÓN ARES-01</label><p><input id="crewEnergyKey" class="access-field" type="password" autocomplete="off" required></p><button class="action">CONECTAR</button></form>
 <div id="crewEnergyData" hidden>
 <div class="clock-actions"><button class="action" id="crewRefresh">ACTUALIZAR LECTURA</button><button class="action" id="crewLogout">CERRAR SESIÓN</button></div>
@@ -123,10 +123,10 @@ body.in-bridge #bridge{display:flex}
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
 <script src="energia.e29a0f84f0da.js"></script>
-<script src="energia_ares01_2026_12_23_1.js"></script>
-<script src="puente_ares00_2026_12_22_3.js"></script>
+<script src="energia_ares01_2026_12_23_2.js"></script>
+<script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.23.1';
+const ARES_RELEASE='2026.12.23.2';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
