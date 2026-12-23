@@ -1,1 +1,31 @@
-Sustituye index.html y version.json. En Ingeniería vista 04, la zona invisible se sitúa sobre el armario físico 05 (derecha del 03). Sin número superpuesto. Se conserva acceso alternativo en barra inferior.
+ARES – Puente docente ARES-00 | Publicación 2026.12.22.3
+Basado en ARES_hangar_clics_2026_12_22_2.zip.
+
+INSTALACIÓN EN GITHUB (rama y raíz actuales de GitHub Pages)
+1. Sustituye index.html y version.json en la raíz.
+2. Añade puente_ares00_2026_12_22_3.js en la raíz.
+3. Añade images/puente_ares00_hangar_2026_12_22.webp dentro de images.
+4. No borres el puente original, ni otros recursos, audio, scripts o CSS.
+5. Commit y publica; comprueba:
+   https://txemilla.github.io/mision-ares/?release=2026.12.22.3
+
+ARES-00: siete consolas, puente en hangar. Reloj maestro y flota usan
+la API existente v0.4.3. Requieren la clave docente real de Cloudflare;
+no la escribas en GitHub. Cada operación con efectos pide confirmación
+excepto sincronización, que se ejecuta por orden explícita. Consultar no
+sincroniza ni avanza la misión. No se ha modificado el Worker ni D1.
+La clave ARES2026 de navegación piloto heredada sigue siendo una
+demostración pública y no protege los recursos estáticos. Las operaciones
+reales están protegidas por el servidor.
+
+ARES-01 conserva el puente y la zona MAIA existentes.
+Comunicaciones, incidencias, trayectoria y telemetría son accesos
+informativos pendientes de sus respectivas implementaciones.
+MAIA conserva el terminal existente de demostración.
+
+PRUEBA: entrar ARES-00, clicar las siete consolas, abrir reloj,
+introducir clave docente, consultar (no iniciar), cerrar sesión.
+Comprobar ARES-01: no aparecen las consolas docentes.
+Las pruebas automatizadas locales validaron lógica con DOM y API
+simulados. No se pudo hacer una prueba visual en navegador local,
+ni se enviaron operaciones al Worker real.
