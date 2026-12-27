@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.27.14</title>
+<title>ARES — Prueba de navegación · 2026.12.27.15</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -40,12 +40,13 @@ body.in-bridge #bridge{display:flex}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 #energySynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
 #armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
+#armarioMonitor{position:absolute;left:50.7084%;top:50.5541%;width:24.6085%;height:19.6931%;pointer-events:none;z-index:1;display:block}#armarioMonitor[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.14</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.14</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.15</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.15</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -64,6 +65,7 @@ body.in-bridge #bridge{display:flex}
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
+<canvas id="armarioMonitor" width="960" height="672" hidden aria-label="Monitor exterior de supervisión energética"></canvas>
 <div id="armarioIndicadores" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
 </div>
@@ -131,7 +133,8 @@ body.in-bridge #bridge{display:flex}
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="energyTelemetryLogin"><h2>TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
-<script src="js/energia/armario.js?v=2026.12.27.13"></script>
+<script src="js/energia/monitor.js?v=2026.12.27.15"></script>
+<script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/energia/reactor.js?v=2026.12.27.6"></script>
 <script src="js/energia/redes.js?v=2026.12.27.7"></script>
 <script src="js/energia/cargas.js?v=2026.12.27.8"></script>
@@ -145,7 +148,7 @@ body.in-bridge #bridge{display:flex}
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.27.14';
+const ARES_RELEASE='2026.12.27.15';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -215,7 +218,7 @@ const engineeringViews={
   {x:47,y:53.5,w:5.5,h:15,label:'05 · Gestión energética',view:5}
  ]},
  2:{src:'images/ingenieria/vistas/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp',w:1774,h:887,alt:'Consola MAIA, sistema SGA-01 y taller de mantenimiento',hint:'Pulsa la consola MAIA para abrir su terminal; utiliza la zona izquierda para acceder a la pasarela.',zones:[
-  {x:43,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
+  {x:80,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
   {x:0,y:14,w:23,h:35,label:'Ir a los armarios de la pasarela',view:4},
   {x:17,y:50,w:13,h:25,label:'Regresar a la entrada de Ingeniería',view:1}
  ]},

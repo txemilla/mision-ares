@@ -44,6 +44,7 @@ window.AresArmario=(()=>{
  }
  function paint(){
    if(!visible)return;
+   window.AresMonitorArmario?.render();
    const t=window.AresTelemetria, auto=mode===0, map=colors(t);
    for(const {el,type,id} of nodes){
      const color=auto?map[id]:modes[mode];
@@ -60,7 +61,7 @@ window.AresArmario=(()=>{
  }
  function show(active){
    init();visible=active;mode=0;
-   for(const id of ['armarioIndicadores','armarioPrueba','armarioConexion','armarioEstado'])document.getElementById(id).hidden=!active;
+   for(const id of ['armarioMonitor','armarioIndicadores','armarioPrueba','armarioConexion','armarioEstado'])document.getElementById(id).hidden=!active;
    paint();
  }
  function next(){if(!visible)return;mode=(mode+1)%modes.length;paint();}
