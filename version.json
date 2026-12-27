@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.11",
+  "version": "2026.12.27.13",
   "published": "2026-12-27",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -23,6 +23,15 @@
     "js/energia/cargas.js": "js/energia/cargas.js",
     "js/energia/baterias.js": "js/energia/baterias.js",
     "js/energia/pem.js": "js/energia/pem.js",
-    "js/energia/termico.js": "js/energia/termico.js"
+    "js/energia/termico.js": "js/energia/termico.js",
+    "js/energia/armario.js": "js/energia/armario.js",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_amarillo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_amarillo.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_amarillo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_amarillo.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_verde.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_verde.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_amarillo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_amarillo.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_verde.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_verde.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_rojo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_rojo.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_verde.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_verde.webp",
+    "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp"
   }
 }

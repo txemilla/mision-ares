@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.27.11</title>
+<title>ARES — Prueba de navegación · 2026.12.27.13</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -39,12 +39,13 @@ body.in-bridge #bridge{display:flex}
 #crewChart{display:block;width:100%;height:auto;background:#06140b;border:1px solid #31523a}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 #energySynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
+#armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#armarioIndicadores img[hidden]{display:none}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.11</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.11</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.13</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.13</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -63,10 +64,14 @@ body.in-bridge #bridge{display:flex}
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
+<div id="armarioIndicadores" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
 </div>
 <div class="toolbar">
 <button class="action" onclick="goBridge()">← Volver al puente</button>
+<button class="action" id="armarioPrueba" hidden type="button" onclick="AresArmario.next()">PRUEBA DE LUCES</button>
+<button class="action" id="armarioConexion" hidden type="button" onclick="AresTerminal.action('connect')">CONECTAR TELEMETRÍA</button>
+<span class="help" id="armarioEstado" hidden role="status"></span>
 <div class="view-controls" role="group" aria-label="Vistas de Ingeniería">
 <button class="action" data-engineering-view="1" onclick="showEngineeringView(1)">01 · Entrada</button>
 <button class="action" data-engineering-view="2" onclick="showEngineeringView(2)">02 · MAIA y taller</button>
@@ -126,6 +131,7 @@ body.in-bridge #bridge{display:flex}
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="energyTelemetryLogin"><h2>TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
+<script src="js/energia/armario.js?v=2026.12.27.13"></script>
 <script src="js/energia/reactor.js?v=2026.12.27.6"></script>
 <script src="js/energia/redes.js?v=2026.12.27.7"></script>
 <script src="js/energia/cargas.js?v=2026.12.27.8"></script>
@@ -133,13 +139,13 @@ body.in-bridge #bridge{display:flex}
 <script src="js/energia/pem.js?v=2026.12.27.11"></script>
 <script src="js/energia/termico.js?v=2026.12.27.11"></script>
 <script src="js/energia/sinoptico.js?v=2026.12.27.11"></script>
-<script src="js/energia/telemetria.js?v=2026.12.27.5"></script>
+<script src="js/energia/telemetria.js?v=2026.12.27.13"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.27.11';
+const ARES_RELEASE='2026.12.27.13';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -268,8 +274,8 @@ function showEngineeringView(view){
  const config=engineeringViews[view];if(!config)return;
  const scene=document.getElementById('engineeringScene');
  const img=document.getElementById('engineeringImage');
- scene.dataset.view=String(view);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
- const canvas=document.getElementById('energySynoptic');const wasOpen=!canvas.hidden;canvas.hidden=view!==6;if(view===6&&!wasOpen)window.AresTerminal.enter(selectedShip);else if(view!==6&&wasOpen)window.AresTerminal.leave();
+ scene.dataset.view=String(view);window.AresArmario.show(view===5);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
+ const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;if(view===5||view===6)window.AresTerminal.enter(selectedShip);else window.AresTerminal.leave();
  const root=document.getElementById('engineeringHotspots');root.replaceChildren();
  config.zones.forEach(z=>{
   const button=document.createElement('button');button.type='button';button.className='hotspot';

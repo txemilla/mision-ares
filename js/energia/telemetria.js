@@ -2,7 +2,7 @@
 window.AresTelemetria=(()=>{
  const base='https://ares-motor.morales-chema.workers.dev';
  let ship=null, token=null, expiry=0, timer=null, epoch=0, busy=false, data=null, status='SIN CONEXIÓN', controller=null;
- const notify=()=>window.AresTerminal?.render();
+ const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();};
  const valid=()=>token&&Date.now()/1000<expiry;
  async function request(path,credential,method='GET',signal){
   const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+credential},cache:'no-store',signal});
@@ -31,8 +31,8 @@ window.AresTelemetria=(()=>{
   }catch(err){if(e===epoch){status=err.status===401?'CLAVE INCORRECTA':'ACCESO NO DISPONIBLE';notify();}return false;}
   finally{if(e===epoch){busy=false;controller=null;if(valid())refresh();}}
  }
- function leave(){stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});}
- function enter(id){leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
+ function leave(){stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
+ function enter(id){if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ship&&valid())refresh();});
  return {enter,leave,login,refresh,get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
 })();
