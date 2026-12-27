@@ -1,5 +1,5 @@
 window.AresTerminal=(()=>{
- const names=['GENERAL','REACTOR','REDES','CARGAS','BAT.','PEM','TÉRMICO','GRÁFICAS','DIAG.'];
+ const names=['GENERAL','REACTOR','REDES','CARGAS','BATERÍAS','PEM','TÉRMICO','GRÁFICAS','DIAG.'];
  let active=0, mode='page';
  const canvas=()=>document.getElementById('energySynoptic');
  function render(){if(!canvas()||canvas().hidden)return;window.AresSinoptico.render(active,mode,names);}

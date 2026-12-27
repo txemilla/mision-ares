@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.6",
+  "version": "2026.12.27.11",
   "published": "2026-12-27",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -18,6 +18,11 @@
     "js/energia/sinoptico.js": "js/energia/sinoptico.js",
     "js/energia/terminal.js": "js/energia/terminal.js",
     "js/energia/telemetria.js": "js/energia/telemetria.js",
-    "js/energia/reactor.js": "js/energia/reactor.js"
+    "js/energia/reactor.js": "js/energia/reactor.js",
+    "js/energia/redes.js": "js/energia/redes.js",
+    "js/energia/cargas.js": "js/energia/cargas.js",
+    "js/energia/baterias.js": "js/energia/baterias.js",
+    "js/energia/pem.js": "js/energia/pem.js",
+    "js/energia/termico.js": "js/energia/termico.js"
   }
 }
