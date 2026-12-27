@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.27.13</title>
+<title>ARES — Prueba de navegación · 2026.12.27.14</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -14,7 +14,7 @@
    Las zonas interactivas comparten el mismo contenedor escalado. */
 body.in-engineering #engineering{display:flex;flex-direction:column;align-items:center;width:100%}
 #engineering #engineeringScene{flex:none;max-width:100%;margin-inline:auto}
-#engineering #engineeringScene img{width:100%;height:100%;display:block}
+#engineering #engineeringScene > #engineeringImage{width:100%;height:100%;display:block}
 #engineering #engineeringScene #engineeringHotspots{position:absolute;inset:0}
 #engineering>.toolbar{width:100%;padding:8px 12px;gap:7px;justify-content:center}
 #engineering .view-info{margin:2px 0;line-height:1.25;text-align:center}
@@ -39,13 +39,13 @@ body.in-bridge #bridge{display:flex}
 #crewChart{display:block;width:100%;height:auto;background:#06140b;border:1px solid #31523a}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 #energySynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
-#armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#armarioIndicadores img[hidden]{display:none}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
+#armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.13</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.13</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.14</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.14</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -145,7 +145,7 @@ body.in-bridge #bridge{display:flex}
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.27.13';
+const ARES_RELEASE='2026.12.27.14';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
