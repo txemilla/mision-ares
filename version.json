@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.5",
+  "version": "2026.12.27.6",
   "published": "2026-12-27",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -17,6 +17,7 @@
     "images/ingenieria/equipos/05_gestion_energetica/terminal.webp": "images/ingenieria/equipos/05_gestion_energetica/terminal.webp",
     "js/energia/sinoptico.js": "js/energia/sinoptico.js",
     "js/energia/terminal.js": "js/energia/terminal.js",
-    "js/energia/telemetria.js": "js/energia/telemetria.js"
+    "js/energia/telemetria.js": "js/energia/telemetria.js",
+    "js/energia/reactor.js": "js/energia/reactor.js"
   }
 }

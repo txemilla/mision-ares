@@ -62,11 +62,12 @@
     label(ctx,'TERMINAL 05 // '+titles[active],24,36,20);
     ctx.strokeStyle=C.detail; ctx.lineWidth=1;
     path(ctx,[[24,52],[936,52]]);
-    label(ctx,'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
+    label(ctx,active===1?'CICLO BRAYTON CERRADO':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
     label(ctx,t?.status||'SIN CONEXIÓN',936,86,15,'right',C.dim);
     if(mode!=='page'||active!==0){
       if(mode==='menu'){titles.forEach((n,i)=>label(ctx,(i===active?'› ':'  ')+n,60,130+i*48,22));}
       else if(mode==='help'){['ANTERIOR / SIGUIENTE: cambiar pantalla','MENÚ: mostrar u ocultar índice','AYUDA: mostrar u ocultar instrucciones','IDENTIFICADOR DE NAVE: conectar / actualizar','VOLVER: cerrar terminal y detener consultas','Las lecturas no avanzan la simulación.'].forEach((n,i)=>label(ctx,n,40,150+i*48,20));}
+      else if(active===1 && window.AresReactor) window.AresReactor.draw(ctx);
       else label(ctx,'PANTALLA PENDIENTE DE DESARROLLO',480,310,22,'center',C.dim);
       nav();return;
     }
