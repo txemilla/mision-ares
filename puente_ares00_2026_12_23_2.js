@@ -12,7 +12,7 @@ const teacherBridgeZones=[
 function configureBridge(){
  const img=document.getElementById('bridgeImage'), root=document.getElementById('bridgeHotspots');
  const teacher=selectedShip==='ARES-00';
- img.src=teacher?'images/puente_ares00_hangar_2026_12_22.webp':'images/puente.7f39ebbb0ad4.webp';
+ img.src=teacher?'images/puente/puente_ares00_hangar_2026_12_22.webp':'images/puente/puente.7f39ebbb0ad4.webp';
  img.alt=teacher?'Puente ARES-00 en hangar terrestre':'Puente de mando de ARES-01';
  document.getElementById('bridge').setAttribute('aria-label','Puente de mando de '+selectedShip);
  document.getElementById('bridgeHint').textContent=teacher?'Selecciona cualquiera de las siete consolas.':'Haz clic en las pantallas centrales para abrir MAIA.';

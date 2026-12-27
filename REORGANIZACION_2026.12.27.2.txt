@@ -1,0 +1,20 @@
+Reorganización exclusiva de imágenes. No se modifican funciones ni audio.
+Versiones antiguas conservadas. Los LEEME anteriores son históricos.
+Sustituir la estructura completa en una copia local antes de publicar.
+
+images/hangar.webp -> images/hangar/hangar.webp
+images/hangar_ares_2026_12_22_1.webp -> images/hangar/hangar_ares_2026_12_22_1.webp
+images/ingenieria.4dc5a77934d2.webp -> images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp
+images/ingenieria.webp -> images/ingenieria/vistas/ingenieria.webp
+images/ingenieria_terminal05.webp -> images/ingenieria/equipos/05_gestion_energetica/terminal.webp
+images/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp -> images/ingenieria/vistas/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp
+images/ingenieria_vista02_consola_maia.webp -> images/ingenieria/vistas/ingenieria_vista02_consola_maia.webp
+images/ingenieria_vista03_pilas_pem.11ce63da592b.webp -> images/ingenieria/vistas/ingenieria_vista03_pilas_pem.11ce63da592b.webp
+images/ingenieria_vista03_pilas_pem.webp -> images/ingenieria/vistas/ingenieria_vista03_pilas_pem.webp
+images/ingenieria_vista04_pasarela.b6bd694cafbc.webp -> images/ingenieria/vistas/ingenieria_vista04_pasarela.b6bd694cafbc.webp
+images/ingenieria_vista04_pasarela.webp -> images/ingenieria/vistas/ingenieria_vista04_pasarela.webp
+images/ingenieria_vista05_gestion_energetica.webp -> images/ingenieria/equipos/05_gestion_energetica/armario.webp
+images/puente.7f39ebbb0ad4.webp -> images/puente/puente.7f39ebbb0ad4.webp
+images/puente.png -> images/puente/puente.png
+images/puente.webp -> images/puente/puente.webp
+images/puente_ares00_hangar_2026_12_22.webp -> images/puente/puente_ares00_hangar_2026_12_22.webp
