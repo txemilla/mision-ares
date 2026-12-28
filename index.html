@@ -41,6 +41,7 @@ body.in-bridge #bridge{display:flex}
 #energySynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
 #armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 #armarioMonitor{position:absolute;left:50.7084%;top:50.5541%;width:24.6085%;height:19.6931%;pointer-events:none;z-index:1;display:block}#armarioMonitor[hidden]{display:none}
+#terminalShipPlate{position:absolute;left:6.35%;top:92.95%;width:10.7%;height:3.55%;background:#160e09;color:#e5c6a1;display:flex;align-items:center;justify-content:center;font:normal 2.0cqw monospace;letter-spacing:0;pointer-events:none;z-index:1;border-radius:2px} #terminalShipPlate[hidden]{display:none} #engineeringScene{container-type:inline-size}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
@@ -67,6 +68,7 @@ body.in-bridge #bridge{display:flex}
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
 <canvas id="armarioMonitor" width="960" height="672" hidden aria-label="Monitor exterior de supervisión energética"></canvas>
 <div id="armarioIndicadores" hidden aria-hidden="true"></div>
+<div id="terminalShipPlate" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
 </div>
 <div class="toolbar">
@@ -137,7 +139,7 @@ body.in-bridge #bridge{display:flex}
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/energia/reactor.js?v=2026.12.28.2"></script>
 <script src="js/energia/redes.js?v=2026.12.28.3"></script>
-<script src="js/energia/cargas.js?v=2026.12.27.8"></script>
+<script src="js/energia/cargas.js?v=2026.12.28.4"></script>
 <script src="js/energia/baterias.js?v=2026.12.27.11"></script>
 <script src="js/energia/pem.js?v=2026.12.27.11"></script>
 <script src="js/energia/termico.js?v=2026.12.27.11"></script>
@@ -278,7 +280,7 @@ function showEngineeringView(view){
  const scene=document.getElementById('engineeringScene');
  const img=document.getElementById('engineeringImage');
  scene.dataset.view=String(view);window.AresArmario.show(view===5);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
- const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;if(view===5||view===6)window.AresTerminal.enter(selectedShip);else window.AresTerminal.leave();
+ const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6;plate.textContent=selectedShip;if(view===5||view===6)window.AresTerminal.enter(selectedShip);else window.AresTerminal.leave();
  const root=document.getElementById('engineeringHotspots');root.replaceChildren();
  config.zones.forEach(z=>{
   const button=document.createElement('button');button.type='button';button.className='hotspot';
