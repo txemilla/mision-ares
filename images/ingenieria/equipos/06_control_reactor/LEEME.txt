@@ -1,31 +1,53 @@
-ARES · ARMARIO 06 · CONTROL DEL REACTOR · 2026.12.28.8
-Imagen de referencia: armario.webp (1044 × 1506).
-Los recursos de color son los mismos del 05, copiados aquí para que se puedan
-adaptar independientemente. Las superposiciones conservan los biseles apagados.
+ARES · ARMARIO 06 · CONTROL DEL REACTOR · 2026.12.28.10
+Imagen: armario.webp (1044 × 1506). Recursos luminosos reutilizados del 05.
+La posición de cada lente y las imágenes no cambian respecto a 2026.12.28.8.
 
-Identificación física provisional (vista frontal):
+Identificación física (vista frontal), funciones aprobadas:
  A1 A2 A3
  A4 A5 A6
  B1    B2
  C1    C2
        D1
-A1–A6: seis lentes superiores rectangulares.
-B1–B2: dos lentes intermedias rectangulares.
-C1–C2: dos lentes circulares.
-D1: lente cuadrada inferior derecha.
-El interruptor inferior izquierdo y la pantalla aún no tienen función.
 
-js/reactor/armario.js:
-- slots: posiciones de cada lente sobre la imagen original.
-- funciones: un nombre y un resolver independiente por identificador.
-  Todos quedan a null hasta aprobar el significado.
-  resolver recibirá el objeto de telemetría existente y devolverá
-  verde, amarillo, rojo o apagado. No se asignan umbrales.
-- colors: verifica sesión, nave y lectura remota antes de aplicar resolvers.
-- show/render/next: presentación y prueba local.
-El acceso 06 desde Ingeniería utiliza la vista interna 7; vista 6 sigue
-reservada a la pantalla interior del 05. No se añade conexión remota al 06.
+Piloto | Función | Fuente autoritativa (balance.fisica salvo indicación)
+A1 | Generación térmica RN-300 | RN300.aporte_kw
+A2 | Transferencia térmica | RN300.transferencia_kw
+A3 | Conversión eléctrica BR-90 | BR90.electricidad_kw
+A4 | Refrigeración auxiliar | refrigeracion.auxiliar
+A5 | Cogeneración | RN300.calor_util_kw; balance.reactor_info.deficit_termico_kw
+A6 | Disponibilidad eléctrica | balance.reactor_info.potencia_disponible_kw / salida_energizada
+B1 | Arranque y recuperación | estado ENSAYO_RECUPERACION
+B2 | Parada y reposo | estado ENSAYO_PARADA / ENSAYO_REPOSO
+C1 | Estado general RN-300 | estado del modelo
+C2 | Estado general BR-90 | estado, BR90.estado y BR90.electricidad_kw
+D1 | Alarma general | BLOQUEADO, SIN_SUMINISTRO, déficit térmico
+
+Convención de presentación (no modifica el modelo):
+- Verde: magnitud activa en régimen normal, auxiliar ACTIVA con suministro,
+  reposo estable del indicador B2 o disponibilidad eléctrica habilitada.
+- Ámbar: transición, recuperación o demanda térmica no cubierta.
+- Rojo: bloqueo explícito del modelo virtual (D1), falta de suministro del
+  auxiliar (A4 y D1). No se declara una avería nuclear real.
+- Apagado: función inactiva, sin dato validado o lectura no autorizada.
+  El texto al pasar el cursor distingue estas situaciones.
+- Se usa 1e-8 kW únicamente como tolerancia numérica, no umbral físico.
+- D1 apagado indica ausencia de avisos en las señales evaluadas, no certificación
+  de salud de todo el reactor. No se infieren alarmas por baja carga ni
+  por parada ordenada. No se evalúa aquí el balance térmico global de la nave.
+- En caso BLOQUEADO se invalida la lectura de los otros diez pilotos.
+
+Implementación: js/reactor/armario.js. Los resolvers consumen las salidas
+existentes del Worker v0.4.10 (fuente ARES_Parada_Prolongada_Arranque_Frio_v0.4.10).
+El 06 usa el mismo cliente, sesión y consulta GET /api/naves/ARES-00/balance
+del 05; no añade consultas paralelas ni persistencia. Intervalo existente 60 s,
+y actualización manual. Navegación entre 05/06 conserva la sesión de la nave.
+Si se pierde sesión, conexión o correspondencia de nave, se apagan los pilotos.
+Lectura física automática exclusivamente ARES-00. ARES-01 sigue en modelo previo
+y conserva prueba local, sin desplegar la capa experimental.
 Prueba de luces: Todos o un testigo; verde > ámbar > rojo > apagado > automático.
-En automático permanecen apagados. La prueba nunca representa el estado físico.
-El recurso horizontal del 05 (2×2) no se utiliza: el 06 tiene una matriz 2×3.
-No se modifica el Worker, D1, el modelo físico ni terminal06.js.
+Nunca representa el estado físico. El interruptor y pantalla quedan pendientes.
+El Worker, D1, motor físico, imágenes y terminal06.js permanecen intactos.
+Pruebas locales de JavaScript con lecturas sintéticas conforme al contrato:
+normal, parada, reposo, recuperación, bloqueo, pérdida de suministro, déficit
+térmico, sesión inválida, lectura antigua, otra nave, modelo previo, tooltip
+y prueba de luces. Validación visual y remota en navegador pendiente.
