@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.28.8</title>
+<title>ARES — Prueba de navegación · 2026.12.28.9</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -61,8 +61,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.8</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.8</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.9</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.9</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -175,7 +175,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.28.8';
+const ARES_RELEASE='2026.12.28.9';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -238,12 +238,12 @@ openEnergy=function(){
 };
 // Navegación local: solo cambia la vista; no modifica el estado de la simulación.
 const engineeringViews={
- 1:{src:'images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa las pilas de la izquierda, los armarios de la pasarela o el interior de la sala.',zones:[
+ 1:{src:'images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa los armarios 05 y 06 para abrirlos, o la zona inferior derecha para avanzar hacia MAIA y el taller.',zones:[
   {x:3,y:45,w:22,h:30,label:'Acercarse a las pilas de combustible PEM',view:3},
   {x:24,y:31,w:55,h:16,label:'Subir a la pasarela de armarios',view:4},
-  {x:44,y:53,w:25,h:29,label:'Avanzar hacia la consola MAIA y el taller',view:2},
-  {x:47,y:53.5,w:5.5,h:15,label:'05 · Gestión energética',view:5},
-  {x:52.9,y:52.3,w:6.3,h:14.4,label:'06 · Control del reactor',view:7}
+  {x:72,y:70,w:24,h:24,label:'Avanzar hacia la consola MAIA y el taller',view:2},
+  {x:47,y:52.1,w:5.55,h:14.5,label:'05 · Gestión energética',view:5},
+  {x:52.85,y:52.1,w:6.3,h:14.5,label:'06 · Control del reactor',view:7}
  ]},
  2:{src:'images/ingenieria/vistas/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp',w:1774,h:887,alt:'Consola MAIA, sistema SGA-01 y taller de mantenimiento',hint:'Pulsa la consola MAIA para abrir su terminal; utiliza la zona izquierda para acceder a la pasarela.',zones:[
   {x:43,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
