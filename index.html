@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.28.7</title>
+<title>ARES — Prueba de navegación · 2026.12.28.8</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -47,12 +47,22 @@ body.in-bridge #bridge{display:flex}
 body.in-engineering:has(#engineeringScene[data-view="6"]) #engineering > .toolbar,
 body.in-engineering:has(#engineeringScene[data-view="6"]) #audioToolbar,
 body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:none!important}
+/* Armario 06: solo se ilumina la lente, conservando el bisel del WebP base. */
+#engineering .scene[data-view="7"]{aspect-ratio:1044/1506}
+#reactorIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}
+#reactorIndicadores[hidden],#reactorIndicadores .reactor-lente[hidden],#reactorPruebaControles[hidden]{display:none!important}
+#reactorIndicadores .reactor-lente{position:absolute;overflow:hidden;border-radius:12%}
+#reactorIndicadores .reactor-lente.circulo{border-radius:50%}
+#engineering #engineeringScene #reactorIndicadores .reactor-lente img{position:absolute;max-width:none;object-fit:fill;width:160%;height:160%;left:-30%;top:-30%}
+#engineering #engineeringScene #reactorIndicadores .reactor-lente.circulo img{width:147%;height:147%;left:-23.5%;top:-23.5%}
+#reactorPruebaControles{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#reactorPruebaObjetivo{font:inherit;background:#102317;color:#a6f7b0;border:1px solid #4a8255;padding:7px;border-radius:4px}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.7</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.7</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.8</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.8</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -73,6 +83,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
 <canvas id="armarioMonitor" width="960" height="672" hidden aria-label="Monitor exterior de supervisión energética"></canvas>
 <div id="armarioIndicadores" hidden aria-hidden="true"></div>
+<div id="reactorIndicadores" hidden aria-hidden="true"></div>
 <div id="terminalShipPlate" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
 </div>
@@ -81,12 +92,19 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <button class="action" id="armarioPrueba" hidden type="button" onclick="AresArmario.next()">PRUEBA DE LUCES</button>
 <button class="action" id="armarioConexion" hidden type="button" onclick="AresTerminal.action('connect')">CONECTAR TELEMETRÍA</button>
 <span class="help" id="armarioEstado" hidden role="status"></span>
+<div id="reactorPruebaControles" hidden>
+<label for="reactorPruebaObjetivo" class="help">Testigo:</label>
+<select id="reactorPruebaObjetivo"><option value="todos">Todos</option></select>
+<button class="action" id="reactorPrueba" type="button" onclick="AresArmarioReactor.next()">PRUEBA DE LUCES</button>
+<span id="reactorEstado" class="help" role="status"></span>
+</div>
 <div class="view-controls" role="group" aria-label="Vistas de Ingeniería">
 <button class="action" data-engineering-view="1" onclick="showEngineeringView(1)">01 · Entrada</button>
 <button class="action" data-engineering-view="2" onclick="showEngineeringView(2)">02 · MAIA y taller</button>
 <button class="action" data-engineering-view="3" onclick="showEngineeringView(3)">03 · Pilas PEM</button>
 <button class="action" data-engineering-view="4" onclick="showEngineeringView(4)">04 · Pasarela</button>
 <button class="action" data-engineering-view="5" onclick="showEngineeringView(5)">05 · Gestión energética</button>
+<button class="action" data-engineering-view="7" onclick="showEngineeringView(7)">06 · Control del reactor</button>
 </div>
 <span class="status">ARES-00 · INGENIERÍA</span>
 <p class="view-info" id="engineeringHint" aria-live="polite">Haz clic en los equipos para explorar Ingeniería. También puedes usar los accesos de vista.</p>
@@ -142,6 +160,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <dialog id="energyTelemetryLogin"><h2>TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
 <script src="js/energia/monitor.js?v=2026.12.27.15"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
+<script src="js/reactor/armario.js?v=2026.12.28.8"></script>
 <script src="js/energia/reactor.js?v=2026.12.28.2"></script>
 <script src="js/energia/redes.js?v=2026.12.28.3"></script>
 <script src="js/energia/cargas.js?v=2026.12.28.7"></script>
@@ -156,7 +175,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.28.7';
+const ARES_RELEASE='2026.12.28.8';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -199,7 +218,7 @@ function validateAccess(event){
 }
 function backToHangar(){window.AresTerminal.leave(); if(clockBusy){alert("Espera a que termine la operación docente.");return;} closeClockSession();closeCrewEnergySession();document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
 function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
-function goBridge(){window.AresTerminal.leave();document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
+function goBridge(){window.AresArmarioReactor.show(false);window.AresTerminal.leave();document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
 function updateShipLabels(){
  configureBridge();
  document.querySelector('#bridge .status').textContent=selectedShip+' · PUENTE';
@@ -223,7 +242,8 @@ const engineeringViews={
   {x:3,y:45,w:22,h:30,label:'Acercarse a las pilas de combustible PEM',view:3},
   {x:24,y:31,w:55,h:16,label:'Subir a la pasarela de armarios',view:4},
   {x:44,y:53,w:25,h:29,label:'Avanzar hacia la consola MAIA y el taller',view:2},
-  {x:47,y:53.5,w:5.5,h:15,label:'05 · Gestión energética',view:5}
+  {x:47,y:53.5,w:5.5,h:15,label:'05 · Gestión energética',view:5},
+  {x:52.9,y:52.3,w:6.3,h:14.4,label:'06 · Control del reactor',view:7}
  ]},
  2:{src:'images/ingenieria/vistas/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp',w:1774,h:887,alt:'Consola MAIA, sistema SGA-01 y taller de mantenimiento',hint:'Pulsa la consola MAIA para abrir su terminal; utiliza la zona izquierda para acceder a la pasarela.',zones:[
   {x:43,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
@@ -252,6 +272,9 @@ const engineeringViews={
   {x:36,y:91.4,w:8,h:6.5,label:'Pantalla siguiente',action:'next'},
   {x:46,y:91.4,w:8,h:6.5,label:'Navegación interna',action:'menu'},
   {x:56,y:91.4,w:8,h:6.5,label:'Ayuda',action:'help'}
+ ]},
+ 7:{src:'images/ingenieria/equipos/06_control_reactor/armario.webp',w:1044,h:1506,alt:'Armario 06 de control del reactor',hint:'Armario 06 · prueba local de luminosos. Funciones y monitor pendientes de definición.',zones:[
+  {x:0,y:95,w:100,h:5,label:'Regresar a la entrada de Ingeniería',view:1}
  ]}
 };
 
@@ -286,7 +309,7 @@ function showEngineeringView(view){
  const config=engineeringViews[view];if(!config)return;
  const scene=document.getElementById('engineeringScene');
  const img=document.getElementById('engineeringImage');
- scene.dataset.view=String(view);window.AresArmario.show(view===5);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
+ scene.dataset.view=String(view);window.AresArmario.show(view===5);window.AresArmarioReactor.show(view===7);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
  const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6;plate.textContent=selectedShip;if(view===5||view===6)window.AresTerminal.enter(selectedShip);else window.AresTerminal.leave();
  const root=document.getElementById('engineeringHotspots');root.replaceChildren();
  config.zones.forEach(z=>{

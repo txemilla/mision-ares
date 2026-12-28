@@ -1,0 +1,31 @@
+ARES · ARMARIO 06 · CONTROL DEL REACTOR · 2026.12.28.8
+Imagen de referencia: armario.webp (1044 × 1506).
+Los recursos de color son los mismos del 05, copiados aquí para que se puedan
+adaptar independientemente. Las superposiciones conservan los biseles apagados.
+
+Identificación física provisional (vista frontal):
+ A1 A2 A3
+ A4 A5 A6
+ B1    B2
+ C1    C2
+       D1
+A1–A6: seis lentes superiores rectangulares.
+B1–B2: dos lentes intermedias rectangulares.
+C1–C2: dos lentes circulares.
+D1: lente cuadrada inferior derecha.
+El interruptor inferior izquierdo y la pantalla aún no tienen función.
+
+js/reactor/armario.js:
+- slots: posiciones de cada lente sobre la imagen original.
+- funciones: un nombre y un resolver independiente por identificador.
+  Todos quedan a null hasta aprobar el significado.
+  resolver recibirá el objeto de telemetría existente y devolverá
+  verde, amarillo, rojo o apagado. No se asignan umbrales.
+- colors: verifica sesión, nave y lectura remota antes de aplicar resolvers.
+- show/render/next: presentación y prueba local.
+El acceso 06 desde Ingeniería utiliza la vista interna 7; vista 6 sigue
+reservada a la pantalla interior del 05. No se añade conexión remota al 06.
+Prueba de luces: Todos o un testigo; verde > ámbar > rojo > apagado > automático.
+En automático permanecen apagados. La prueba nunca representa el estado físico.
+El recurso horizontal del 05 (2×2) no se utiliza: el 06 tiene una matriz 2×3.
+No se modifica el Worker, D1, el modelo físico ni terminal06.js.

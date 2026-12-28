@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.28.7",
+  "version": "2026.12.28.8",
   "published": "2026-12-28",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -35,6 +35,14 @@
     "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp",
     "js/energia/monitor.js": "js/energia/monitor.js",
     "js/reactor/terminal06.js": "js/reactor/terminal06.js",
-    "js/energia/navegacion.js": "js/energia/navegacion.js"
+    "js/energia/navegacion.js": "js/energia/navegacion.js",
+    "js/reactor/armario.js": "js/reactor/armario.js",
+    "images/ingenieria/equipos/06_control_reactor/armario.webp": "images/ingenieria/equipos/06_control_reactor/armario.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_amarillo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_amarillo.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_rojo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_rojo.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_verde.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_verde.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_amarillo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_amarillo.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_rojo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_rojo.webp",
+    "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp"
   }
 }
