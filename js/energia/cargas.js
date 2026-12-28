@@ -9,27 +9,22 @@ function draw(ctx){
  ctx.save();
  const ink='#a2e8ad',dim='#78b987',wire='#70b77d',bg='#06100a';
  function text(s,x,y,size=16,align='left',color=ink){ctx.font=size+'px monospace';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);}
- function group(x,y,title,rows){
-  const w=444,h=44+rows.length*23;
-  ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=wire;ctx.lineWidth=1.2;ctx.strokeRect(x,y,w,h);
-  text(title,x+8,y+16,14,'left',dim);ctx.beginPath();ctx.moveTo(x,y+21);ctx.lineTo(x+w,y+21);ctx.stroke();
-  text('P',x+253,y+36,12,'center',dim);text('DEM',x+292,y+36,12,'center',dim);text('SUM',x+342,y+36,12,'center',dim);text('R',x+380,y+36,12,'center',dim);text('EST',x+418,y+36,12,'center',dim);
-  rows.forEach(([id,name,p],i)=>{const yy=y+56+i*23,r=telemetry.get(id.slice(1));const valid=Number.isFinite(r?.requested)&&Number.isFinite(r?.served);const status=!valid?'—':r.requested===0?'OFF':r.served+1e-6>=r.requested?'OK':'DEF';text(id,x+8,yy,13);text(name,x+42,yy,13);text('P'+p,x+253,yy,13,'center',dim);text(fmt(r?.requested),x+292,yy,13,'center');text(fmt(r?.served),x+342,yy,13,'center');text(['A','B','E'].includes(r?.route)?r.route:'—',x+380,yy,13,'center');text(status,x+418,yy,13,'center');});
-  return y+h+5;
+ const page=window.AresNavegacion?.page||0, internal=!!window.AresNavegacion?.internal;
+ const inventory=[['C01','Generación O₂',1],['C02','Eliminación CO₂',1],['C03','Ventilación',1],['C04','Control atmosférico',1],['C05','Reciclaje de agua',3],['C06','Higiene',3],['C07','Cocina',3],['C08','Refrigeración reactor',1],['C09','Circulación térmica',1],['C10','Criogenia propelentes',2],['C11','Control propulsión',2],['C12','Mantenimiento',4],['C13','MAIA e informática',1],['C14','Navegación',2],['C15','Comunicaciones',2],['C16','Iluminación',3],['C17','Seguridad',2],['C18','Bodegas',3],['C19','Lab. físico-químico',4],['C20','Lab. biológico',4],['C21','Cápsulas (3)',1]];
+ const groups=page===0?[[0,7,'01 / SOPORTE VITAL Y HABITABILIDAD'],[7,9,'02 / REACTOR Y GESTIÓN TÉRMICA'],[9,11,'03 / PROPULSIÓN Y CRIOGENIA'],[11,12,'04 / MANTENIMIENTO']]:[[12,15,'05 / INFORMÁTICA Y NAVEGACIÓN'],[15,18,'06 / SERVICIOS AUXILIARES'],[18,20,'07 / LABORATORIOS'],[20,21,'08 / HIBERNACIÓN']];
+ text('PÁGINA '+(page+1)+'/2 · '+(internal?'NAVEGACIÓN INTERNA':'PULSA ▤ PARA ENTRAR'),24,112,17,'left',ink);
+ const cols=[530,630,730,815,900];
+ ['PRIOR.','DEM (kW)','SUM (kW)','RED','ESTADO'].forEach((a,i)=>text(a,cols[i],139,15,'center',dim));
+ let y=150;
+ for(const [a,z,title] of groups){
+  ctx.fillStyle=bg;ctx.fillRect(24,y,912,23+(z-a)*25);ctx.strokeStyle=wire;ctx.lineWidth=1;ctx.strokeRect(24,y,912,23+(z-a)*25);
+  text(title,34,y+17,16,'left',dim);y+=23;
+  for(const [id,name,p] of inventory.slice(a,z)){
+   const r=telemetry.get(id.slice(1)),valid=Number.isFinite(r?.requested)&&Number.isFinite(r?.served),status=!valid?'—':r.requested===0?'OFF':r.served+1e-6>=r.requested?'OK':'DEF';
+   text(id,35,y+19,18);text(name,112,y+19,18);['P'+p,fmt(r?.requested),fmt(r?.served),['A','B','E'].includes(r?.route)?r.route:'—',status].forEach((a,i)=>text(a,cols[i],y+19,18,'center'));y+=25;
+  }y+=4;
  }
- let y=100;
- y=group(24,y,'01 / SOPORTE VITAL Y HABITABILIDAD',[
- ['C01','Generación O₂',1],['C02','Eliminación CO₂',1],['C03','Ventilación',1],['C04','Control atmosférico',1],['C05','Reciclaje de agua',3],['C06','Higiene',3],['C07','Cocina',3]]);
- y=group(24,y,'02 / REACTOR Y GESTIÓN TÉRMICA',[['C08','Refrigeración reactor',1],['C09','Circulación térmica',1]]);
- y=group(24,y,'03 / PROPULSIÓN Y CRIOGENIA',[['C10','Criogenia propelentes',2],['C11','Control propulsión',2]]);
- y=group(24,y,'04 / MANTENIMIENTO',[['C12','Mantenimiento',4]]);
- y=100;
- y=group(492,y,'05 / INFORMÁTICA Y NAVEGACIÓN',[['C13','MAIA e informática',1],['C14','Navegación',2],['C15','Comunicaciones',2]]);
- y=group(492,y,'06 / SERVICIOS AUXILIARES',[['C16','Iluminación',3],['C17','Seguridad',2],['C18','Bodegas',3]]);
- y=group(492,y,'07 / LABORATORIOS',[['C19','Lab. físico-químico',4],['C20','Lab. biológico',4]]);
- y=group(492,y,'08 / HIBERNACIÓN',[['C21','Cápsulas (3)',1]]);
- text('DEM / SUM: kW · R: RED',504,530,13,'left',dim);
- text('OK: suministro · OFF: sin demanda · DEF: déficit',504,550,12,'left',dim);
+ text('OK: suministro · OFF: sin demanda · DEF: déficit',24,574,15,'left',dim);
  ctx.strokeStyle=dim;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(24,582);ctx.lineTo(936,582);ctx.stroke();
  text('DEMANDA '+fmt(b?.demand)+' kW   /   SUMINISTRO '+fmt(b?.served)+' kW   /   DÉFICIT '+fmt(b?.deficit)+' kW',24,600,16,'left',ink);
  ctx.restore();
