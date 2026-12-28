@@ -1,56 +1,44 @@
-ARES · PUBLICACIÓN WEB 2026.12.28.1
-Terminal 05 / REACTOR-BRAYTON · telemetría de ARES-00
+ARES · PUBLICACIÓN WEB 2026.12.28.2
+Separación de Gestión energética (05) y futura consola RN/BR (06).
 
-Base de interfaz: 2026.12.27.15.
-API de referencia: Worker 0.4.10 (motor físico experimental ARES-00).
+Partida: publicación 2026.12.28.1, que ya muestra telemetría.
+Worker de referencia: v0.4.10. Sin cambios en Cloudflare, D1,
+autenticación, consultas, motor físico ni controles de navegación.
 
 INSTALACIÓN EN GITHUB PAGES
-1. Sustituir estos tres archivos manteniendo sus rutas:
-   index.html
-   version.json
-   js/energia/reactor.js
-2. No borrar otros archivos. No subir LEEME.txt al sitio.
-3. No modificar el Worker ni ejecutar SQL.
-4. Actualizar con el botón BUSCAR ACTUALIZACIÓN; abrir ARES-00,
-   Ingeniería > Gestión energética > terminal > REACTOR.
-   Identificar la sesión con el procedimiento habitual.
+Sustituir:
+  index.html
+  version.json
+  js/energia/reactor.js
+Crear/carpetas y añadir:
+  js/reactor/terminal06.js
+No borrar ningún otro archivo ni subir este LEEME.txt.
+Actualizar mediante el botón BUSCAR ACTUALIZACIÓN.
 
-ALCANCE
-Se conserva el esquema funcional existente y su código cromático.
-ARES-00: datos calculados, de solo lectura, obtenidos de la misma
-respuesta GET /api/naves/ARES-00/balance usada por el terminal.
-ARES-01: se conserva exactamente el dibujo anterior.
-No se añaden solicitudes, temporizadores, escrituras, acciones de
-control, persistencia, instrumentación ficticia ni datos constantes
-simulados en el cliente.
-Datos ausentes, sin autorización o sin enlace: raya, no cero.
-Si el BR-90 está detenido, no se muestran lecturas del gas; los ceros
-explícitos emitidos por el servidor se conservan.
+TERMINAL 05
+La página REACTOR / BRAYTON ahora es un balance funcional de generación:
+estado, potencia térmica transferida, electricidad generada, potencia
+disponible, rendimiento, calor residual, calor útil y calor no recuperado.
+El calor no recuperado NO equivale a evacuación térmica real de la nave.
+Usa datos calculados en la respuesta GET de balance existente.
+Resumen compartido por ambas naves; ARES-01 usa exclusivamente los
+campos de su balance previo cuando no hay modelo físico detallado.
+No se añaden peticiones ni escrituras. Lecturas no disponibles: —.
+En caso de fallo de enlace o autorización no se presentan datos anteriores.
 
-FUENTES DE LAS MAGNITUDES
-balance.fisica.RN300: aporte_kw, T_cal_K, T_fria_K,
-energia_desde_ensayo_MJ, reserva_MJ, remanente_kw, transferencia_kw,
-calor_util_kw, evacuado_kw.
-balance.fisica.BR90: electricidad_kw, rendimiento, caudal_masico_kg_s,
-turbina_kw, compresor_kw, recuperador_interno_kw, residual_kw,
-enfriador_kw, puntos (punto, T_K, p_kPa, densidad_kg_m3, caudal_m3_s).
-balance.fisica: estado, refrigeracion.auxiliar, ensayo_largo.
-parametros: REACTOR_PT_MAX, REACTOR_PE_MAX, REACTOR_RENDIMIENTO,
-COGENERACION_MAX. Sólo nominales que la API entrega.
-
-Las T equivalentes no son temperaturas del núcleo. El campo
-energia_desde_ensayo_MJ es energía de aporte acumulada, no toda la
-energía térmica almacenada. El rechazo global sigue sin validar.
-No se simulan errores instrumentales; el redondeo es de presentación.
-Se reservan parámetros internos de regulación, calibración e hipótesis
-para una futura pantalla de diagnóstico; no se muestra todo el
-catálogo de D1.
+TERMINAL 06
+js/reactor/terminal06.js contiene la pantalla detallada de la versión
+2026.12.28.1 íntegra salvo comentario de módulo y nombre del objeto
+exportado: window.AresReactorDetalle.draw(ctx).
+No está cargada por index.html ni enlazada a una nueva vista todavía.
+El diseño del acceso, envolvente visual y controles del futuro terminal
+06 queda pendiente. No se pierde la tabla de seis puntos, temperaturas,
+caudales, compresor, turbina, recuperación interna, etc.
 
 VALIDACIÓN LOCAL
-- Sintaxis JS correcta.
-- Render Canvas 960 x 640 revisado con respuestas del Worker 0.4.10
-  ejecutado localmente sobre SQLite de prueba (normal, parada, reposo frío).
-- Pruebas de bloqueo, ausencia de autenticación, pérdida de enlace
-  y respuesta de nave incorrecta: sin presentar datos obsoletos.
-- Comparación píxel a píxel ARES-01: idéntica al dibujo de referencia.
-- No se ha desplegado ni probado contra la sesión Cloudflare real.
+Sintaxis de ambos JS y verificación del ZIP. Render a 960×640 con
+respuestas de prueba normal, parada, bloqueo, conexión perdida,
+sesión no autorizada, nave incorrecta y balance anterior ARES-01.
+Comparación pixel a pixel: la pantalla detallada archivada es idéntica
+a la de 2026.12.28.1 en ambas naves bajo los mismos datos.
+Pendiente prueba sobre GitHub Pages/Cloudflare real.

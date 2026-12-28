@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.28.1",
+  "version": "2026.12.28.2",
   "published": "2026-12-28",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -33,6 +33,7 @@
     "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_rojo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/circulo_rojo.webp",
     "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_verde.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/horizontal_verde.webp",
     "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp": "images/ingenieria/equipos/05_gestion_energetica/indicadores/cuadrado_rojo.webp",
-    "js/energia/monitor.js": "js/energia/monitor.js"
+    "js/energia/monitor.js": "js/energia/monitor.js",
+    "js/reactor/terminal06.js": "js/reactor/terminal06.js"
   }
 }
