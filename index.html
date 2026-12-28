@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.27.15</title>
+<title>ARES — Prueba de navegación · 2026.12.28.1</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -45,8 +45,8 @@ body.in-bridge #bridge{display:flex}
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.27.15</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.27.15</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.1</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -135,7 +135,7 @@ body.in-bridge #bridge{display:flex}
 <dialog id="energyTelemetryLogin"><h2>TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
 <script src="js/energia/monitor.js?v=2026.12.27.15"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
-<script src="js/energia/reactor.js?v=2026.12.27.6"></script>
+<script src="js/energia/reactor.js?v=2026.12.28.1"></script>
 <script src="js/energia/redes.js?v=2026.12.27.7"></script>
 <script src="js/energia/cargas.js?v=2026.12.27.8"></script>
 <script src="js/energia/baterias.js?v=2026.12.27.11"></script>
@@ -148,7 +148,7 @@ body.in-bridge #bridge{display:flex}
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.27.15';
+const ARES_RELEASE='2026.12.28.1';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -214,11 +214,11 @@ const engineeringViews={
  1:{src:'images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp',w:1672,h:941,alt:'Vista general desde la entrada de Ingeniería',hint:'Pulsa las pilas de la izquierda, los armarios de la pasarela o el interior de la sala.',zones:[
   {x:3,y:45,w:22,h:30,label:'Acercarse a las pilas de combustible PEM',view:3},
   {x:24,y:31,w:55,h:16,label:'Subir a la pasarela de armarios',view:4},
-  {x:82,y:50,w:12,h:20,label:'Avanzar hacia la consola MAIA y el taller',view:2},
-  {x:47,y:52.5,w:5.5,h:15,label:'05 · Gestión energética',view:5}
+  {x:44,y:53,w:25,h:29,label:'Avanzar hacia la consola MAIA y el taller',view:2},
+  {x:47,y:53.5,w:5.5,h:15,label:'05 · Gestión energética',view:5}
  ]},
  2:{src:'images/ingenieria/vistas/ingenieria_vista02_consola_maia.b8bbcfbfdd37.webp',w:1774,h:887,alt:'Consola MAIA, sistema SGA-01 y taller de mantenimiento',hint:'Pulsa la consola MAIA para abrir su terminal; utiliza la zona izquierda para acceder a la pasarela.',zones:[
-  {x:42,y:52,w:17,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
+  {x:43,y:48,w:20,h:23,label:'Abrir consola MAIA de Ingeniería',action:'maia'},
   {x:0,y:14,w:23,h:35,label:'Ir a los armarios de la pasarela',view:4},
   {x:17,y:50,w:13,h:25,label:'Regresar a la entrada de Ingeniería',view:1}
  ]},

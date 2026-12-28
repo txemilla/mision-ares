@@ -1,59 +1,56 @@
-ARES | Actualización del reloj automático | Web 2026.12.23.2 / API 0.4.5
-Fecha: 23/12/2026. Estado: propuesta implementada y probada localmente;
-pendiente despliegue, activación de Cron y validación de CPU y cuotas en Cloudflare.
+ARES · PUBLICACIÓN WEB 2026.12.28.1
+Terminal 05 / REACTOR-BRAYTON · telemetría de ARES-00
 
-ORDEN DE INSTALACIÓN
-1. Desde ARES-00, pausa el maestro. Sincroniza las naves pendientes con el
-   maestro congelado. Guarda una copia de la versión 0.4.4 del Worker.
-2. En Cloudflare Workers & Pages > ares-motor, reemplaza el código completo
-   por ares-motor_reloj_automatico_v0.4.5.txt (archivo separado). Despliega.
-   Conserva DB, secretos, API_LIMIT, LOGIN_LIMIT; no hagas migraciones D1.
-3. En Settings > Triggers > Cron Triggers añade exactamente * * * * *
-   (una vez por minuto). No dupliques el trigger. Puede tardar hasta 15 min
-   en propagarse. Eliminar este trigger desactiva la automatización.
-4. En GitHub sustituye index.html y version.json. Añade los dos JS nuevos:
-   energia_ares01_2026_12_23_2.js y puente_ares00_2026_12_23_2.js.
-   No modifiques imágenes, audio, scripts y CSS existentes.
-5. Abre https://txemilla.github.io/mision-ares/?release=2026.12.23.2 .
-   Inicia sesión docente. Reanuda el reloj y, si está pausada, ARES-01.
-   Abre el terminal de Ingeniería de ARES-01 en otra pestaña. Espera 2-3
-   minutos sin pulsar SINCRONIZAR ni ACTUALIZAR LECTURA. Comprueba los tiempos
-   y las medidas. Las pestañas ocultas no hacen sondeo; al volver a ellas,
-   la lectura es automática. El navegador no impone el tiempo al servidor.
-6. Pausa individual y global; comprueba que la nave no supera el tiempo
-   congelado. Si quedaba atraso previo, puede liquidarse al siguiente Cron.
-   El botón de reanudar maestro sigue exigiendo liquidar el atraso previo;
-   puede esperarse al Cron o utilizar las órdenes docentes existentes.
-7. Workers Logs/Observability: busca ARES_CRON y comprueba éxitos y CPU.
-   Si hay errores de cuota/CPU o conflictos repetidos, pausa el maestro,
-   elimina Cron y utiliza sincronización manual. La versión anterior
-   permanece compatible con D1 (no se modifica esquema).
+Base de interfaz: 2026.12.27.15.
+API de referencia: Worker 0.4.10 (motor físico experimental ARES-00).
 
-DISEÑO TÉCNICO
-- El evento scheduled interno no expone endpoint público ni usa las claves.
-- Una sola referencia: reloj maestro. Cron liquida únicamente tiempo
-  pendiente; no suma 60 s artificialmente. Respeta las pausas de cada nave.
-- Cada nave guarda estado y marca temporal en un batch atómico con las
-  comprobaciones de concurrencia ya utilizadas. No se pierde atraso.
-- Límite automático provisional: 300 s SIMULADOS por nave por ejecución;
-  permite recuperación gradual tras una interrupción. Los saltos docentes
-  conservan su límite y restricciones anteriores.
-- Cron no escribe si el maestro no está iniciado o la nave no tiene atraso.
-  Tras pausa global puede liquidar lo ya transcurrido, nunca crear más tiempo.
-- La interfaz solo hace GET cada 60 s reales mientras el terminal está
-  abierto, visible y autenticado. También al volver a la pestaña.
-  Lectura manual disponible; dos procesos independientes pueden quedar
-  desfasados hasta un ciclo o más si Cloudflare retrasa Cron.
-- Gráfica local hasta 120 medidas, sin duplicados al mismo tiempo simulado;
-  no equivale a telemetría histórica persistente.
-- La prueba de producción debe empezar SOLO con ARES-00/01. No se activa
-  la flota restante. No se garantiza el plan Free para 11 naves sin medir
-  CPU, consultas D1, filas leídas/escritas y retardo.
-  Documentación: https://developers.cloudflare.com/workers/configuration/cron-triggers/
-  https://developers.cloudflare.com/workers/platform/limits/
-- Pruebas locales SQLite: regresiones API 0.4.4, Cron sin misión iniciada,
-  avance nominal, duplicados, pausa individual y global, recuperación de
-  atraso, incidencia, conflicto concurrente y acceso no permitido.
-- Pruebas locales JS/DOM simulado: sondeo cada 60 s, lectura sin escritura,
-  deduplicación, pausa por pestaña oculta/terminal cerrado, sesión y errores.
-- No se ha desplegado el Worker ni se ha probado el Cron real.
+INSTALACIÓN EN GITHUB PAGES
+1. Sustituir estos tres archivos manteniendo sus rutas:
+   index.html
+   version.json
+   js/energia/reactor.js
+2. No borrar otros archivos. No subir LEEME.txt al sitio.
+3. No modificar el Worker ni ejecutar SQL.
+4. Actualizar con el botón BUSCAR ACTUALIZACIÓN; abrir ARES-00,
+   Ingeniería > Gestión energética > terminal > REACTOR.
+   Identificar la sesión con el procedimiento habitual.
+
+ALCANCE
+Se conserva el esquema funcional existente y su código cromático.
+ARES-00: datos calculados, de solo lectura, obtenidos de la misma
+respuesta GET /api/naves/ARES-00/balance usada por el terminal.
+ARES-01: se conserva exactamente el dibujo anterior.
+No se añaden solicitudes, temporizadores, escrituras, acciones de
+control, persistencia, instrumentación ficticia ni datos constantes
+simulados en el cliente.
+Datos ausentes, sin autorización o sin enlace: raya, no cero.
+Si el BR-90 está detenido, no se muestran lecturas del gas; los ceros
+explícitos emitidos por el servidor se conservan.
+
+FUENTES DE LAS MAGNITUDES
+balance.fisica.RN300: aporte_kw, T_cal_K, T_fria_K,
+energia_desde_ensayo_MJ, reserva_MJ, remanente_kw, transferencia_kw,
+calor_util_kw, evacuado_kw.
+balance.fisica.BR90: electricidad_kw, rendimiento, caudal_masico_kg_s,
+turbina_kw, compresor_kw, recuperador_interno_kw, residual_kw,
+enfriador_kw, puntos (punto, T_K, p_kPa, densidad_kg_m3, caudal_m3_s).
+balance.fisica: estado, refrigeracion.auxiliar, ensayo_largo.
+parametros: REACTOR_PT_MAX, REACTOR_PE_MAX, REACTOR_RENDIMIENTO,
+COGENERACION_MAX. Sólo nominales que la API entrega.
+
+Las T equivalentes no son temperaturas del núcleo. El campo
+energia_desde_ensayo_MJ es energía de aporte acumulada, no toda la
+energía térmica almacenada. El rechazo global sigue sin validar.
+No se simulan errores instrumentales; el redondeo es de presentación.
+Se reservan parámetros internos de regulación, calibración e hipótesis
+para una futura pantalla de diagnóstico; no se muestra todo el
+catálogo de D1.
+
+VALIDACIÓN LOCAL
+- Sintaxis JS correcta.
+- Render Canvas 960 x 640 revisado con respuestas del Worker 0.4.10
+  ejecutado localmente sobre SQLite de prueba (normal, parada, reposo frío).
+- Pruebas de bloqueo, ausencia de autenticación, pérdida de enlace
+  y respuesta de nave incorrecta: sin presentar datos obsoletos.
+- Comparación píxel a píxel ARES-01: idéntica al dibujo de referencia.
+- No se ha desplegado ni probado contra la sesión Cloudflare real.
