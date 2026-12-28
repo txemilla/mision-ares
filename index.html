@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.28.10</title>
+<title>ARES — Prueba de navegación · 2026.12.28.11</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050807;color:#9af7a6;font-family:Consolas,'Courier New',monospace}header{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:#08100c;border-bottom:1px solid #31523a}header small{color:#7b9b80}main{max-width:1500px;margin:auto}.scene{position:relative;width:100%;aspect-ratio:16/9;background:#080e0b;overflow:hidden}.scene img{width:100%;height:100%;object-fit:contain;display:block}.hotspot{position:absolute;background:transparent;border:0;cursor:pointer;outline-offset:-3px}.hotspot:hover{background:rgba(130,255,140,.09);outline:1px solid rgba(140,255,150,.25)}.hotspot:focus-visible{outline:2px solid #aaffb5;background:rgba(130,255,140,.12)}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}button.action{background:#102317;color:#a6f7b0;border:1px solid #4a8255;border-radius:4px;padding:10px 15px;cursor:pointer;font:inherit}.action:hover{background:#1b3c27}.help{font-size:13px;color:#a3b7a5}dialog{border:1px solid #4e985d;background:#020a04;color:#9af7a6;max-width:min(540px,90vw);box-shadow:0 0 35px #000;padding:22px;font:inherit}dialog::backdrop{background:#000b}dialog h2{margin-top:0;font-size:18px}dialog p{line-height:1.6}#bridge{display:none}body.in-bridge #hangar{display:none}body.in-bridge #bridge{display:block}.status{margin-left:auto;color:#6aa878;font-size:12px}.access-field{width:100%;padding:12px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;font:inherit;letter-spacing:2px}.access-error{color:#ff8585;min-height:1.4em}.access-actions{display:flex;gap:12px;flex-wrap:wrap}
-#engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:1672/941}#engineering .scene img{object-fit:fill}#engineering .scene[data-view="2"]{aspect-ratio:1774/887}#engineering .scene[data-view="3"]{aspect-ratio:1448/1086}#engineering .scene[data-view="4"]{aspect-ratio:1672/941}#engineering .scene[data-view="5"]{aspect-ratio:1341/1173}#engineering .scene[data-view="6"]{aspect-ratio:1290/1024}.view-controls{display:flex;flex-wrap:wrap;gap:8px}.view-controls .action[aria-current="true"]{border-color:#b6ffbd;background:#21432b}.view-info{min-width:100%;font-size:13px;color:#a3b7a5}.hotspot:hover{background:rgba(130,255,140,.035);outline:1px solid rgba(140,255,150,.25)}
+#engineering{display:none}body.in-engineering #hangar,body.in-engineering #bridge{display:none}body.in-engineering #engineering{display:block}#engineering .scene{aspect-ratio:1672/941}#engineering .scene img{object-fit:fill}#engineering .scene[data-view="2"]{aspect-ratio:1774/887}#engineering .scene[data-view="3"]{aspect-ratio:1448/1086}#engineering .scene[data-view="4"]{aspect-ratio:1672/941}#engineering .scene[data-view="5"]{aspect-ratio:1341/1173}#engineering .scene[data-view="6"],#engineering .scene[data-view="8"]{aspect-ratio:1290/1024}.view-controls{display:flex;flex-wrap:wrap;gap:8px}.view-controls .action[aria-current="true"]{border-color:#b6ffbd;background:#21432b}.view-info{min-width:100%;font-size:13px;color:#a3b7a5}.hotspot:hover{background:rgba(130,255,140,.035);outline:1px solid rgba(140,255,150,.25)}
 
 /* ARES: encaje de Ingeniería en la altura útil del navegador.
    Las zonas interactivas comparten el mismo contenedor escalado. */
@@ -38,15 +38,15 @@ body.in-bridge #bridge{display:flex}
 #crewEnergyTerminal h2{margin:8px 0 0}
 #crewChart{display:block;width:100%;height:auto;background:#06140b;border:1px solid #31523a}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
-#energySynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
+#energySynoptic,#reactorSynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden],#reactorSynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
 #armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 #armarioMonitor{position:absolute;left:50.7084%;top:50.5541%;width:24.6085%;height:19.6931%;pointer-events:none;z-index:1;display:block}#armarioMonitor[hidden]{display:none}
 #terminalShipPlate{position:absolute;left:6.35%;top:92.95%;width:10.7%;height:3.55%;background:#160e09;color:#e5c6a1;display:flex;align-items:center;justify-content:center;font:normal 2.0cqw monospace;letter-spacing:0;pointer-events:none;z-index:1;border-radius:2px} #terminalShipPlate[hidden]{display:none} #engineeringScene{container-type:inline-size}
-/* Terminal 05: la botonera física sustituye a los menús exteriores.
+/* Terminales 05 y 06: la botonera física sustituye a los menús exteriores.
    El sonido se conserva; solo se ocultan sus controles en esta vista. */
-body.in-engineering:has(#engineeringScene[data-view="6"]) #engineering > .toolbar,
-body.in-engineering:has(#engineeringScene[data-view="6"]) #audioToolbar,
-body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:none!important}
+body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-view="8"]) #engineering > .toolbar,
+body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-view="8"]) #audioToolbar,
+body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-view="8"]) #audioStatus{display:none!important}
 /* Armario 06: solo se ilumina la lente, conservando el bisel del WebP base. */
 #engineering .scene[data-view="7"]{aspect-ratio:1044/1506}
 #reactorIndicadores{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -65,8 +65,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.10</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.10</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.28.11</small></header>
+<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.28.11</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
@@ -85,6 +85,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
+<canvas id="reactorSynoptic" width="960" height="640" hidden aria-label="Terminal 06: sinóptico funcional RN-300 y BR-90"></canvas>
 <canvas id="armarioMonitor" width="960" height="672" hidden aria-label="Monitor exterior de supervisión energética"></canvas>
 <div id="armarioIndicadores" hidden aria-hidden="true"></div>
 <div id="reactorIndicadores" hidden></div>
@@ -167,6 +168,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <script src="js/energia/monitor.js?v=2026.12.27.15"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
+<script src="js/reactor/terminal06.js?v=2026.12.28.11"></script>
+<script src="js/reactor/consola.js?v=2026.12.28.11"></script>
 <script src="js/energia/reactor.js?v=2026.12.28.2"></script>
 <script src="js/energia/redes.js?v=2026.12.28.3"></script>
 <script src="js/energia/cargas.js?v=2026.12.28.7"></script>
@@ -174,14 +177,14 @@ body.in-engineering:has(#engineeringScene[data-view="6"]) #audioStatus{display:n
 <script src="js/energia/pem.js?v=2026.12.27.11"></script>
 <script src="js/energia/termico.js?v=2026.12.27.11"></script>
 <script src="js/energia/sinoptico.js?v=2026.12.27.11"></script>
-<script src="js/energia/telemetria.js?v=2026.12.28.10"></script>
+<script src="js/energia/telemetria.js?v=2026.12.28.11"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js"></script>
 <script>
-const ARES_RELEASE='2026.12.28.10';
+const ARES_RELEASE='2026.12.28.11';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -224,7 +227,7 @@ function validateAccess(event){
 }
 function backToHangar(){window.AresTerminal.leave(); if(clockBusy){alert("Espera a que termine la operación docente.");return;} closeClockSession();closeCrewEnergySession();document.body.classList.remove('in-bridge','in-engineering'); switchScene('hangar');requestAnimationFrame(fitAresScene);}
 function goEngineering(){document.body.classList.remove('in-bridge');document.body.classList.add('in-engineering');showEngineeringView(1);switchScene('engineering');requestAnimationFrame(fitAresScene);}
-function goBridge(){window.AresArmarioReactor.show(false);window.AresTerminal.leave();document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
+function goBridge(){window.AresConsolaReactor.show(false);window.AresArmarioReactor.show(false);window.AresTerminal.leave();document.body.classList.remove('in-engineering');document.body.classList.add('in-bridge');switchScene('bridge');requestAnimationFrame(fitAresScene);}
 function updateShipLabels(){
  configureBridge();
  document.querySelector('#bridge .status').textContent=selectedShip+' · PUENTE';
@@ -279,8 +282,17 @@ const engineeringViews={
   {x:46,y:91.4,w:8,h:6.5,label:'Navegación interna',action:'menu'},
   {x:56,y:91.4,w:8,h:6.5,label:'Ayuda',action:'help'}
  ]},
- 7:{src:'images/ingenieria/equipos/06_control_reactor/armario.webp',w:1044,h:1506,alt:'Armario 06 de control del reactor',hint:'Armario 06 · supervisión de luminosos y prueba local. Monitor pendiente de definición.',zones:[
+ 7:{src:'images/ingenieria/equipos/06_control_reactor/armario.webp',w:1044,h:1506,alt:'Armario 06 de control del reactor',hint:'Armario 06 · pulsa el monitor para abrir el terminal de control del reactor.',zones:[
+  {x:11.5,y:45.8,w:45.5,h:22.3,label:'Abrir terminal 06 de control del reactor',view:8},
   {x:0,y:95,w:100,h:5,label:'Regresar a la entrada de Ingeniería',view:1}
+ ]},
+ 8:{src:'images/ingenieria/equipos/05_gestion_energetica/terminal.webp',w:1290,h:1024,alt:'Terminal 06 de control del reactor',hint:'Terminal 06 · RN-300 / BR-90. Usa la botonera física.',zones:[
+  {x:76.7,y:91.4,w:17.5,h:6.5,label:'Volver al armario 06',view:7},
+  {x:5,y:91.4,w:15,h:6.5,label:'Conectar o actualizar telemetría',reactorAction:'connect'},
+  {x:27,y:91.4,w:8,h:6.5,label:'Pantalla anterior',reactorAction:'prev'},
+  {x:36,y:91.4,w:8,h:6.5,label:'Pantalla siguiente',reactorAction:'next'},
+  {x:46,y:91.4,w:8,h:6.5,label:'Índice de pantallas del reactor',reactorAction:'menu'},
+  {x:56,y:91.4,w:8,h:6.5,label:'Ayuda',reactorAction:'help'}
  ]}
 };
 
@@ -301,7 +313,7 @@ function fitAresScene(){
  const top=scene.getBoundingClientRect().top;
  const footerHeight=(audioToolbar?.getBoundingClientRect().height||0)+(audioStatus?.getBoundingClientRect().height||0);
  const toolbarHeight=toolbar?.getBoundingClientRect().height||0;
- const isTerminal=active==='engineering'&&scene.dataset.view==='6';
+ const isTerminal=active==='engineering'&&['6','8'].includes(scene.dataset.view);
  const availableHeight=Math.max(80,window.innerHeight-top-toolbarHeight-footerHeight-(isTerminal?6:18));
  const width=Math.max(1,Math.min(section.clientWidth,availableHeight*ratio));
  scene.style.width=width+'px';
@@ -316,7 +328,13 @@ function showEngineeringView(view){
  const scene=document.getElementById('engineeringScene');
  const img=document.getElementById('engineeringImage');
  scene.dataset.view=String(view);window.AresArmario.show(view===5);window.AresArmarioReactor.show(view===7);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
- const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6;plate.textContent=selectedShip;document.getElementById("energyTelemetryTitle").textContent="TERMINAL "+(view===7?"06":"05")+" · IDENTIFICACIÓN";if(view===5||view===6||(view===7&&selectedShip==="ARES-00"))window.AresTerminal.enter(selectedShip);else window.AresTerminal.leave();
+ const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;
+ const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6&&view!==8;plate.textContent=selectedShip;
+ window.AresConsolaReactor.show(view===8);
+ document.getElementById("energyTelemetryTitle").textContent="TERMINAL "+([7,8].includes(view)?"06":"05")+" · IDENTIFICACIÓN";
+ if(view===5||view===6)window.AresTerminal.enter(selectedShip);
+ else if([7,8].includes(view)&&selectedShip==="ARES-00")window.AresTelemetria.enter(selectedShip);
+ else window.AresTerminal.leave();
  const root=document.getElementById('engineeringHotspots');root.replaceChildren();
  config.zones.forEach(z=>{
   const button=document.createElement('button');button.type='button';button.className='hotspot';
@@ -326,10 +344,11 @@ function showEngineeringView(view){
    if(z.view)showEngineeringView(z.view);
    else if(z.action==='energy')openEnergy();
    else if(z.action==='maia')openConsole();
+   else if(z.reactorAction)window.AresConsolaReactor.action(z.reactorAction);
    else if(z.action)window.AresTerminal.action(z.action);
   });root.append(button);
  });
- document.querySelectorAll('[data-engineering-view]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.engineeringView===String(view===6?5:view))));
+ document.querySelectorAll('[data-engineering-view]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.engineeringView===String(view===6?5:view===8?7:view))));
  document.getElementById('engineeringHint').textContent=config.hint;
  requestAnimationFrame(fitEngineeringScene);
 }

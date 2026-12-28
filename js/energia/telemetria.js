@@ -2,7 +2,7 @@
 window.AresTelemetria=(()=>{
  const base='https://ares-motor.morales-chema.workers.dev';
  let ship=null, token=null, expiry=0, timer=null, epoch=0, busy=false, data=null, status='SIN CONEXIÓN', controller=null;
- const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();window.AresArmarioReactor?.render();};
+ const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();window.AresArmarioReactor?.render();window.AresConsolaReactor?.render();};
  const valid=()=>token&&Date.now()/1000<expiry;
  async function request(path,credential,method='GET',signal){
   const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+credential},cache:'no-store',signal});

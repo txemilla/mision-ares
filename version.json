@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.28.10",
+  "version": "2026.12.28.11",
   "published": "2026-12-28",
   "assets": {
     "energia.css": "energia.b076c81da569.css",
@@ -43,6 +43,7 @@
     "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_verde.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/circulo_verde.webp",
     "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_amarillo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_amarillo.webp",
     "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_rojo.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_rojo.webp",
-    "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp"
+    "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp": "images/ingenieria/equipos/06_control_reactor/indicadores/cuadrado_verde.webp",
+    "js/reactor/consola.js": "js/reactor/consola.js"
   }
 }
