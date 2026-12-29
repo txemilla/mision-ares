@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.29.5</title>
+<title>ARES — Prueba de navegación · 2026.12.29.7</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -32,7 +32,7 @@ body.in-bridge #bridge{display:flex}
 #hangar .status,#bridge .status{margin-left:0}
 
 #clockTerminal{width:min(980px,94vw);max-width:94vw;max-height:90vh;overflow:auto}
-.clock-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.clock-metrics>div{flex:1;min-width:145px;border:1px solid #31523a;padding:12px}.clock-metrics small,.clock-metrics strong{display:block}.clock-metrics strong{font-size:20px;margin-top:8px}.clock-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.clock-actions input{font:inherit;width:100px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;padding:7px}.clock-table{width:100%;border-collapse:collapse;font-size:13px}.clock-table th,.clock-table td{border-bottom:1px solid #31523a;padding:9px;text-align:left;white-space:nowrap}.clock-table button.action{padding:5px 8px;margin:2px;font-size:12px}button.action:disabled{opacity:.45;cursor:not-allowed}#clockMessage{white-space:pre-line;overflow-wrap:anywhere}
+.clock-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.clock-metrics>div{flex:1;min-width:145px;border:1px solid #31523a;padding:12px}.clock-metrics small,.clock-metrics strong{display:block}.clock-metrics strong{font-size:20px;margin-top:8px}.clock-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.clock-actions input,.clock-actions select{font:inherit;width:100px;background:#06140b;color:#b1ffbb;border:1px solid #4e985d;padding:7px}.clock-table{width:100%;border-collapse:collapse;font-size:13px}.clock-table th,.clock-table td{border-bottom:1px solid #31523a;padding:9px;text-align:left;white-space:nowrap}.clock-table button.action{padding:5px 8px;margin:2px;font-size:12px}button.action:disabled{opacity:.45;cursor:not-allowed}#clockTrialInfo{min-height:1.4em}#clockMessage{white-space:pre-line;overflow-wrap:anywhere}
 #crewEnergyTerminal{width:min(980px,94vw);max-width:94vw;max-height:90vh;overflow:auto}
 #crewEnergyTerminal header{padding:0 0 12px;gap:12px;flex-wrap:wrap;background:transparent}
 #crewEnergyTerminal h2{margin:8px 0 0}
@@ -74,19 +74,24 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 #engineering #engineeringScene #reactorIndicadores .reactor-lente.circulo img{width:147%;height:147%;left:-23.5%;top:-23.5%}
 #reactorPruebaControles{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #reactorPruebaObjetivo{font:inherit;background:#102317;color:#a6f7b0;border:1px solid #4a8255;padding:7px;border-radius:4px}
+
+.settings{font-size:12px;border-bottom:1px solid #31523a;padding:5px 12px;text-align:right}.settings summary{cursor:pointer;display:list-item;list-style-position:inside;color:#9af7a6}.settings .toolbar{padding:6px 0;justify-content:flex-end;gap:8px}.settings button.action{padding:6px 9px}.settings input[type=range]{accent-color:#69b878;max-width:120px}.settings #audioStatus{text-align:right!important;margin:4px 0!important}
+@media(max-width:760px){body>header{padding:8px 10px;gap:10px;font-size:12px}body>header small{font-size:10px;text-align:right}#hangar>.toolbar,#bridge>.toolbar,#engineering>.toolbar{padding:6px 8px;gap:6px}main .toolbar button.action{font-size:12px;padding:7px 9px}main .help,main .view-info{font-size:11px}main .status{font-size:10px}}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.29.5</small></header>
-<div class="toolbar" style="padding:7px 20px;justify-content:flex-end;gap:8px"><span class="help" id="releaseStatus">RECURSOS: 2026.12.29.5</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.29.7</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.29.7</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
+</details>
 <main>
 <section id="hangar" aria-label="Hangar de las naves ARES">
 <div class="scene"><img width="1672" height="941" src="images/hangar/hangar_ares_2026_12_22_1.webp" alt="Complejo industrial de dársenas de la flota ARES">
 <button class="hotspot" style="left:3%;top:32%;width:26%;height:38%;clip-path:polygon(5% 7%,87% 0,100% 20%,100% 95%,12% 100%,0 72%)" onclick="enterShip('ARES-00')" aria-label="Seleccionar ARES-00" title="ARES-00 · nave docente"></button>
 <button class="hotspot" style="left:33%;top:37%;width:39%;height:44%;clip-path:polygon(17% 0,78% 3%,100% 33%,95% 83%,70% 100%,5% 95%,0 45%)" onclick="enterShip('ARES-01')" aria-label="Seleccionar ARES-01" title="ARES-01 · nave piloto"></button>
 </div>
-<div class="toolbar"><span class="help">Selecciona una dársena: ARES-00 (docente) o ARES-01 (piloto).</span><button class="action" type="button" onclick="enterShip('ARES-00')">ARES-00 · DOCENTE</button><button class="action" type="button" onclick="enterShip('ARES-01')">ARES-01 · PILOTO</button><span class="status">COMPLEJO ARES</span></div>
+<div class="toolbar"><span class="help">Selecciona una dársena: ARES-00 (docente) o ARES-01 (piloto).</span><span class="status">COMPLEJO ARES</span></div>
 </section>
 <section id="bridge" aria-label="Puente de mando de ARES-00">
 <div class="scene"><img id="bridgeImage" width="1774" height="887" src="images/puente/puente.7f39ebbb0ad4.webp" alt="Puente de mando retrofuturista de la nave ARES">
@@ -130,21 +135,12 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <span id="reactorEstado" class="help" role="status"></span>
 <span id="reactorDetalle" class="help" role="status"></span>
 </div>
-<div class="view-controls" role="group" aria-label="Vistas de Ingeniería">
-<button class="action" data-engineering-view="1" onclick="showEngineeringView(1)">01 · Entrada</button>
-<button class="action" data-engineering-view="2" onclick="showEngineeringView(2)">02 · MAIA y taller</button>
-<button class="action" data-engineering-view="3" onclick="showEngineeringView(3)">03 · Pilas PEM</button>
-<button class="action" data-engineering-view="4" onclick="showEngineeringView(4)">04 · Pasarela</button>
-<button class="action" data-engineering-view="5" onclick="showEngineeringView(5)">05 · Gestión energética</button>
-<button class="action" data-engineering-view="7" onclick="showEngineeringView(7)">06 · Control del reactor</button>
-</div>
+
 <span class="status">ARES-00 · INGENIERÍA</span>
-<p class="view-info" id="engineeringHint" aria-live="polite">Haz clic en los equipos para explorar Ingeniería. También puedes usar los accesos de vista.</p>
+<p class="view-info" id="engineeringHint" aria-live="polite">Haz clic en los equipos para explorar Ingeniería.</p>
 </div>
 </section>
 </main>
-<div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
-<p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 <audio id="hangarAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
 <audio id="bridgeAudio" src="audio/ARES_puente_mando_v3_pitidos.wav" loop preload="auto"></audio>
 <audio id="engineeringAudio" src="audio/ARES_hangar_maquinaria_sirenas.wav" loop preload="auto"></audio>
@@ -165,9 +161,10 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div class="clock-metrics"><div><small>ESTADO</small><strong id="clockState">—</strong></div><div><small>TIEMPO MAESTRO</small><strong id="clockTime">—</strong></div><div><small>FACTOR</small><strong id="clockFactor">—</strong></div></div>
 <div class="clock-actions"><button class="action" data-master="iniciar">INICIAR</button><button class="action" data-master="pausar">PAUSAR</button><button class="action" data-master="reanudar">REANUDAR</button><button class="action" id="clockRefresh">ACTUALIZAR LECTURA</button></div>
 <div class="clock-actions"><label>Avance autorizado (s) <input id="clockSeconds" type="number" min="1" max="14400" step="1" value="60"></label><button class="action" id="clockAdvance">AVANZAR</button></div>
-<div class="clock-actions"><label>Ensayo local ARES-00 (h) <input id="clockTrialHours" type="number" min="1" max="48" step="1" value="24"></label><button class="action" id="clockTrial">ENSAYO ACELERADO</button><button class="action" id="clockTrialCancel" disabled>DETENER ENSAYO</button></div><p class="help">Solo ARES-00 en parada RN. Maestro y resto de flota pausados. Avanza tiempo físico local, no tiempo maestro.</p>
+<div class="clock-actions"><label>Nave <select id="clockTrialShip"></select></label><label>Duración (h) <input id="clockTrialHours" type="number" min="1" max="48" step="1" value="1"></label><button class="action" id="clockTrial">AVANCE INDIVIDUAL AUTORIZADO</button><button class="action" id="clockTrialCancel" disabled>DETENER AVANCE</button></div><p class="help" id="clockTrialInfo" aria-live="polite"></p>
+<p class="help">Avance individual: maestro pausado; tramos de hasta 1 h, máximo 48 h por operación. El alumnado permanece en pausa y no supera al maestro. ARES-00 requiere el resto de la flota pausado y puede avanzar más allá del maestro.</p>
 <p class="help">Máximo 4 h por petición. Más de 1 h requiere hibernación segura. Antes de avanzar o reanudar, sincroniza las naves pendientes.</p>
-<h3>ESTADO DE LA FLOTA</h3><div style="overflow:auto"><table class="clock-table"><thead><tr><th>Nave</th><th>Tiempo físico</th><th>Atraso</th><th>Estado</th><th>Operaciones</th></tr></thead><tbody id="clockFleet"></tbody></table></div>
+<h3>ESTADO DE LA FLOTA</h3><div style="overflow:auto"><table class="clock-table"><thead><tr><th>Nave</th><th>Tiempo físico</th><th>Sincronización pendiente</th><th>Desfase físico</th><th>Estado</th><th>Operaciones</th></tr></thead><tbody id="clockFleet"></tbody></table></div>
 <div class="clock-actions"><button class="action" id="clockLogout">CERRAR SESIÓN DOCENTE</button></div>
 </div>
 <p id="clockMessage" role="status" aria-live="polite"></p>
@@ -208,9 +205,9 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
-<script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.5"></script>
+<script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.29.5';
+const ARES_RELEASE='2026.12.29.7';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -296,7 +293,7 @@ const engineeringViews={
   {x:83,y:70,w:15,h:24,label:'Bajar de la pasarela a la entrada',view:1},
   {x:1,y:74,w:17,h:22,label:'Volver a la entrada de Ingeniería',view:1}
  ]},
- 5:{src:'images/ingenieria/equipos/05_gestion_energetica/armario.webp',w:1341,h:1173,alt:'Armario 05 de gestión energética',hint:'Pulsa el monitor para acceder al terminal energético o selecciona Entrada para regresar.',zones:[
+ 5:{src:'images/ingenieria/equipos/05_gestion_energetica/armario.webp',w:1341,h:1173,alt:'Armario 05 de gestión energética',hint:'Pulsa el monitor para acceder al terminal energético o pulsa el borde inferior para regresar.',zones:[
   {x:50,y:50,w:26,h:21,label:'Abrir terminal de gestión energética',view:6},
   {x:0,y:95,w:100,h:5,label:'Regresar a la entrada de Ingeniería',view:1}
  ]},
@@ -308,7 +305,7 @@ const engineeringViews={
   {x:46,y:91.4,w:8,h:6.5,label:'Navegación interna',action:'menu'},
   {x:56,y:91.4,w:8,h:6.5,label:'Ayuda',action:'help'}
  ]},
- 7:{src:'images/ingenieria/equipos/06_control_reactor/armario.webp',w:1044,h:1506,alt:'Armario 06 de control del reactor',hint:'Armario 06 · pulsa el monitor para abrir el terminal de control del reactor.',zones:[
+ 7:{src:'images/ingenieria/equipos/06_control_reactor/armario.webp',w:1044,h:1506,alt:'Armario 06 de control del reactor',hint:'Armario 06 · pulsa el monitor para abrir el terminal de control del reactor o el borde inferior para regresar.',zones:[
   {x:11.5,y:45.8,w:45.5,h:22.3,label:'Abrir terminal 06 de control del reactor',view:8},
   {x:0,y:95,w:100,h:5,label:'Regresar a la entrada de Ingeniería',view:1}
  ]},
@@ -331,21 +328,21 @@ function fitAresScene(){
  const scene=active==='engineering'?document.getElementById('engineeringScene'):section.querySelector('.scene');
  const img=scene.querySelector('img');
  const toolbar=section.querySelector(':scope > .toolbar');
- const audioToolbar=document.getElementById('audioToggle')?.closest('.toolbar');
- const audioStatus=document.getElementById('audioStatus');
  const naturalWidth=Number(img.getAttribute('width'))||img.naturalWidth||1672;
  const naturalHeight=Number(img.getAttribute('height'))||img.naturalHeight||941;
  const ratio=naturalWidth/naturalHeight;
  const top=scene.getBoundingClientRect().top;
- const footerHeight=(audioToolbar?.getBoundingClientRect().height||0)+(audioStatus?.getBoundingClientRect().height||0);
+ const footerHeight=0; // Los controles de audio están antes de la escena.
  const toolbarHeight=toolbar?.getBoundingClientRect().height||0;
  const isTerminal=active==='engineering'&&['6','8'].includes(scene.dataset.view);
  const availableHeight=Math.max(80,window.innerHeight-top-toolbarHeight-footerHeight-(isTerminal?6:18));
- const width=Math.max(1,Math.min(section.clientWidth,availableHeight*ratio));
+ const portrait=window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
+ const width=Math.max(1,portrait?section.clientWidth:Math.min(section.clientWidth,availableHeight*ratio));
  scene.style.width=width+'px';
  scene.style.height=(width/ratio)+'px';
 }
 function fitEngineeringScene(){fitAresScene();}
+document.getElementById('settings').addEventListener('toggle',()=>requestAnimationFrame(fitAresScene));
 window.addEventListener('resize',()=>requestAnimationFrame(fitAresScene));
 window.addEventListener('orientationchange',()=>requestAnimationFrame(fitAresScene));
 window.addEventListener('load',()=>requestAnimationFrame(fitAresScene));
@@ -374,7 +371,6 @@ function showEngineeringView(view){
    else if(z.action)window.AresTerminal.action(z.action);
   });root.append(button);
  });
- document.querySelectorAll('[data-engineering-view]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.engineeringView===String(view===6?5:view===8?7:view))));
  document.getElementById('engineeringHint').textContent=config.hint;
  requestAnimationFrame(fitEngineeringScene);
 }

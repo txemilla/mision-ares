@@ -57,8 +57,26 @@ function clockUI(){
  });
  clockEl('clockControls').querySelectorAll('[data-ship-action]').forEach(b=>b.disabled=clockBusy||!active||!clockData);
  clockEl('clockAdvance').disabled=clockBusy||!active||state!=='PAUSADO'||!!clockData?.sincronizacion_pendiente;
- clockEl('clockTrial').disabled=clockBusy||!active||state!=='PAUSADO'||!!clockData?.sincronizacion_pendiente||!clockData?.naves?.some(n=>n.id==='ARES-00'&&!n.reloj_pausado)||clockData?.naves?.some(n=>n.id!=='ARES-00'&&!n.reloj_pausado);
+ const ship=clockData?.naves?.find(n=>n.id===clockEl('clockTrialShip').value);
+ const individualReason=clockIndividualReason(ship);
+ clockEl('clockTrial').disabled=clockBusy||!active||!!individualReason;
+ clockEl('clockTrialShip').disabled=clockBusy||!active||!clockData;
+ clockEl('clockTrialHours').disabled=clockBusy||!active;
+ clockEl('clockTrialInfo').textContent=individualReason||(ship.id==='ARES-00'?'ARES-00 · avance físico independiente.':'Desfase disponible: '+clockDuration(Math.max(0,ship.desfase_fisico_segundos)));
  clockEl('clockTrialCancel').disabled=!trialRunning;
+}
+function clockIndividualReason(ship){
+ if(!clockData||!ship)return 'Selecciona una nave y actualiza la lectura.';
+ if(!Number.isFinite(ship.desfase_fisico_segundos))return 'Actualiza el Worker a la nueva versión.';
+ if(clockData.reloj.estado!=='PAUSADO')return 'Pausa el reloj maestro.';
+ if(ship.id==='ARES-00'){
+  if(clockData.naves.some(n=>n.id!==ship.id&&!n.reloj_pausado))return 'Pausa las demás naves antes de avanzar ARES-00.';
+  if(!ship.reloj_pausado&&ship.segundos_pendientes>0.00001)return 'Sincroniza ARES-00 antes del avance individual.';
+ }else{
+  if(!ship.reloj_pausado)return 'Pausa individualmente esta nave.';
+  if(ship.desfase_fisico_segundos<=0.00001)return 'Nave al día con el reloj maestro.';
+ }
+ return '';
 }
 async function clockRequest(path,{method='GET',body,credential=clockToken}={}){
  const headers={'Authorization':'Bearer '+credential};
@@ -69,7 +87,7 @@ async function clockRequest(path,{method='GET',body,credential=clockToken}={}){
  return data;
 }
 function clockDuration(s){
- const total=Math.max(0,Math.floor(Number(s)||0));
+ const total=Math.max(0,Math.floor((Number(s)||0)+0.00001));
  const d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),sec=total%60;
  return (d?d+' d ':'')+[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
 }
@@ -78,10 +96,17 @@ function clockRender(data){
  clockEl('clockState').textContent=data.reloj.estado;
  clockEl('clockTime').textContent=clockDuration(data.reloj.tiempo_actual);
  clockEl('clockFactor').textContent='×'+data.reloj.factor_tiempo;
+ const selector=clockEl('clockTrialShip'), previous=selector.value;
+ selector.replaceChildren();
+ for(const n of data.naves){
+  const option=document.createElement('option');option.value=n.id;option.textContent=n.id;selector.append(option);
+ }
+ if(data.naves.some(n=>n.id===previous))selector.value=previous;
+ else if(data.naves.some(n=>n.id==='ARES-00'))selector.value='ARES-00';
  const fleet=clockEl('clockFleet');fleet.replaceChildren();
  for(const n of data.naves){
   const tr=document.createElement('tr');
-  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),clockDuration(n.segundos_pendientes),n.reloj_pausado?'PAUSADA':'NO PAUSADA']){
+  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),clockDuration(n.segundos_pendientes),Number.isFinite(n.desfase_fisico_segundos)?(Math.abs(n.desfase_fisico_segundos)<=0.00001?'AL DÍA':(n.desfase_fisico_segundos<0?'ADELANTO ':'ATRASO ')+clockDuration(Math.abs(n.desfase_fisico_segundos))):'N/D',n.reloj_pausado?'PAUSADA':'NO PAUSADA']){
    const td=document.createElement('td');td.textContent=val;tr.append(td);
   }
   const ops=document.createElement('td');
@@ -152,22 +177,45 @@ function clockAutoRead(){
 setInterval(clockAutoRead,60000);
 document.addEventListener('visibilitychange',clockAutoRead);
 
+clockEl('clockTrialShip').addEventListener('change',clockUI);
+clockEl('clockTerminal').addEventListener('close',()=>{if(trialRunning)trialCancel=true;});
 clockEl('clockTrialCancel').addEventListener('click',()=>{trialCancel=true;clockMessage('Deteniendo al finalizar el tramo actual…');});
 clockEl('clockTrial').addEventListener('click',()=>{
  const hours=Number(clockEl('clockTrialHours').value);
+ const ship=clockData?.naves?.find(n=>n.id===clockEl('clockTrialShip').value);
  if(!Number.isInteger(hours)||hours<1||hours>48){clockMessage('Introduce entre 1 y 48 horas.');return;}
- if(!clockAuthorized()||clockBusy||!confirm('ENSAYO LOCAL ARES-00: avanzar hasta '+hours+' h físicas sin avanzar el maestro. ¿Confirmar?'))return;
+ if(!clockAuthorized()||clockBusy)return;
+ const blocker=clockIndividualReason(ship);
+ if(blocker){clockMessage(blocker);return;}
+ const id=ship.id, limit=hours*3600;
+ const intended=id==='ARES-00'?limit:Math.min(limit,ship.desfase_fisico_segundos);
+ if(!confirm('Confirmar avance individual de '+id+' hasta '+clockDuration(intended)+' sin mover el reloj maestro?'))return;
+ const initialClockVersion=clockData.reloj.version;
+ let version=ship.version_estado;
  trialRunning=true;trialCancel=false;
  clockRun(async()=>{
   let done=0,reason='';
   try{
-   for(let i=0;i<hours&&!trialCancel;i++){
-    const r=await clockRequest('/api/reloj/ensayo',{method:'POST',body:{segundos:3600,confirmar:true}});
-    done+=r.segundos_avanzados;
-    clockMessage('Ensayo ARES-00: '+clockDuration(done)+' / '+hours+' h · H₂ '+r.h2.toFixed(2)+' kg · O₂ '+r.o2.toFixed(2)+' kg');
-    if(r.interrumpida){reason=' · INCIDENCIA: '+r.motivo;break;}
+   while(done<limit-0.00001&&!trialCancel&&clockAuthorized()&&clockEl('clockTerminal').open){
+    const segundos=Math.min(3600,Math.max(1,Math.ceil(limit-done-0.00001)));
+    const r=await clockRequest('/api/reloj/avance-individual',{method:'POST',body:{
+     nave_id:id,segundos,confirmar:true,version_estado:version,version_reloj:initialClockVersion
+    }});
+    if(!Number.isFinite(r.segundos_avanzados)||r.segundos_avanzados<0||r.segundos_avanzados>segundos+0.00001||
+       !Number.isSafeInteger(r.version_estado)||r.nave_id!==id)throw Error('Respuesta inválida; actualiza la lectura antes de continuar.');
+    done+=r.segundos_avanzados;version=r.version_estado;
+    clockMessage('Avance '+id+': '+clockDuration(done)+' / '+clockDuration(intended)+' · H₂ '+r.h2.toFixed(2)+' kg · O₂ '+r.o2.toFixed(2)+' kg');
+    if(r.interrumpida){reason='INCIDENCIA: '+r.motivo;break;}
+    if(r.alcanzado_maestro){reason='TIEMPO MAESTRO ALCANZADO';break;}
+    if(r.segundos_avanzados<=0.00001)throw Error('El servidor no ha avanzado el tiempo.');
    }
-   await clockRefresh();clockMessage('Ensayo: '+clockDuration(done)+(trialCancel?' · CANCELADO':reason||' · COMPLETADO'));
+   if(!reason)reason=trialCancel||!clockEl('clockTerminal').open?'DETENIDO':!clockAuthorized()?'SESIÓN CADUCADA':'COMPLETADO';
+   await clockRefresh();
+   clockMessage(id+': '+clockDuration(done)+' · '+reason);
+  }catch(e){
+   // Nunca repetir automáticamente una petición cuyo resultado pueda ser incierto.
+   try{await clockRefresh();}catch{clockData=null;}
+   clockMessage(id+': '+clockDuration(done)+' confirmado(s) · '+(e.message||'Error de conexión')+' · Revisa la lectura antes de continuar.');
   }finally{trialRunning=false;}
  });
 });
