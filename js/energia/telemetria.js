@@ -1,12 +1,15 @@
-/* Lectura remota compartida de los terminales 05 y 06. Sin escrituras de simulación. */
+/* Lectura remota compartida de los terminales 05 y 06. Orden docente específica del 06. */
 window.AresTelemetria=(()=>{
  const base='https://ares-motor.morales-chema.workers.dev';
  let ship=null, token=null, expiry=0, timer=null, epoch=0, busy=false, data=null, status='SIN CONEXIÓN', controller=null;
  const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();window.AresArmarioReactor?.render();window.AresConsolaReactor?.render();};
  const valid=()=>token&&Date.now()/1000<expiry;
- async function request(path,credential,method='GET',signal){
-  const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+credential},cache:'no-store',signal});
-  const d=await r.json();if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}return d;
+ async function request(path,credential,method='GET',signal,body){
+  const headers={Authorization:'Bearer '+credential};
+  const options={method,headers,cache:'no-store',signal};
+  if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
+  const r=await fetch(base+path,options);
+  const d=await r.json();if(!r.ok){const e=new Error(typeof d.error==='string'?d.error:'HTTP '+r.status);e.status=r.status;throw e;}return d;
  }
  function stop(){epoch++;clearTimeout(timer);timer=null;controller?.abort();controller=null;busy=false;}
  function schedule(){clearTimeout(timer);if(ship&&valid())timer=setTimeout(refresh,60000);}
@@ -31,8 +34,30 @@ window.AresTelemetria=(()=>{
   }catch(err){if(e===epoch){status=err.status===401?'CLAVE INCORRECTA':'ACCESO NO DISPONIBLE';notify();}return false;}
   finally{if(e===epoch){busy=false;controller=null;if(valid())refresh();}}
  }
+ // Única nueva operación de simulación: no exponer el token al controlador del 06.
+ async function solicitarParada(){
+  if(ship!=='ARES-00'||!valid()||status!=='LECTURA REMOTA'||data?.nave?.id!=='ARES-00')
+   throw Error('Conecta la telemetría docente de ARES-00');
+  if(busy)throw Error('Hay una consulta en curso. Reintenta al terminar.');
+  const e=epoch;clearTimeout(timer);timer=null;busy=true;controller=new AbortController();notify();
+  try{
+   const d=await request('/api/reactor/parada',token,'POST',controller.signal,{confirmar:true});
+   if(e!==epoch)throw Error('Sesión cambiada: verifica la orden al volver a conectar');
+   if(d.ok!==true||d.nave_id!=='ARES-00'||d.estado!=='PENDIENTE'||!Number.isFinite(d.tiempo_simulado_h))
+    throw Error('Respuesta no verificable: actualiza la lectura antes de repetir');
+   return d;
+  }catch(err){
+   if(e===epoch&&(err.status===401||err.status===403)){
+    token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';
+   }
+   if(!err.status)throw Error('Confirmación no recibida. Actualiza la lectura antes de repetir la orden.');
+   throw err;
+  }finally{
+   if(e===epoch){busy=false;controller=null;notify();if(valid())refresh();}
+  }
+ }
  function leave(){stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
  function enter(id){if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ship&&valid())refresh();});
- return {enter,leave,login,refresh,get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
+ return {enter,leave,login,refresh,solicitarParada,get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
 })();
