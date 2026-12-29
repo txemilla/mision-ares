@@ -24,7 +24,7 @@ function draw(ctx){
  box(105,y+58,136,35);line([[241,y+68],[248,y+68],[248,y+83],[241,y+83]]);
  if(ok){ctx.fillStyle='#38784a';ctx.fillRect(108,y+61,130*Math.min(1,v/cap),29);}
  if(Number.isFinite(reserve)){const x=108+130*reserve;line([[x,y+58],[x,y+93]],[3,3]);}text(ok?fmt(pct)+' %':'— %',173,y+82,17);
- text('RESERVA MÍNIMA '+fmt(reserve*100)+' %',173,y+123,14,'center',dim);
+ text('RESERVA ESTRATÉGICA '+fmt(reserve*100)+' %',173,y+123,14,'center',dim);
  }
  bank(135,'01');bank(327,'02');
  // Independent functional paths, not a physical wiring specification.
@@ -36,7 +36,7 @@ function draw(ctx){
  const usable=b?.disponibilidad?.baterias_utilizables_kWh;
  const usableText=Number.isFinite(usable)?(usable<.1?fmt(usable*1000)+' Wh':fmt(usable)+' kWh'):'N/D';
  const available=Number.isFinite(b?.disponibilidad?.baterias_kw)?fmt(b.disponibilidad.baterias_kw)+' kW':'N/D';
- line([[24,582],[936,582]]);text('UTILIZABLE: '+usableText+' · DISP. '+(b?.disponibilidad?.ventana_s??'—')+' s: '+available+' · RESERVA '+fmt(reserve*100)+' %',24,600,14,'left',dim);
+ line([[24,582],[936,582]]);text('UTILIZABLE: '+usableText+' · DISP. '+(b?.disponibilidad?.ventana_s??'—')+' s: '+available+(b?.disponibilidad?.reserva_estrategica_autorizada?' · RESERVA AUTORIZADA':' · RESERVA '+fmt(reserve*100)+' %'),24,600,14,'left',dim);
  ctx.restore();
 }
 window.AresBaterias={draw};

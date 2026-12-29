@@ -43,13 +43,13 @@ window.AresTelemetria=(()=>{
   finally{if(e===epoch){busy=false;controller=null;if(valid())refresh();}}
  }
  // Única nueva operación de simulación: no exponer el token al controlador del 06.
- async function solicitarParada(){
+ async function ordenVirtual(kind,version){
   if(ship!=='ARES-00'||!valid()||status!=='LECTURA REMOTA'||data?.nave?.id!=='ARES-00')
    throw Error('Conecta la telemetría docente de ARES-00');
   if(busy)throw Error('Hay una consulta en curso. Reintenta al terminar.');
   const e=epoch;clearTimeout(timer);timer=null;busy=true;controller=new AbortController();notify();
   try{
-   const d=await request('/api/reactor/parada',token,'POST',controller.signal,{confirmar:true});
+   const d=await request('/api/reactor/'+kind,token,'POST',controller.signal,kind==='recuperacion'?{confirmar:true,version_estado:version}:{confirmar:true});
    if(e!==epoch)throw Error('Sesión cambiada: verifica la orden al volver a conectar');
    if(d.ok!==true||d.nave_id!=='ARES-00'||d.estado!=='PENDIENTE'||!Number.isFinite(d.tiempo_simulado_h))
     throw Error('Respuesta no verificable: actualiza la lectura antes de repetir');
@@ -64,8 +64,10 @@ window.AresTelemetria=(()=>{
    if(e===epoch){busy=false;controller=null;notify();if(valid())refresh();}
   }
  }
+ const solicitarParada=()=>ordenVirtual('parada');
+ const solicitarRecuperacion=version=>ordenVirtual('recuperacion',version);
  function leave(){samples=[];window.AresAlarmas?.reset();stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
  function enter(id){if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ship&&valid())refresh();});
- return {enter,leave,login,refresh,solicitarParada,get samples(){return samples.slice();},get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
+ return {enter,leave,login,refresh,solicitarParada,solicitarRecuperacion,get samples(){return samples.slice();},get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
 })();

@@ -95,10 +95,11 @@
           label(ctx,'PUNTOS OBSERVADOS · SIN INTERPOLAR · '+samples.length+' muestras',40,580,14);
         }
       } else if(active===8){
-        const incidence=b?d?.energia?.incidencia_suministro:null;
+        const archive=state?.rn300?.recuperacion_estrategica?.incidencia_previa;
+        const incidence=b?(d?.energia?.incidencia_suministro??archive):null;
         const recorded=incidence?.balance;
-        const historyText=b?(state?.interrupcion_reloj?.motivo??(d?.energia?.reloj_interrumpido?'INCIDENCIA ACTIVA':'SIN REGISTRO')):null;
-        const rows=[['Perfil',b?.profile],['Estado RN/BR',b?.fisica?.estado??(state?.reactor===true?'ACTIVO':state?.reactor===false?'DETENIDO':null)],['Déficit eléctrico calculado',fmt(b?.deficit)],['Protecciones',b?Object.entries(state?.tripped||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'NINGUNA':null],['Circuito auxiliar',b?.fisica?.refrigeracion?.auxiliar],['Incidencia del reloj',historyText],['Déficit en la incidencia',recorded?fmt(recorded.deficit_kw)+(recorded.tipo==='INTERVALO_INTEGRADO'?' · INTERVALO':' · DISPONIBILIDAD'):incidence?'N/D · REGISTRO ANTERIOR':b?'SIN MEDICIÓN REGISTRADA':null]];
+        const historyText=b?(state?.interrupcion_reloj?.motivo??(d?.energia?.reloj_interrumpido?'INCIDENCIA ACTIVA':archive?'INCIDENCIA PREVIA ARCHIVADA':'SIN REGISTRO')):null;
+        const rows=[['Perfil',b?.profile==='R'?'RECUPERACIÓN VIRTUAL':b?.profile],['Estado RN/BR',b?.fisica?.estado??(state?.reactor===true?'ACTIVO':state?.reactor===false?'DETENIDO':null)],['Déficit eléctrico calculado',fmt(b?.deficit)],['Protecciones',b?Object.entries(state?.tripped||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'NINGUNA':null],['Circuito auxiliar',b?.fisica?.refrigeracion?.auxiliar],['Incidencia del reloj',historyText],['Déficit en la incidencia',recorded?fmt(recorded.deficit_kw)+(recorded.tipo==='INTERVALO_INTEGRADO'?' · INTERVALO':' · DISPONIBILIDAD'):incidence?'N/D · REGISTRO ANTERIOR':b?'SIN MEDICIÓN REGISTRADA':null]];
         rows.forEach(([k,v],i)=>{label(ctx,k,40,132+i*39,17);label(ctx,v??'N/D',920,132+i*39,16,'right');});
         label(ctx,'POTENCIA SOSTENIBLE: '+(b?.disponibilidad?.ventana_s??'N/D')+' s · LECTURA SIN AVANCE',40,405,14,'left',C.dim);
         const alarms=Array.isArray(d?.energia?.alarmas)&&b?d.energia.alarmas:[];
@@ -126,7 +127,7 @@
     line(ctx,[[714,340],[710,334]]); line(ctx,[[714,340],[718,334]]);
     line(ctx,[[806,340],[806,331],[714,331]]); junction(ctx,714,331);
 
-    unit(ctx,174,265,138,100,'CARGAS','C01–C21',19);
+    unit(ctx,174,265,138,100,'CARGAS',b?.profile==='R'?'C01–C22':'C01–C21',19);
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
     unit(ctx,672,239,83,49,'BRAYTON',b?fmt(b.fisica?.BR90?.electricidad_kw??b.gen):'90 kW e',15);
     unit(ctx,766,239,80,49,'RN',b?fmt(b.fisica?.RN300?.aporte_kw??b.thermal):'300 kW t',19);

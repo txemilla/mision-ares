@@ -5,8 +5,8 @@ window.AresConsolaReactor=(()=>{
  'use strict';
  const C={text:'#a2e8ad',dim:'#78b987',wire:'#386c44',bg:'#030805'};
  const general={name:'GENERAL',title:'RN-300 / BR-90',draw:ctx=>window.AresReactorDetalle.draw(ctx)};
- const control={name:'PARADA',title:'PARADA PROGRAMADA'};
- let active=0,mode='page',visible=false,phase='idle',message='',tone='',receipt=null,readAtSend=null;
+ const control={name:'CONTROL',title:'PARADA / RECUPERACIÓN'};
+ let active=0,mode='page',visible=false,phase='idle',message='',tone='',receipt=null,readAtSend=null,kind=null,version=null;
  const canvas=()=>document.getElementById('reactorSynoptic');
  const docente=()=>typeof selectedShip==='string'&&selectedShip==='ARES-00';
  const pages=()=>docente()?[general,control]:[general];
@@ -28,48 +28,54 @@ window.AresConsolaReactor=(()=>{
    Array.isArray(s.scheduled)&&s.scheduled.length===0&&
    Array.isArray(s.faults)&&s.faults.length===0&&s.settings&&Object.keys(s.settings).length===0&&
    ['A','B','E'].every(r=>s.net?.[r]===true));
-  return {t,connected,s,f,stop,ready};
+  const r=s?.rn300?.recuperacion_estrategica;
+  const recoveryReady=!!(connected&&!s?.reactor&&s?.profile==='N'&&
+    ['ACTIVA','REPOSO'].includes(stop?.estado)&&!['PENDIENTE','ACTIVA'].includes(r?.estado)&&
+    !stop?.rearranque_pendiente&&t.data.nave.reloj_pausado===1&&
+    Number.isSafeInteger(t.data.nave.version_estado)&&
+    (!s.interrupcion_reloj||['RN300_DEFICIT_RESPALDO','RN300_AUXILIAR_SIN_SUMINISTRO','SUMINISTRO_INSUFICIENTE','RECUPERACION_RESERVA_INSUFICIENTE'].includes(s.interrupcion_reloj.motivo)));
+  return {t,connected,s,f,stop,ready,recoveryReady,r};
  }
  function renderControl(show){
   const panel=el('reactorControlPanel');if(!panel)return;
   panel.hidden=!show;if(!show)return;
-  const {t,connected,s,stop,ready}=current();
+  const {t,connected,s,stop,ready,recoveryReady,r}=current();
   const state=el('reactorControlState'), info=el('reactorControlInfo');
   const request=el('reactorRequestStop'), confirm=el('reactorConfirmStop'), cancel=el('reactorCancelStop');
   const msg=el('reactorControlMessage');
-  const stopLabels={PENDIENTE:'ORDEN REGISTRADA · PENDIENTE DE AVANCE',ACTIVA:'PARADA EN CURSO',REPOSO:'REACTOR EN REPOSO',RECUPERACION:'RECUPERACIÓN EN CURSO',RECUPERADA:'OPERACIÓN NORMAL RECUPERADA'};
-  state.textContent='RN-300 · '+(connected?(stopLabels[stop?.estado]||(s?.reactor?'OPERATIVO':'DETENIDO')):'SIN LECTURA AUTORIZADA');
-  state.className=connected&&['PENDIENTE','ACTIVA','REPOSO','RECUPERACION'].includes(stop?.estado)?'pending':'';
+  const stopLabels={PENDIENTE:'PARADA PENDIENTE',ACTIVA:'PARADA EN CURSO',REPOSO:'REACTOR EN REPOSO',RECUPERACION:'RECUPERACIÓN EN CURSO',RECUPERADA:'OPERACIÓN NORMAL RECUPERADA'};
+  const rLabels={PENDIENTE:'RECUPERACIÓN AUTORIZADA',ACTIVA:'RECUPERACIÓN VIRTUAL ACTIVA',FINALIZADA:'RECUPERACIÓN FINALIZADA',INTERRUMPIDA:'RECUPERACIÓN INTERRUMPIDA'};
+  const offered=connected&&s?.reactor?'parada':'recuperacion';
+  const can=offered==='parada'?ready:recoveryReady;
+  const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:2}):'N/D';
+  const energy=Array.isArray(s?.banks)&&s.banks.every(Number.isFinite)?s.banks.reduce((a,b)=>a+b,0):null;
+  const p=t?.data?.parametros,eta=p?.BAT_ETA_DESCARGA;
+  state.textContent='RN-300 · '+(connected?(rLabels[r?.estado]&&(r?.estado==='FINALIZADA'?s?.reactor&&stop?.estado==='RECUPERADA':!s?.reactor)?rLabels[r.estado]:stopLabels[stop?.estado]||(s?.reactor?'OPERATIVO':'DETENIDO')):'SIN LECTURA AUTORIZADA');
+  state.className=connected&&['PENDIENTE','ACTIVA'].includes(r?.estado)?'pending':'';
   if(!connected)info.textContent='Conecta o actualiza la telemetría mediante el identificador de nave.';
-  else if(stop?.estado==='PENDIENTE')info.textContent='La orden está guardada en D1. Se iniciará al avanzar el reloj simulado de ARES-00.';
-  else if(['ACTIVA','REPOSO','RECUPERACION'].includes(stop?.estado))info.textContent='El motor físico continúa el ensayo. No se admite una segunda orden.';
-  else if(!ready)info.textContent='Estado incompatible con una nueva parada programada. Revisa la telemetría.';
-  else info.textContent='Parada voluntaria del banco virtual ARES-00. No es una avería ni una orden a una hora futura.';
-  if(phase==='confirm'&&!connected){phase='idle';message='Sesión no autorizada. No se ha enviado ninguna orden.';tone='error';}
-  if(phase==='confirm') {
-   info.textContent='¿Confirmas la parada programada del RN-300? La orden se guardará en D1 y se ejecutará al avanzar el tiempo simulado.';
+  else if(r?.estado==='PENDIENTE')info.textContent='Orden guardada. Mantén todas las naves y el maestro pausados; usa avance individual de ARES-00. No se ha consumido energía.';
+  else if(r?.estado==='ACTIVA')info.textContent='Perfil virtual 5 kW · almacenada '+fmt(energy)+' kWh · consumo acumulado '+fmt(r.consumo_kWh)+' kWh · generación '+fmt(r.generacion_kWh)+' kWh.';
+  else if(r?.estado==='FINALIZADA'&&s?.reactor)info.textContent='Reserva estratégica restablecida. Consumo virtual '+fmt(r.consumo_kWh)+' kWh · descarga '+fmt(r.descarga_kWh)+' kWh.';
+  else if(recoveryReady)info.textContent='Recuperación virtual: 5 kW · almacenada '+fmt(energy)+' kWh · útil '+fmt(energy===null||!Number.isFinite(eta)?null:energy*eta)+' kWh. Maestro y flota deben estar pausados.';
+  else if(stop?.estado==='PENDIENTE')info.textContent='Orden guardada en D1. Se iniciará al avanzar el reloj simulado.';
+  else if(ready)info.textContent='Parada voluntaria del banco virtual ARES-00.';
+  else info.textContent='Estado incompatible con una nueva orden. Revisa la telemetría y la pausa de ARES-00.';
+  if(phase==='confirm'&&(!connected||kind!==offered||!can||kind==='recuperacion'&&t.data.nave.version_estado!==version)){
+    phase='idle';message='LECTURA CAMBIADA · confirma de nuevo';tone='pending';
   }
-  // Tras recibir un acuse no se permite repetir mientras la nueva lectura está pendiente.
-  request.hidden=phase==='confirm';
-  request.disabled=!ready||!!t?.busy||phase==='sending'||phase==='done'||phase==='uncertain';
-  confirm.hidden=phase!=='confirm';
-  confirm.disabled=!ready||!!t?.busy;
+  if((phase==='done'||phase==='uncertain')&&connected&&t.data!==readAtSend){
+    const registered=kind==='recuperacion'?r?.solicitada_h===receipt?.tiempo_simulado_h||['PENDIENTE','ACTIVA'].includes(r?.estado):stop?.origen==='TERMINAL_06'&&['PENDIENTE','ACTIVA','REPOSO','RECUPERACION'].includes(stop?.estado);
+    if(registered){message='ORDEN VERIFICADA EN D1';tone='ok';}
+    else if(phase==='uncertain'){message='LECTURA ACTUALIZADA · verifica el estado antes de repetir';tone='pending';}
+    phase='idle';
+  }
+  if(phase==='confirm')info.textContent=kind==='recuperacion'?'¿Confirmas la recuperación virtual y el uso de la reserva estratégica de baterías? No se avanzará el reloj con esta orden.':'¿Confirmas la parada programada? Se ejecutará al avanzar el reloj simulado.';
+  request.textContent=offered==='parada'?'SOLICITAR PARADA':'SOLICITAR RECUPERACIÓN';
+  confirm.textContent=kind==='recuperacion'?'CONFIRMAR RECUPERACIÓN':'CONFIRMAR PARADA';
+  request.hidden=phase==='confirm';request.disabled=!can||!!t?.busy||phase!=='idle';
+  confirm.hidden=phase!=='confirm';confirm.disabled=!can||!!t?.busy;
   cancel.hidden=phase!=='confirm';
-  if(receipt&&connected&&stop?.estado==='RECUPERADA'&&stop?.origen==='TERMINAL_06'&&
-     stop?.solicitada_h===receipt.tiempo_simulado_h){
-   receipt=null;phase='idle';message='';tone='';
-   request.disabled=!ready||!!t?.busy;
-  }
-  if(phase==='uncertain'&&connected&&stop?.origen==='TERMINAL_06'&&
-     ['PENDIENTE','ACTIVA','REPOSO','RECUPERACION'].includes(stop.estado)){
-   phase='done';message='ORDEN VERIFICADA EN D1 · '+stopLabels[stop.estado];tone='ok';
-  }
-  if(phase==='uncertain'&&connected&&t.data!==readAtSend&&ready){
-   phase='idle';message='LECTURA ACTUALIZADA · NO CONSTA UNA NUEVA ORDEN. Puedes volver a solicitarla.';tone='pending';
-   request.disabled=!!t.busy;
-  }
-  msg.textContent=message;
-  msg.className=tone;
+  msg.textContent=message;msg.className=tone;
  }
  function render(){
   const c=canvas();if(!visible||!c||c.hidden){renderControl(false);return;}
@@ -96,7 +102,7 @@ window.AresConsolaReactor=(()=>{
     docente()?'IDENTIFICADOR DE NAVE: conectar / actualizar':'IDENTIFICADOR: modelo físico aún no validado en esta nave',
     'VOLVER: regresar al armario 06',
     'La consulta de datos no modifica el estado de simulación.',
-    ...(docente()?['PARADA: requiere confirmación explícita en pantalla.']:[])
+    ...(docente()?['CONTROL: parada y recuperación virtual con confirmación.']:[])
    ];
    lines.forEach((s,i)=>text(s,40,130+i*48,18));
   }else if(ps[active].draw)ps[active].draw(ctx);
@@ -110,8 +116,10 @@ window.AresConsolaReactor=(()=>{
   ctx.restore();
  }
  el('reactorRequestStop').addEventListener('click',()=>{
-  if(!visible||mode!=='page'||pages()[active]!==control||!current().ready||current().t?.busy||phase!=='idle')return;
-  phase='confirm';message='CONFIRMACIÓN REQUERIDA · TODAVÍA NO SE HA ENVIADO LA ORDEN';tone='pending';render();
+  const {s,t,ready,recoveryReady}=current();
+  if(!visible||mode!=='page'||pages()[active]!==control||t?.busy||phase!=='idle'||!(ready||recoveryReady))return;
+  kind=s.reactor?'parada':'recuperacion';version=t.data?.nave?.version_estado;
+  phase='confirm';message='CONFIRMACIÓN REQUERIDA · ORDEN NO ENVIADA';tone='pending';render();
   el('reactorConfirmStop').focus();
  });
  el('reactorCancelStop').addEventListener('click',()=>{
@@ -119,11 +127,13 @@ window.AresConsolaReactor=(()=>{
   phase='idle';message='Operación cancelada. No se ha escrito en D1.';tone='';render();
  });
  el('reactorConfirmStop').addEventListener('click',async()=>{
-  if(!visible||mode!=='page'||pages()[active]!==control||phase!=='confirm'||!current().ready||current().t?.busy)return;
-  readAtSend=current().t.data;phase='sending';message='ENVIANDO ORDEN AL SERVIDOR…';tone='pending';render();
+  const {t,ready,recoveryReady}=current();
+  if(!visible||mode!=='page'||pages()[active]!==control||phase!=='confirm'||t?.busy||
+    !(kind==='parada'?ready:recoveryReady&&t.data.nave.version_estado===version))return;
+  readAtSend=t.data;receipt=null;phase='sending';message='ENVIANDO ORDEN AL SERVIDOR…';tone='pending';render();
   try{
-   receipt=await window.AresTelemetria.solicitarParada();
-   phase='done';message='ORDEN DE PARADA CONFIRMADA · REGISTRADA EN D1';tone='ok';
+   receipt=kind==='recuperacion'?await window.AresTelemetria.solicitarRecuperacion(version):await window.AresTelemetria.solicitarParada();
+   phase='done';message='ORDEN CONFIRMADA · REGISTRADA EN D1';tone='ok';
   }catch(err){
    if(err.status){phase='idle';message='ORDEN RECHAZADA · '+err.message;tone='error';}
    else{phase='uncertain';message='ESTADO DE LA ORDEN NO CONFIRMADO · '+err.message;tone='error';}
