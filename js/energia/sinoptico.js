@@ -130,7 +130,7 @@
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
     unit(ctx,672,239,83,49,'BRAYTON',b?fmt(b.fisica?.BR90?.electricidad_kw??b.gen):'90 kW e',15);
     unit(ctx,766,239,80,49,'RN',b?fmt(b.fisica?.RN300?.aporte_kw??b.thermal):'300 kW t',19);
-    unit(ctx,672,340,83,40,'BATERÍAS',b?fmt(Array.isArray(state?.banks)&&state.banks.every(Number.isFinite)?state.banks.reduce((a,v)=>a+v,0):null,'kWh'):'2×60 kWh',15);
+    unit(ctx,672,340,83,40,'BATERÍAS',b?fmt(Array.isArray(state?.banks)&&state.banks.every(Number.isFinite)?state.banks.reduce((a,v)=>a+v,0):null,'kWh'):'SIN DATOS',15);
     unit(ctx,766,340,80,40,'PEM',b?fmt(b.fuel):'2×10 kW',18);
 
     label(ctx,'400 V CA · 3~ · 50 Hz (A/B)',435,380,15,'center',C.dim);
