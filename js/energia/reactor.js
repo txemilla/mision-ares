@@ -54,12 +54,13 @@
     box(724,183,196,104);txt('GENERACIÓN',822,208,16);txt(kw(electrica),822,238,25);txt('Disp. '+kw(info?.potencia_disponible_kw),822,266,15,'center',C.dim);
     // El calor residual de conversión alimenta la recuperación y el rechazo.
     line([[493,287],[493,327]],[6,4]);arrow(493,327,0,1);
-    box(365,327,256,80);txt('CALOR RESIDUAL',493,352,17);txt(kw(residual),493,385,25);
+    box(365,327,256,80);txt('CALOR RESIDUAL BR-90',493,352,17);txt(kw(residual),493,385,25);
     line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);
     line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);
     box(75,460,340,95);txt('CALOR ÚTIL PARA LA NAVE',245,486,17);txt(kw(recuperado),245,518,25);txt('Máx. '+kw(p?.COGENERACION_MAX),245,541,14,'center',C.dim);
     box(545,460,340,95);txt('CALOR NO RECUPERADO',715,486,17);txt(kw(noRecuperado),715,518,25);txt('No equivale al calor evacuado',715,541,13,'center',C.dim);
-    line([[38,573],[920,573]]);
+    txt('Auxiliar '+kw(physical?.RN300?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(physical?.RN300?.evacuado_kw)+' · E banco '+fmt(physical?.RN300?.energia_termica_total_MJ)+' MJ',38,570,14,'left');
+    line([[38,578],[920,578]]);
     txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
     ctx.restore();
   }

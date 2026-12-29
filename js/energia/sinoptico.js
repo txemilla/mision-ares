@@ -55,7 +55,7 @@
     if (!canvas || canvas.hidden) return;
     const ctx=canvas.getContext('2d'); if(!ctx)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    const t=window.AresTelemetria, d=t?.data, b=d?.balance, r=b?.reactor_info, state=b?.state||d?.energia?.estado;
+    const t=window.AresTelemetria, d=t?.data, b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===(typeof selectedShip==='string'?selectedShip:d?.nave?.id)&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null, r=b?.reactor_info, state=b?.state||d?.energia?.estado;
     const fmt=(v,unit='kW')=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:1})+' '+unit:'— '+unit;
     const titles=['SINÓPTICO GENERAL','REACTOR / BRAYTON','DISTRIBUCIÓN ELÉCTRICA','CONSUMIDORES','BATERÍAS','PILAS PEM','GESTIÓN TÉRMICA','GRÁFICAS','DIAGNÓSTICO'];
     function nav(){names.forEach((n,i)=>{const x=24+i*101.3;if(i===active){ctx.fillStyle=C.text;ctx.fillRect(x,610,100,26);}label(ctx,n,x+50,628,15,'center',i===active?'#030805':C.text);});}
@@ -73,7 +73,19 @@
       else if(active===4 && window.AresBaterias) window.AresBaterias.draw(ctx);
       else if(active===5 && window.AresPEM) window.AresPEM.draw(ctx);
       else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx);
-      else label(ctx,'PANTALLA PENDIENTE DE DESARROLLO',480,310,22,'center',C.dim);
+      else if(active===7){
+        const samples=window.AresTelemetria?.samples||[];
+        label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
+        if(!b||!samples.length)label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');
+        else {const x0=90,y0=490,w=800,h=300,first=samples[0].h,last=samples.at(-1).h,max=Math.max(1,...samples.flatMap(a=>[a.gen,a.demand]));
+          for(let i=0;i<=4;i++){const y=y0-i*h/4;line(ctx,[[x0,y],[x0+w,y]],[3,4]);label(ctx,fmt(max*i/4),80,y+5,13,'right');}
+          for(const [key,dash] of [['gen',[]],['demand',[6,4]]]){const pts=samples.map(a=>[x0+(last===first?0:(a.h-first)/(last-first)*w),y0-a[key]/max*h]);line(ctx,pts,dash);for(const [x,y] of pts){ctx.fillStyle=C.text;ctx.fillRect(x-2,y-2,4,4);}}
+          label(ctx,first.toFixed(2)+' h',x0,515,14);label(ctx,last.toFixed(2)+' h',890,515,14,'right');label(ctx,'Continua: generación total · Discontinua: demanda',40,550,15);label(ctx,'Sin reconstrucción de intervalos no observados · '+samples.length+' muestras',40,580,14);}
+      } else if(active===8){
+        const rows=[['Perfil',b?.profile],['Estado RN/BR',b?.fisica?.estado??(state?.reactor===true?'ACTIVO':state?.reactor===false?'DETENIDO':null)],['Déficit eléctrico',fmt(b?.deficit)],['Protecciones',b?Object.entries(state?.tripped||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'NINGUNA':null],['Circuito auxiliar',b?.fisica?.refrigeracion?.auxiliar],['Última incidencia',b?state?.interrupcion_reloj?.motivo??'SIN REGISTRO':null]];
+        rows.forEach(([k,v],i)=>{label(ctx,k,40,140+i*46,17);label(ctx,v??'N/D',920,140+i*46,17,'right');});
+        label(ctx,'ÚLTIMOS EVENTOS REGISTRADOS',40,435,16);(b?state?.history||[]:[]).slice(-3).forEach((a,i)=>label(ctx,(a.time?.toFixed(2)??'—')+' h · '+String(a.text).slice(0,100),40,465+i*35,14));
+      }
       nav();return;
     }
 
@@ -97,8 +109,8 @@
 
     unit(ctx,174,265,138,100,'CARGAS','C01–C21',19);
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
-    unit(ctx,672,239,83,49,'BRAYTON',b?fmt(b.gen):'90 kW e',15);
-    unit(ctx,766,239,80,49,'RN',b?fmt(b.thermal):'300 kW t',19);
+    unit(ctx,672,239,83,49,'BRAYTON',b?fmt(b.fisica?.BR90?.electricidad_kw??b.gen):'90 kW e',15);
+    unit(ctx,766,239,80,49,'RN',b?fmt(b.fisica?.RN300?.aporte_kw??b.thermal):'300 kW t',19);
     unit(ctx,672,340,83,40,'BATERÍAS',b?fmt(Array.isArray(state?.banks)&&state.banks.every(Number.isFinite)?state.banks.reduce((a,v)=>a+v,0):null,'kWh'):'2×60 kWh',15);
     unit(ctx,766,340,80,40,'PEM',b?fmt(b.fuel):'2×10 kW',18);
 
@@ -110,10 +122,10 @@
     label(ctx,'RECUPERADO: '+fmt(b?.recovered)+' (máx. 65)',24,527,17);
     label(ctx,'RECHAZO DIRECTO: '+fmt(r?.rechazo_directo_kw),512,527,17);
     ctx.strokeStyle=C.detail; path(ctx,[[24,545],[936,545]]);
-    label(ctx,'GENERACIÓN',24,570,15,'left',C.dim);
+    label(ctx,'GENERACIÓN TOTAL',24,570,15,'left',C.dim);
     label(ctx,'DEMANDA',344,570,15,'left',C.dim);
     label(ctx,'DÉFICIT',664,570,15,'left',C.dim);
-    label(ctx,fmt(b?.gen),24,598,22);
+    label(ctx,fmt(Number.isFinite(b?.gen)&&Number.isFinite(b?.fuel)?b.gen+b.fuel:null),24,598,22);
     label(ctx,fmt(b?.demand),344,598,22);
     label(ctx,fmt(b?.deficit),664,598,22);
     nav();
