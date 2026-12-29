@@ -24,7 +24,7 @@ function draw(ctx){
  line([[700,164],[700,342]]);line([[700,164],[775,164]]);arrow(771,164);
  line([[720,192],[720,370]],[2,4]);line([[720,281],[775,281]],[2,4]);arrow(771,281);
  line([[740,220],[740,398]],[8,4,2,4]);line([[740,398],[775,398]],[8,4,2,4]);arrow(771,398);
- for(const [y,a,b] of [[130,'ELECTRICIDAD',fmt(b?.fuel)],[247,'AGUA',fmt(Number.isFinite(rate)?9*rate:null,'kg/h')],[364,'CALOR PCI',fmt(heat)]]){box(775,y,161,68);text(a,855,y+26,16);text(b,855,y+48,12,'center',dim);}
+ for(const [y,a,value] of [[130,'ELECTRICIDAD',fmt(b?.fuel)],[247,'AGUA',fmt(Number.isFinite(rate)?9*rate:null,'kg/h')],[364,'CALOR PCI',fmt(heat)]]){box(775,y,161,68);text(a,855,y+26,16);text(value,855,y+48,12,'center',dim);}
  line([[24,457],[936,457]]);text('2H₂ + O₂ → 2H₂O',24,489,22,'left');text('PCI H₂: '+fmt(p?.H2_PCI,'kWh/kg'),936,489,17,'right');
  for(const [x,y,d,s] of [[24,525,[],'H₂ / electricidad (según tramo)'],[480,525,[6,4],'O₂'],[24,550,[2,4],'Agua'],[480,550,[8,4,2,4],'Calor']]){line([[x,y],[x+42,y]],d);text(s,x+54,y+5,14,'left',dim);}
  line([[24,582],[936,582]]);text('PEM disponibles: '+(s?.cells??'N/D')+' · Agua acumulada: '+fmt(s?.water,'kg')+' · Caudales calculados',24,600,14,'left',dim);
