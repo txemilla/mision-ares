@@ -40,6 +40,7 @@ function bridgeConsole(mode,title){
  document.getElementById('bridgeInfo').showModal();
 }
 const clockAPI='https://ares-motor.morales-chema.workers.dev';
+let trialRunning=false,trialCancel=false;
 let clockToken=null,clockBusy=false,clockData=null,clockExpiry=0;
 const clockEl=id=>document.getElementById(id);
 function clockMessage(s){clockEl('clockMessage').textContent=s;}
@@ -56,6 +57,8 @@ function clockUI(){
  });
  clockEl('clockControls').querySelectorAll('[data-ship-action]').forEach(b=>b.disabled=clockBusy||!active||!clockData);
  clockEl('clockAdvance').disabled=clockBusy||!active||state!=='PAUSADO'||!!clockData?.sincronizacion_pendiente;
+ clockEl('clockTrial').disabled=clockBusy||!active||state!=='PAUSADO'||!!clockData?.sincronizacion_pendiente||!clockData?.naves?.some(n=>n.id==='ARES-00'&&!n.reloj_pausado)||clockData?.naves?.some(n=>n.id!=='ARES-00'&&!n.reloj_pausado);
+ clockEl('clockTrialCancel').disabled=!trialRunning;
 }
 async function clockRequest(path,{method='GET',body,credential=clockToken}={}){
  const headers={'Authorization':'Bearer '+credential};
@@ -148,3 +151,23 @@ function clockAutoRead(){
 }
 setInterval(clockAutoRead,60000);
 document.addEventListener('visibilitychange',clockAutoRead);
+
+clockEl('clockTrialCancel').addEventListener('click',()=>{trialCancel=true;clockMessage('Deteniendo al finalizar el tramo actual…');});
+clockEl('clockTrial').addEventListener('click',()=>{
+ const hours=Number(clockEl('clockTrialHours').value);
+ if(!Number.isInteger(hours)||hours<1||hours>48){clockMessage('Introduce entre 1 y 48 horas.');return;}
+ if(!clockAuthorized()||clockBusy||!confirm('ENSAYO LOCAL ARES-00: avanzar hasta '+hours+' h físicas sin avanzar el maestro. ¿Confirmar?'))return;
+ trialRunning=true;trialCancel=false;
+ clockRun(async()=>{
+  let done=0,reason='';
+  try{
+   for(let i=0;i<hours&&!trialCancel;i++){
+    const r=await clockRequest('/api/reloj/ensayo',{method:'POST',body:{segundos:3600,confirmar:true}});
+    done+=r.segundos_avanzados;
+    clockMessage('Ensayo ARES-00: '+clockDuration(done)+' / '+hours+' h · H₂ '+r.h2.toFixed(2)+' kg · O₂ '+r.o2.toFixed(2)+' kg');
+    if(r.interrumpida){reason=' · INCIDENCIA: '+r.motivo;break;}
+   }
+   await clockRefresh();clockMessage('Ensayo: '+clockDuration(done)+(trialCancel?' · CANCELADO':reason||' · COMPLETADO'));
+  }finally{trialRunning=false;}
+ });
+});
