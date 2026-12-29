@@ -49,7 +49,7 @@
     // nulas con ausencia de energía almacenada.
     if(docente&&remoto&&b?.estado==='DETENIDO'&&
        ['ENSAYO_PARADA','ENSAYO_REPOSO','ENSAYO_RECUPERACION'].includes(f?.estado)){
-      const amber='#eac67f',aux=f.refrigeracion;
+      const aux=f.refrigeracion;
       const activeAux=aux?.auxiliar==='ACTIVA';
       const qAux=r?.extraccion_auxiliar_kw, qOut=r?.evacuado_kw;
       const old=r?.reserva_modelo==='HEREDADA_SIN_RECARGA';
@@ -79,7 +79,7 @@
         'Entrada aux '+kw(qAux)
       ],15);
       const flowing=Number.isFinite(qAux)&&qAux>1e-9;
-      const flowColor=flowing?amber:C.dim;
+      const flowColor=flowing?C.text:C.dim;
       route([[278,226],[355,226]],flowColor,flowing?[]:[4,4],2.2);
       route([[605,226],[680,226]],flowColor,flowing?[]:[4,4],2.2);
       if(flowing){arrow(354,226,1,0,flowColor);arrow(679,226,1,0,flowColor);}
@@ -99,15 +99,18 @@
       }
 
       const rejectFlow=Number.isFinite(qOut)&&qOut>1e-9;
-      route([[805,299],[805,337]],rejectFlow?amber:C.dim,rejectFlow?[]:[4,4],2.2);
-      if(rejectFlow)arrow(805,336,0,1,amber);
+      route([[805,299],[805,337]],rejectFlow?C.text:C.dim,rejectFlow?[]:[4,4],2.2);
+      if(rejectFlow)arrow(805,336,0,1,C.text);
       box(680,337,250,100,['EVACUACIÓN VIRTUAL',kw(qOut),'RECHAZO GLOBAL N/D'],15);
 
       txt('BALANCE TÉRMICO DEL BANCO VIRTUAL',28,466,17,'left');
       txt('E nodos '+mj(r?.energia_termica_nodos_MJ)+' + reserva '+mj(r?.reserva_MJ)+' = '+mj(r?.energia_termica_total_MJ),28,491,15,'left');
       txt('Saldo total '+kw(r?.saldo_termico_total_kw)+' · Aporte al nodo caliente '+kw(r?.potencia_al_nodo_caliente_kw),28,513,15,'left');
       txt('Tiempo desde parada '+fmt(r?.segundos_desde_parada,0)+' s · Error balance '+fmt(r?.error_balance_intervalo_kJ,4)+' kJ',28,535,14,'left',C.dim);
-      txt(old?'RESERVA HEREDADA · NO SE RECONSTRUYE CALOR RESIDUAL PREVIO':'RESERVA VIRTUAL · liberación desde la energía almacenada',28,557,14,'left',old?amber:C.dim);
+      if(old){
+         ctx.fillStyle=C.text;ctx.fillRect(24,541,912,21);
+         txt('RESERVA HEREDADA · NO SE RECONSTRUYE CALOR RESIDUAL PREVIO',28,557,14,'left',C.bg);
+       }else txt('RESERVA VIRTUAL · liberación desde la energía almacenada',28,557,14,'left',C.dim);
       txt('La dinámica de T y p del gas detenido aún no está modelizada.',28,577,13,'left',C.dim);
       route([[24,582],[936,582]],C.dim,[],.7);
       txt('MODELO EDUCATIVO · T EQ. NO ES T DEL NÚCLEO · SIN DIMENSIONAR RADIADORES',24,600,13,'left',C.dim);
