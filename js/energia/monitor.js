@@ -9,7 +9,7 @@ window.AresMonitorArmario=(()=>{
    const ctx=canvas.getContext('2d');if(!ctx)return;
    const col='#a2e8ad',dim='#78b987',wire='#70b77d',bg='#06100a';
    const t=window.AresTelemetria;
-   const b=t?.authorized&&t.status==='LECTURA REMOTA'?t.data?.balance:null;
+   const b=t?.authorized&&t.status==='LECTURA REMOTA'&&t.data?.balance?.fisica?.estado!=='BLOQUEADO'?t.data?.balance:null;
    const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:1}):'—';
    ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,480,336);
    // Se conserva el cristal y su reflejo en el WebP de fondo.
@@ -45,7 +45,7 @@ window.AresMonitorArmario=(()=>{
    box(327,165,52,30,'BAT.',15);
    box(388,165,44,30,'PEM',15);
    line([[17,249],[463,249]]);
-   for(const [x,name,v] of [[17,'GEN.',b?.gen],[168,'DEMANDA',b?.demand],[319,'DÉFICIT',b?.deficit]]){
+   for(const [x,name,v] of [[17,'SUMINISTRO',b?.served],[168,'DEMANDA',b?.demand],[319,'DÉFICIT',b?.deficit]]){
      label(name,x,272,17,'left',dim);
      label(fmt(v)+' kW',x,301,23);
    }

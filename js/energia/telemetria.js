@@ -23,7 +23,13 @@ window.AresTelemetria=(()=>{
    if(e!==epoch)return;
    if(d.nave?.id!==id||!d.balance||!Number.isFinite(d.balance.gen))throw Error('Balance incompatible');
    data=d;status='LECTURA REMOTA';
-   const b=d.balance,h=d.energia?.estado?.hours;if(b.fisica?.estado!=='BLOQUEADO'&&[h,b.gen,b.fuel,b.demand].every(Number.isFinite)){const a={h,gen:b.gen+b.fuel,demand:b.demand};if(samples.at(-1)?.h===h)samples[samples.length-1]=a;else samples.push(a);if(samples.length>240)samples.shift();}
+   const b=d.balance,h=d.energia?.estado?.hours;if(b.fisica?.estado!=='BLOQUEADO'&&[h,b.gen,b.fuel,b.demand,b.served].every(Number.isFinite)){
+    const a={h,gen:b.gen+b.fuel,demand:b.demand,served:b.served};
+    // Una vuelta a un tiempo anterior inicia otro conjunto de muestras.
+    if(samples.length&&h<samples.at(-1).h)samples=[];
+    if(samples.at(-1)?.h===h)samples[samples.length-1]=a;else samples.push(a);
+    if(samples.length>240)samples.shift();
+   }
   }catch(err){if(e!==epoch)return;if(err.status===401||err.status===403){token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';}else status=data?'LECTURA ANTERIOR · SIN ENLACE':'SIN ENLACE';}
   finally{if(e===epoch){busy=false;controller=null;notify();schedule();}}
  }
@@ -58,7 +64,7 @@ window.AresTelemetria=(()=>{
    if(e===epoch){busy=false;controller=null;notify();if(valid())refresh();}
   }
  }
- function leave(){samples=[];stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
+ function leave(){samples=[];window.AresAlarmas?.reset();stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
  function enter(id){if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ship&&valid())refresh();});
  return {enter,leave,login,refresh,solicitarParada,get samples(){return samples.slice();},get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};

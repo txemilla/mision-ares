@@ -52,17 +52,18 @@
   }
   function render(active=0,mode='page',names=['GENERAL','REACTOR','REDES','CARGAS','BATERÍAS','PEM','TÉRMICO','GRÁFICAS','DIAG.']) {
     const canvas=document.getElementById('energySynoptic');
+    window.AresAlarmas?.render();
     if (!canvas || canvas.hidden) return;
     const ctx=canvas.getContext('2d'); if(!ctx)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    const t=window.AresTelemetria, d=t?.data, b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===(typeof selectedShip==='string'?selectedShip:d?.nave?.id)&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null, r=b?.reactor_info, state=b?.state||d?.energia?.estado;
+    const t=window.AresTelemetria, d=t?.data, b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===(typeof selectedShip==='string'?selectedShip:d?.nave?.id)&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null, r=b?.reactor_info, state=b?d?.energia?.estado??b.state:null;
     const fmt=(v,unit='kW')=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:1})+' '+unit:'— '+unit;
     const titles=['SINÓPTICO GENERAL','REACTOR / BRAYTON','DISTRIBUCIÓN ELÉCTRICA','CONSUMIDORES','BATERÍAS','PILAS PEM','GESTIÓN TÉRMICA','GRÁFICAS','DIAGNÓSTICO'];
     function nav(){names.forEach((n,i)=>{const x=24+i*101.3;if(i===active){ctx.fillStyle=C.text;ctx.fillRect(x,610,100,26);}label(ctx,n,x+50,628,15,'center',i===active?'#030805':C.text);});}
     label(ctx,'TERMINAL 05 // '+titles[active],24,36,20);
     ctx.strokeStyle=C.detail; ctx.lineWidth=1;
     path(ctx,[[24,52],[936,52]]);
-    label(ctx,active===1?'CICLO BRAYTON CERRADO':active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
+    label(ctx,active===1?'CICLO BRAYTON CERRADO':active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS · POTENCIA / '+(b?.disponibilidad?.ventana_s??'—')+' s':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
     label(ctx,t?.status||'SIN CONEXIÓN',936,86,15,'right',C.dim);
     if(mode!=='page'||active!==0){
       if(mode==='menu'){titles.forEach((n,i)=>label(ctx,(i===active?'› ':'  ')+n,60,130+i*48,22));}
@@ -74,17 +75,35 @@
       else if(active===5 && window.AresPEM) window.AresPEM.draw(ctx);
       else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx);
       else if(active===7){
-        const samples=window.AresTelemetria?.samples||[];
+        const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
         label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
         if(!b||!samples.length)label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');
-        else {const x0=90,y0=490,w=800,h=300,first=samples[0].h,last=samples.at(-1).h,max=Math.max(1,...samples.flatMap(a=>[a.gen,a.demand]));
+        else {
+          const x0=90,y0=490,w=800,h=300,first=samples[0].h,last=samples.at(-1).h,max=Math.max(1,...samples.flatMap(a=>[a.gen,a.served,a.demand]));
           for(let i=0;i<=4;i++){const y=y0-i*h/4;line(ctx,[[x0,y],[x0+w,y]],[3,4]);label(ctx,fmt(max*i/4),80,y+5,13,'right');}
-          for(const [key,dash] of [['gen',[]],['demand',[6,4]]]){const pts=samples.map(a=>[x0+(last===first?0:(a.h-first)/(last-first)*w),y0-a[key]/max*h]);line(ctx,pts,dash);for(const [x,y] of pts){ctx.fillStyle=C.text;ctx.fillRect(x-2,y-2,4,4);}}
-          label(ctx,first.toFixed(2)+' h',x0,515,14);label(ctx,last.toFixed(2)+' h',890,515,14,'right');label(ctx,'Continua: generación total · Discontinua: demanda',40,550,15);label(ctx,'Sin reconstrucción de intervalos no observados · '+samples.length+' muestras',40,580,14);}
+          // Símbolos concéntricos si coinciden: + demanda, círculo suministro,
+          // punto generación. Nunca unir muestras ni inferir intervalos.
+          const point=(key,a)=>[x0+(last===first?w/2:(a.h-first)/(last-first)*w),y0-a[key]/max*h];
+          ctx.save();ctx.strokeStyle=C.text;ctx.fillStyle=C.text;ctx.lineWidth=1.5;
+          for(const a of samples){const [x,y]=point('demand',a);ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke();}
+          for(const a of samples){const [x,y]=point('served',a);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();}
+          for(const a of samples){const [x,y]=point('gen',a);ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+          ctx.restore();
+          if(first===last)label(ctx,first.toFixed(2)+' h',x0+w/2,515,14,'center');
+          else{label(ctx,first.toFixed(2)+' h',x0,515,14);label(ctx,last.toFixed(2)+' h',890,515,14,'right');}
+          label(ctx,'+ Demanda    ○ Suministro    • Generación RN+PEM',40,550,15);
+          label(ctx,'PUNTOS OBSERVADOS · SIN INTERPOLAR · '+samples.length+' muestras',40,580,14);
+        }
       } else if(active===8){
-        const rows=[['Perfil',b?.profile],['Estado RN/BR',b?.fisica?.estado??(state?.reactor===true?'ACTIVO':state?.reactor===false?'DETENIDO':null)],['Déficit eléctrico',fmt(b?.deficit)],['Protecciones',b?Object.entries(state?.tripped||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'NINGUNA':null],['Circuito auxiliar',b?.fisica?.refrigeracion?.auxiliar],['Última incidencia',b?state?.interrupcion_reloj?.motivo??'SIN REGISTRO':null]];
-        rows.forEach(([k,v],i)=>{label(ctx,k,40,140+i*46,17);label(ctx,v??'N/D',920,140+i*46,17,'right');});
-        label(ctx,'ÚLTIMOS EVENTOS REGISTRADOS',40,435,16);(b?state?.history||[]:[]).slice(-3).forEach((a,i)=>label(ctx,(a.time?.toFixed(2)??'—')+' h · '+String(a.text).slice(0,100),40,465+i*35,14));
+        const incidence=b?d?.energia?.incidencia_suministro:null;
+        const recorded=incidence?.balance;
+        const historyText=b?(state?.interrupcion_reloj?.motivo??(d?.energia?.reloj_interrumpido?'INCIDENCIA ACTIVA':'SIN REGISTRO')):null;
+        const rows=[['Perfil',b?.profile],['Estado RN/BR',b?.fisica?.estado??(state?.reactor===true?'ACTIVO':state?.reactor===false?'DETENIDO':null)],['Déficit eléctrico calculado',fmt(b?.deficit)],['Protecciones',b?Object.entries(state?.tripped||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'NINGUNA':null],['Circuito auxiliar',b?.fisica?.refrigeracion?.auxiliar],['Incidencia del reloj',historyText],['Déficit en la incidencia',recorded?fmt(recorded.deficit_kw)+(recorded.tipo==='INTERVALO_INTEGRADO'?' · INTERVALO':' · DISPONIBILIDAD'):incidence?'N/D · REGISTRO ANTERIOR':b?'SIN MEDICIÓN REGISTRADA':null]];
+        rows.forEach(([k,v],i)=>{label(ctx,k,40,132+i*39,17);label(ctx,v??'N/D',920,132+i*39,16,'right');});
+        label(ctx,'POTENCIA SOSTENIBLE: '+(b?.disponibilidad?.ventana_s??'N/D')+' s · LECTURA SIN AVANCE',40,405,14,'left',C.dim);
+        const alarms=Array.isArray(d?.energia?.alarmas)&&b?d.energia.alarmas:[];
+        if(alarms.length)label(ctx,alarms.map(a=>a.texto).join(' · ').slice(0,98),40,428,14);
+        label(ctx,'ÚLTIMOS EVENTOS REGISTRADOS',40,465,16);(b?state?.history||[]:[]).slice(-3).forEach((a,i)=>label(ctx,(a.time?.toFixed(2)??'—')+' h · '+String(a.text).slice(0,100),40,494+i*35,14));
       }
       nav();return;
     }
@@ -122,12 +141,8 @@
     label(ctx,'RECUPERADO: '+fmt(b?.recovered)+' (máx. 65)',24,527,17);
     label(ctx,'RECHAZO DIRECTO: '+fmt(r?.rechazo_directo_kw),512,527,17);
     ctx.strokeStyle=C.detail; path(ctx,[[24,545],[936,545]]);
-    label(ctx,'GENERACIÓN TOTAL',24,570,15,'left',C.dim);
-    label(ctx,'DEMANDA',344,570,15,'left',C.dim);
-    label(ctx,'DÉFICIT',664,570,15,'left',C.dim);
-    label(ctx,fmt(Number.isFinite(b?.gen)&&Number.isFinite(b?.fuel)?b.gen+b.fuel:null),24,598,22);
-    label(ctx,fmt(b?.demand),344,598,22);
-    label(ctx,fmt(b?.deficit),664,598,22);
+    const summary=[['GEN. RN+PEM',Number.isFinite(b?.gen)&&Number.isFinite(b?.fuel)?b.gen+b.fuel:null],['SUMINISTRO',b?.served],['DEMANDA',b?.demand],['DÉFICIT',b?.deficit]];
+    summary.forEach(([name,v],i)=>{const x=24+i*232;label(ctx,name,x,570,15,'left',C.dim);label(ctx,fmt(v),x,598,22);});
     nav();
   }
   window.AresSinoptico={render,dibujarARES};

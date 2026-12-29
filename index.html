@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.29.7</title>
+<title>ARES — Prueba de navegación · 2026.12.29.8</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -77,12 +77,24 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 
 .settings{font-size:12px;border-bottom:1px solid #31523a;padding:5px 12px;text-align:right}.settings summary{cursor:pointer;display:list-item;list-style-position:inside;color:#9af7a6}.settings .toolbar{padding:6px 0;justify-content:flex-end;gap:8px}.settings button.action{padding:6px 9px}.settings input[type=range]{accent-color:#69b878;max-width:120px}.settings #audioStatus{text-align:right!important;margin:4px 0!important}
 @media(max-width:760px){body>header{padding:8px 10px;gap:10px;font-size:12px}body>header small{font-size:10px;text-align:right}#hangar>.toolbar,#bridge>.toolbar,#engineering>.toolbar{padding:6px 8px;gap:6px}main .toolbar button.action{font-size:12px;padding:7px 9px}main .help,main .view-info{font-size:11px}main .status{font-size:10px}}
+
+/* Protocolo ARES de alarmas: verde, vídeo inverso y animación exclusivamente CSS.
+   La pulsación reconoce localmente, nunca escribe ni modifica el estado físico. */
+.ares-alarm-slot{position:absolute;z-index:3;left:53%;top:10.1%;width:39%;height:4%;display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
+.ares-alarm-slot[hidden],#engineeringScene:not([data-view="6"]) #energyAlert{display:none!important}
+.ares-alarm{font:600 clamp(6px,1.08cqw,18px)/1.12 monospace;background:#a2e8ad;color:#030805;border:1px solid #a2e8ad;padding:.18em .35em;max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:auto}
+.ares-alarm[aria-disabled=true]{cursor:default;pointer-events:none}
+.ares-alarm[aria-disabled=false]{cursor:pointer}
+.ares-alarm:focus-visible{outline:2px solid #aaffb5;outline-offset:2px}
+.ares-alarm.is-critical{animation:ares-alarm-inverse 2s steps(1,end) infinite}
+@keyframes ares-alarm-inverse{0%{background:#a2e8ad;color:#030805}50%{background:#030805;color:#a2e8ad}100%{background:#a2e8ad;color:#030805}}
+@media(prefers-reduced-motion:reduce){.ares-alarm.is-critical{animation:none}}
 </style>
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.29.7</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.29.7</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.29.8</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.29.8</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
 <main>
@@ -103,6 +115,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
+<div id="energyAlert" class="ares-alarm-slot" hidden aria-live="polite"><button type="button" class="ares-alarm" id="energyAlertButton"></button></div>
 <canvas id="reactorSynoptic" width="960" height="640" hidden aria-label="Terminal 06: sinóptico funcional RN-300 y BR-90"></canvas>
 <div id="reactorControlPanel" hidden aria-label="Control de parada programada del banco docente">
  <div class="reactor-control-body">
@@ -188,26 +201,27 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="energyTelemetryLogin"><h2 id="energyTelemetryTitle">TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
-<script src="js/energia/monitor.js?v=2026.12.27.15"></script>
+<script src="js/energia/monitor.js?v=2026.12.29.8"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
 <script src="js/reactor/terminal06.js?v=2026.12.29.5"></script>
 <script src="js/reactor/consola.js?v=2026.12.29.1"></script>
 <script src="js/energia/reactor.js?v=2026.12.29.5"></script>
 <script src="js/energia/redes.js?v=2026.12.29.5"></script>
-<script src="js/energia/cargas.js?v=2026.12.28.7"></script>
-<script src="js/energia/baterias.js?v=2026.12.28.5"></script>
-<script src="js/energia/pem.js?v=2026.12.29.5"></script>
+<script src="js/energia/cargas.js?v=2026.12.29.8"></script>
+<script src="js/energia/baterias.js?v=2026.12.29.8"></script>
+<script src="js/energia/pem.js?v=2026.12.29.8"></script>
 <script src="js/energia/termico.js?v=2026.12.29.5"></script>
-<script src="js/energia/sinoptico.js?v=2026.12.29.5"></script>
-<script src="js/energia/telemetria.js?v=2026.12.29.5"></script>
+<script src="js/energia/alarmas.js?v=2026.12.29.8"></script>
+<script src="js/energia/sinoptico.js?v=2026.12.29.8"></script>
+<script src="js/energia/telemetria.js?v=2026.12.29.8"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.29.7';
+const ARES_RELEASE='2026.12.29.8';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {

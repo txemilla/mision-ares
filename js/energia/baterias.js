@@ -4,12 +4,12 @@
 function draw(ctx){
  const t=window.AresTelemetria,d=t?.data,ship=typeof selectedShip==='string'?selectedShip:d?.nave?.id;
  const b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===ship&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null;
- const state=b?.state??(b?d?.energia?.estado:null);
+ const state=b?d?.energia?.estado??b.state:null;
  const banks=state?.banks;
  const valid=v=>Number.isFinite(v)&&v>=0&&v<=60.00001;
  const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
  const total=valid(banks?.[0])&&valid(banks?.[1])?banks[0]+banks[1]:null;
- const flow=Number.isFinite(b?.charge)&&Number.isFinite(b?.discharge)?(b.discharge>0?'DESCARGA '+fmt(b.discharge)+' kW':b.charge>0?'CARGA '+fmt(b.charge)+' kW':'REPOSO · 0,0 kW'):'SIN DATOS';
+ const flow=Number.isFinite(b?.charge)&&Number.isFinite(b?.discharge)?(b.discharge>0?'DESCARGA '+fmt(b.discharge)+' kW':b.charge>0?'CARGA '+fmt(b.charge)+' kW':'SIN ENTREGA · 0,0 kW'):'SIN DATOS';
  ctx.save();
  const ink='#a2e8ad',dim='#78b987',wire='#70b77d',bg='#06100a';
  function text(s,x,y,size=17,align='center',color=ink){ctx.font=size+'px monospace';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);}
@@ -32,7 +32,10 @@ function draw(ctx){
  line([[622,255],[716,255]]);arrow(629,255,-1);text('CARGA',669,239,15);line([[622,350],[716,350]]);arrow(709,350,1);text('DESCARGA',669,334,15);
  box(716,202,220,202,[6,4]);text('DISTRIBUCIÓN',826,264,19);text('A / B / E',826,290,20);text('Acoplamiento',826,339,15,'center',dim);text('funcional',826,360,15,'center',dim);
  line([[24,493],[936,493]]);text('ENERGÍA ALMACENADA',24,518,15,'left',dim);text(fmt(total)+' / 120 kWh',24,546,21,'left');text('LÍMITE CARGA / DESCARGA',345,518,15,'left',dim);text('30 / 60 kW',345,546,23,'left');text('RENDIMIENTO C / D',716,518,15,'left',dim);text('95 / 95 %',716,546,23,'left');
- line([[24,582],[936,582]]);text('ALMACENAMIENTO · CARGA REAL / CAPACIDAD NOMINAL · RESERVA 10 %',24,600,14,'left',dim);
+ const usable=b?.disponibilidad?.baterias_utilizables_kWh;
+ const usableText=Number.isFinite(usable)?(usable<.1?fmt(usable*1000)+' Wh':fmt(usable)+' kWh'):'N/D';
+ const available=Number.isFinite(b?.disponibilidad?.baterias_kw)?fmt(b.disponibilidad.baterias_kw)+' kW':'N/D';
+ line([[24,582],[936,582]]);text('UTILIZABLE: '+usableText+' · DISP. '+(b?.disponibilidad?.ventana_s??'—')+' s: '+available+' · RESERVA 10 %',24,600,14,'left',dim);
  ctx.restore();
 }
 window.AresBaterias={draw};

@@ -24,7 +24,7 @@ function draw(ctx){
    text(id,35,y+19,18);text(name,112,y+19,18);['P'+p,fmt(r?.requested),fmt(r?.served),['A','B','E'].includes(r?.route)?r.route:'—',status].forEach((a,i)=>text(a,cols[i],y+19,18,'center'));y+=25;
   }y+=4;
  }
- text('OK: suministro · OFF: sin demanda · DEF: déficit',24,574,15,'left',dim);
+ text('OK: suministro · OFF: sin demanda · DEF: déficit · Ventana '+(b?.disponibilidad?.ventana_s??'N/D')+' s',24,574,15,'left',dim);
  ctx.strokeStyle=dim;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(24,582);ctx.lineTo(936,582);ctx.stroke();
  text('DEMANDA '+fmt(b?.demand)+' kW   /   SUMINISTRO '+fmt(b?.served)+' kW   /   DÉFICIT '+fmt(b?.deficit)+' kW',24,600,16,'left',ink);
  ctx.restore();
