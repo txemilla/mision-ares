@@ -32,6 +32,7 @@
     const recuperado=physical?.RN300?.calor_util_kw??b?.recovered;
     const noRecuperado=physical?.RN300?.rechazo_directo_kw??info?.rechazo_directo_kw;
     const orc=physical?.ORC10;
+    const transition=physical?.transicion_energetica;
     const valid=v=>Number.isFinite(v)&&v>=0;
     const close=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a),Math.abs(b));
     const orcInput=orc?.aporte_externo_kw, orcPower=orc?.electricidad_neta_kw, orcReject=orc?.rechazo_kw;
@@ -57,8 +58,12 @@
       ctx.fillStyle=C.bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.wire;ctx.lineWidth=1.4;ctx.strokeRect(x,y,w,h);
     }
     txt((ship||'ARES')+' · ESTADO RN/BR: '+estado,38,127,18,'left');
-    if(disconnected)txt('CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
+    if(disconnected)txt(transition?.acoplamiento_red==='RECUPERACION_AUTORIZADA'?'CONVERSIÓN SIN ENTREGA':'CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
     line([[38,145],[920,145]]);
+    if(transition){
+      const virtual=Number.isFinite(transition.memoria_conversion_kw)?kw(transition.memoria_conversion_kw):'N/D';
+      txt('Memoria virtual BR: '+virtual+' · Cap. térmica virtual: '+kw(transition.capacidad_termica_virtual_kw),38,169,14,'left',C.dim);
+    }
     // Cadena energética: transferencia térmica indirecta, no conexión eléctrica RN-BR.
     box(38,183,190,104);txt('RN-300',133,212,22);txt('REACTOR NUCLEAR',133,238,15);txt('Máx. '+kw(p?.REACTOR_PT_MAX),133,266,16,'center',C.dim);
     line([[228,235],[398,235]],[6,4]);arrow(398,235,1,0);mark(396,235,1,0,termica);
@@ -96,6 +101,8 @@
       txt('RECHAZO DIRECTO BR',786,484,16);txt(kw(brReject),786,515,24);
       txt('BR + ORC: '+kw(noRecuperado),786,541,13,'center',C.dim);
       if(!splitOK)txt('BALANCE POR VERIFICAR',920,420,12,'right',C.dim);
+      else if(orc.motivo_suspension==='ACOPLAMIENTO_TRANSITORIO_NO_MODELIZADO')
+        txt('ORC: TRANSITORIO NO MODELIZADO',920,420,12,'right',C.dim);
     }else{
       line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);mark(245,458,0,1,recuperado);
       line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);mark(715,458,0,1,noRecuperado);

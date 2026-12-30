@@ -55,13 +55,13 @@
     // nulas con ausencia de energía almacenada.
     if(docente&&remoto&&b?.estado==='DETENIDO'&&
        ['ENSAYO_PARADA','ENSAYO_REPOSO','ENSAYO_RECUPERACION'].includes(f?.estado)){
-      const aux=f.refrigeracion;
+      const aux=f.refrigeracion, trans=f.transicion_energetica;
       const activeAux=aux?.auxiliar==='ACTIVA';
       const qAux=r?.extraccion_auxiliar_kw, qOut=r?.evacuado_kw;
       const old=r?.reserva_modelo==='HEREDADA_SIN_RECARGA';
       const mj=v=>fmt(v,2)+' MJ';
       txt('RN-300 · '+estado+(f?.ensayo_largo?.estado_frio_virtual?' · FRÍO VIRTUAL':''),28,105,19,'left');
-      txt('BR-90 · CONVERSIÓN DESCONECTADA',932,105,15,'right',C.dim);
+      txt(trans?.acoplamiento_red==='RECUPERACION_AUTORIZADA'?'BR-90 · CONVERSIÓN SIN ENTREGA':'BR-90 · CONVERSIÓN DESCONECTADA',932,105,15,'right',C.dim);
       txt('Energía referida a '+fmt(r?.referencia_energia_K,1)+' K · coordenadas térmicas equivalentes',28,128,14,'left',C.dim);
 
       box(28,153,250,146,[
@@ -93,15 +93,30 @@
       txt(flowing?'CALOR':'SIN FLUJO',642,215,11);
 
       box(28,337,577,100,[]);
-      txt('BR-90 · CONVERSIÓN FUERA DE SERVICIO',44,360,16,'left',C.dim);
-      txt('P eléctrica '+kw(b.electricidad_kw)+' · caudal del modelo '+fmt(b.caudal_masico_kg_s,3)+' kg/s',44,382,13,'left');
-      const prior=b.gas?.referencia_anterior;
-      if(prior){
-        txt('Última referencia con circulación (no lectura actual):',44,402,12,'left',C.dim);
-        txt('T '+fmt(prior.T_min_K,0)+'–'+fmt(prior.T_max_K,0)+' K · p '+fmt(prior.p_min_kPa,0)+'–'+fmt(prior.p_max_kPa,0)+' kPa',44,423,13,'left',C.dim);
+      if(trans){
+        const memoria=Number.isFinite(trans.memoria_conversion_kw)?kw(trans.memoria_conversion_kw):'N/D';
+        txt('BR-90 · ESTADO DE CONVERSIÓN VIRTUAL',44,355,15,'left',C.dim);
+        txt('Entrega red '+kw(trans.entrega_red_kw)+' · Memoria BR '+memoria,44,375,14,'left');
+        txt('Cap. térmica '+kw(trans.capacidad_termica_virtual_kw)+' · Caudal modelo '+fmt(b.caudal_masico_kg_s,3)+' kg/s',44,394,13,'left');
+        const prior=b.gas?.referencia_anterior;
+        if(prior){
+          txt('Última referencia con circulación (no lectura actual):',44,410,12,'left',C.dim);
+          txt('T '+fmt(prior.T_min_K,0)+'–'+fmt(prior.T_max_K,0)+' K · p '+fmt(prior.p_min_kPa,0)+'–'+fmt(prior.p_max_kPa,0)+' kPa',44,426,12,'left',C.dim);
+        }else{
+          txt('Temperatura, presión y densidad actuales: N/D',44,410,12,'left',C.dim);
+          txt(trans.origen_memoria==='NO_REGISTRADA'?'Parada anterior: memoria no registrada; no se reconstruye.':'Sin referencia previa de circulación registrada.',44,426,12,'left',C.dim);
+        }
       }else{
-        txt('Temperatura, presión y densidad actuales: N/D',44,402,14,'left',C.dim);
-        txt('No se dispone de una referencia anterior registrada.',44,423,13,'left',C.dim);
+        txt('BR-90 · CONVERSIÓN FUERA DE SERVICIO',44,360,16,'left',C.dim);
+        txt('P eléctrica '+kw(b.electricidad_kw)+' · caudal del modelo '+fmt(b.caudal_masico_kg_s,3)+' kg/s',44,382,13,'left');
+        const prior=b.gas?.referencia_anterior;
+        if(prior){
+          txt('Última referencia con circulación (no lectura actual):',44,402,12,'left',C.dim);
+          txt('T '+fmt(prior.T_min_K,0)+'–'+fmt(prior.T_max_K,0)+' K · p '+fmt(prior.p_min_kPa,0)+'–'+fmt(prior.p_max_kPa,0)+' kPa',44,423,13,'left',C.dim);
+        }else{
+          txt('Temperatura, presión y densidad actuales: N/D',44,402,14,'left',C.dim);
+          txt('No se dispone de una referencia anterior registrada.',44,423,13,'left',C.dim);
+        }
       }
 
       const rejectFlow=Number.isFinite(qOut)&&qOut>1e-9;
@@ -117,7 +132,7 @@
          ctx.fillStyle=C.text;ctx.fillRect(24,541,912,21);
          txt('RESERVA HEREDADA · NO SE RECONSTRUYE CALOR RESIDUAL PREVIO',28,557,14,'left',C.bg);
        }else txt('RESERVA VIRTUAL · liberación desde la energía almacenada',28,557,14,'left',C.dim);
-      txt('Giro mecánico y dinámica del gas durante la parada: no modelizados.',28,577,13,'left',C.dim);
+      txt(trans?'Memoria BR = estado del regulador; no es energía ni giro medido.':'Giro mecánico y dinámica del gas durante la parada: no modelizados.',28,577,13,'left',C.dim);
       route([[24,582],[936,582]],C.dim,[],.7);
       txt('MODELO EDUCATIVO · T EQ. NO ES T DEL NÚCLEO · SIN DIMENSIONAR RADIADORES',24,600,13,'left',C.dim);
       ctx.restore();
