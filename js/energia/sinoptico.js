@@ -34,11 +34,11 @@
     ctx.font=size+'px monospace'; ctx.textAlign=align; ctx.fillStyle=color;
     ctx.fillText(text,x,y);
   }
-  function unit(ctx,x,y,w,h,title,sub,fs=17) {
+  function unit(ctx,x,y,w,h,title,sub,fs=17,subFs=14) {
     ctx.fillStyle=C.bg; ctx.fillRect(x,y,w,h);
     ctx.strokeStyle=C.wire; ctx.lineWidth=1.4; ctx.strokeRect(x,y,w,h);
     label(ctx,title,x+w/2,y+h/2-3,fs,'center');
-    label(ctx,sub,x+w/2,y+h/2+15,14,'center',C.dim);
+    label(ctx,sub,x+w/2,y+h/2+15,subFs,'center',C.dim);
   }
   function line(ctx,points,dash=[]) {
     ctx.save(); ctx.strokeStyle=C.wire; ctx.lineWidth=1.7; ctx.setLineDash(dash);
@@ -91,7 +91,7 @@
           ctx.restore();
           if(first===last)label(ctx,first.toFixed(2)+' h',x0+w/2,515,14,'center');
           else{label(ctx,first.toFixed(2)+' h',x0,515,14);label(ctx,last.toFixed(2)+' h',890,515,14,'right');}
-          label(ctx,'+ Demanda    ○ Suministro    • Generación RN+PEM',40,550,15);
+          label(ctx,'+ Demanda    ○ Suministro    • Generación total',40,550,15);
           label(ctx,'PUNTOS OBSERVADOS · SIN INTERPOLAR · '+samples.length+' muestras',40,580,14);
         }
       } else if(active===8){
@@ -109,6 +109,25 @@
       nav();return;
     }
 
+    // gen ya reúne BR-90 + ORC-10. No sumar el ORC por segunda vez.
+    // Una nave sin ORC publicado conserva el cálculo anterior; una lectura
+    // ORC presente pero incompleta no se sustituye por una diferencia inferida.
+    const orc=b?.fisica?.ORC10;
+    const numeric=v=>Number.isFinite(v)&&v>=0;
+    const brKW=b?(numeric(b.fisica?.BR90?.electricidad_kw)?b.fisica.BR90.electricidad_kw:
+      (!b.fisica&&!orc&&numeric(b.gen)?b.gen:null)):null;
+    const orcKW=b&&orc&&numeric(orc.electricidad_neta_kw)?orc.electricidad_neta_kw:null;
+    const splitOK=b&&numeric(b.gen)&&numeric(brKW)&&(!orc||numeric(orcKW))&&
+      Math.abs(b.gen-brKW-(orcKW??0))<=1e-6;
+    const totalGen=b&&numeric(b.gen)&&numeric(b.fuel)?b.gen+b.fuel:null;
+    const orcText=!b?'N/D':orc?(numeric(orcKW)?fmt(orcKW):'N/D'):
+      (splitOK?(b.fisica?'INACTIVO':'SIN MODELO'):'N/D');
+
+    // Las lecturas se redondean por separado; indicar si la suma visible difiere.
+    const tenth=v=>Math.round(v*10);
+    if(splitOK&&numeric(totalGen)&&tenth(brKW)+tenth(orcKW??0)+tenth(b.fuel)!==tenth(totalGen))
+      label(ctx,'POTENCIAS REDONDEADAS A 0,1 kW',936,113,13,'right',C.dim);
+
     // Silueta validada, reducida uniformemente para alojar las toberas.
     dibujarARES(ctx,32,151,.575);
 
@@ -123,14 +142,18 @@
     line(ctx,[[766,264],[755,264]],[3,3]); arrow(ctx,755,264,1);
     // Generación eléctrica y respaldo hacia el bloque de distribución.
     line(ctx,[[714,288],[714,309],[660,309]]); arrow(ctx,660,309,1);
+    // El ORC aprovecha calor de conversión; su salida eléctrica es independiente.
+    line(ctx,[[755,279],[760,279],[760,297],[766,297]],[3,3]); arrow(ctx,766,297,-1);
+    line(ctx,[[766,317],[734,317],[734,309],[714,309]]); junction(ctx,714,309);
     line(ctx,[[714,340],[714,331],[660,331]]); arrow(ctx,660,331,1);
     line(ctx,[[714,340],[710,334]]); line(ctx,[[714,340],[718,334]]);
     line(ctx,[[806,340],[806,331],[714,331]]); junction(ctx,714,331);
 
     unit(ctx,174,265,138,100,'CARGAS',b?.profile==='R'?'C01–C22':'C01–C21',19);
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
-    unit(ctx,672,239,83,49,'BRAYTON',b?fmt(b.fisica?.BR90?.electricidad_kw??b.gen):'90 kW e',15);
+    unit(ctx,672,239,83,49,'BRAYTON',b?fmt(brKW):'90 kW e',15);
     unit(ctx,766,239,80,49,'RN',b?fmt(b.fisica?.RN300?.aporte_kw??b.thermal):'300 kW t',19);
+    unit(ctx,766,290,80,40,'ORC-10',orcText,15,12);
     unit(ctx,672,340,83,40,'BATERÍAS',b?fmt(Array.isArray(state?.banks)&&state.banks.every(Number.isFinite)?state.banks.reduce((a,v)=>a+v,0):null,'kWh'):'SIN DATOS',15);
     unit(ctx,766,340,80,40,'PEM',b?fmt(b.fuel):'2×10 kW',18);
 
@@ -142,7 +165,7 @@
     label(ctx,'RECUPERADO: '+fmt(b?.recovered)+' (máx. 65)',24,527,17);
     label(ctx,'RECHAZO DIRECTO: '+fmt(r?.rechazo_directo_kw),512,527,17);
     ctx.strokeStyle=C.detail; path(ctx,[[24,545],[936,545]]);
-    const summary=[['GEN. RN+PEM',Number.isFinite(b?.gen)&&Number.isFinite(b?.fuel)?b.gen+b.fuel:null],['SUMINISTRO',b?.served],['DEMANDA',b?.demand],['DÉFICIT',b?.deficit]];
+    const summary=[[b&&!splitOK?'GEN. TOTAL / REVISAR':'GEN. TOTAL',totalGen],['SUMINISTRO',b?.served],['DEMANDA',b?.demand],['DÉFICIT',b?.deficit]];
     summary.forEach(([name,v],i)=>{const x=24+i*232;label(ctx,name,x,570,15,'left',C.dim);label(ctx,fmt(v),x,598,22);});
     nav();
   }
