@@ -138,6 +138,48 @@
     label(ctx,'SIN INTERPOLAR · '+rows.length+(rows.length===1?' MUESTRA':' MUESTRAS')+' · MEMORIA LOCAL',40,580,14);
     if(pages>1)label(ctx,window.AresNavegacion?.internal?'FLECHAS: PÁGINAS · ÍNDICE: SALIR':'ÍNDICE: ENTRAR EN TABLA',920,580,13,'right',C.dim);
   }
+  // Sustituye únicamente la página TÉRMICO de ARES-00 con la versión 1.0.
+  // Los valores provienen del Worker; no se estima ni integra nada en el navegador.
+  function drawTermico30(ctx,a) {
+    const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'N/D';
+    if(a?.estado!=='ACTIVO'){
+      label(ctx,'BALANCE TÉRMICO GLOBAL · DATOS NO DISPONIBLES',40,153,19);
+      return;
+    }
+    const warn='#e7b970',earth=a.entorno_actual==='TIERRA';
+    const color=a.aviso?warn:C.text;
+    label(ctx,'ENTORNO: '+a.entorno_actual,32,124,19);
+    label(ctx,a.estado_termico==='ACUMULANDO'?'CALOR EN ACUMULACIÓN':a.estado_termico==='DISIPANDO_RESERVA'?'RETIRANDO CALOR ACUMULADO':'EQUILIBRADO',928,124,16,'right',color);
+    label(ctx,earth?'DISIPACIÓN TERRESTRE EXTERNA · RADIADORES EN REPOSO':
+      a.entorno_actual==='MARTE'?'CICLO MARCIANO · ÍNDICE DE DÍA '+fmt(a.indice_dia*100,0)+' %':'DISIPACIÓN EXTERIOR · 8 MÓDULOS',32,153,16,'left',C.dim);
+    const columns=[32,428,584,752,928];
+    ['CIRCUITO','ENTRADA kW','SALIDA kW','SALDO kW','RESERVA kWh'].forEach((x,i)=>label(ctx,x,columns[i],192,15,i?'right':'left',C.dim));
+    ctx.strokeStyle=C.detail;path(ctx,[[24,204],[936,204]]);
+    const names=[['alta','ALTA · CONVERSIÓN'],['media','MEDIA · CALOR ÚTIL / PEM'],['baja','BAJA · CARGAS / BATERÍAS']];
+    names.forEach(([key,name],i)=>{
+      const c=a.circuitos?.[key],y=237+42*i;
+      if(i%2===0){ctx.fillStyle=C.bg;ctx.fillRect(24,y-25,912,38);}
+      label(ctx,name,32,y,16,'left',c?.estado==='AVISO'?warn:C.text);
+      [c?.entrada_kw,c?.evacuacion_kw,c?.saldo_kw,c?.almacen_kWh].forEach((v,j)=>label(ctx,fmt(v,j===3?2:1),columns[j+1],y,18,'right',c?.estado==='AVISO'?warn:C.text));
+    });
+    ctx.strokeStyle=C.detail;path(ctx,[[24,332],[936,332]]);
+    label(ctx,'8 RADIADORES DORSALES',32,357,16);
+    label(ctx,earth?'0 / 8 EN SERVICIO':'CAPACIDAD DISP. '+fmt(a.capacidad_disponible_kw)+' kW',928,357,16,'right',C.dim);
+    for(let i=0;i<8;i++){
+      const r=a.radiadores?.[i], x=32+i*113;
+      const active=r?.en_servicio===true;
+      ctx.fillStyle=active?C.bg:'#0a100b';ctx.fillRect(x,371,103,63);
+      ctx.strokeStyle=active?C.wire:C.detail;ctx.strokeRect(x,371,103,63);
+      label(ctx,'RAD '+String(i+1).padStart(2,'0'),x+51.5,392,15,'center',active?C.text:C.dim);
+      label(ctx,active?fmt(r.evacuacion_virtual_kw)+' kW':'REPOSO',x+51.5,420,15,'center',active?C.text:C.dim);
+    }
+    ctx.strokeStyle=C.detail;path(ctx,[[24,453],[936,453]]);
+    const totals=[['ENTRADA',fmt(a.entrada_total_kw)+' kW'],['EVACUACIÓN',fmt(a.evacuacion_kw)+' kW'],
+      ['CALOR ACUMULADO',fmt(a.almacen_kWh,2)+' kWh'],['CIRCULACIÓN C09',fmt(a.circulacion_virtual?.fraccion*100,0)+' %']];
+    totals.forEach(([name,v],i)=>{const x=32+i*228;label(ctx,name,x,477,14,'left',C.dim);label(ctx,v,x,507,22,'left',i===2?color:C.text);});
+    label(ctx,'BALANCE: '+(Number.isFinite(a.balance_global_kw?.error_kw)?fmt(a.balance_global_kw.error_kw,6)+' kW':'N/D'),32,548,15);
+    label(ctx,'MODELO ENERGÉTICO ARES 1.0 · LECTURA SIN AVANCE',32,579,14,'left',C.dim);
+  }
   function render(active=0,mode='page',names=['GENERAL','REACTOR','REDES','CARGAS','BATERÍAS','PEM','TÉRMICO','GRÁFICAS','DIAG.']) {
     const canvas=document.getElementById('energySynoptic');
     window.AresAlarmas?.render();
@@ -163,6 +205,8 @@
       else if(active===3 && window.AresCargas) window.AresCargas.draw(ctx);
       else if(active===4 && window.AresBaterias) window.AresBaterias.draw(ctx,mark);
       else if(active===5 && window.AresPEM) window.AresPEM.draw(ctx,mark);
+      else if(active===6 && d?.nave?.id==='ARES-00' && b?.fisica?.termico_global?.acoplamiento?.version==='TER-ACOPLADO-1.0')
+        drawTermico30(ctx,b.fisica.termico_global.acoplamiento);
       else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx,mark);
       else if(active===7){
         const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
