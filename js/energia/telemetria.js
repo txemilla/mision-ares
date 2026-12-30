@@ -1,7 +1,9 @@
 /* Lectura remota compartida de los terminales 05 y 06. Orden docente específica del 06. */
 window.AresTelemetria=(()=>{
  const base='https://ares-motor.morales-chema.workers.dev';
- let samples=[];
+ let samples=[], sampleShip=null;
+ // Historial local de la nave: navegar no equivale a abandonar la misión.
+ function clearSamples(){samples=[];sampleShip=null;}
  let ship=null, token=null, expiry=0, timer=null, epoch=0, busy=false, data=null, status='SIN CONEXIÓN', controller=null;
  const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();window.AresArmarioReactor?.render();window.AresConsolaReactor?.render();};
  const valid=()=>token&&Date.now()/1000<expiry;
@@ -16,7 +18,7 @@ window.AresTelemetria=(()=>{
  function schedule(){clearTimeout(timer);if(ship&&valid())timer=setTimeout(refresh,60000);}
  async function refresh(){
   if(!ship||busy)return;
-  if(!valid()){status='IDENTIFICACIÓN REQUERIDA';data=null;notify();return;}
+  if(!valid()){clearSamples();status='IDENTIFICACIÓN REQUERIDA';data=null;notify();return;}
   if(document.hidden){schedule();return;}
   const e=epoch,id=ship;busy=true;controller=new AbortController();
   try{const d=await request('/api/naves/'+id+'/balance',token,'GET',controller.signal);
@@ -31,10 +33,14 @@ window.AresTelemetria=(()=>{
       disp:x.disponibilidad_kw,gen:x.potencia_kw,pem:x.pem_kw,bat:x.baterias_kw,demand:x.demanda_kw,deficit:x.deficit_kw};
     // Una vuelta a un tiempo anterior inicia otro conjunto de muestras.
     if(samples.length&&h<samples.at(-1).h)samples=[];
-    if(samples.at(-1)?.h===h)samples[samples.length-1]=a;else samples.push(a);
+    sampleShip=id;
+    if(samples.at(-1)?.h===h){
+     if(!a.ensayo&&samples.at(-1).ensayo)a.ensayo=samples.at(-1).ensayo;
+     samples[samples.length-1]=a;
+    }else samples.push(a);
     if(samples.length>240)samples.shift();
    }
-  }catch(err){if(e!==epoch)return;if(err.status===401||err.status===403){token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';}else status=data?'LECTURA ANTERIOR · SIN ENLACE':'SIN ENLACE';}
+  }catch(err){if(e!==epoch)return;if(err.status===401||err.status===403){clearSamples();token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';}else status=data?'LECTURA ANTERIOR · SIN ENLACE':'SIN ENLACE';}
   finally{if(e===epoch){busy=false;controller=null;notify();schedule();}}
  }
  async function login(key){
@@ -60,7 +66,7 @@ window.AresTelemetria=(()=>{
    return d;
   }catch(err){
    if(e===epoch&&(err.status===401||err.status===403)){
-    token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';
+    clearSamples();token=null;expiry=0;data=null;status='IDENTIFICACIÓN REQUERIDA';
    }
    if(!err.status)throw Error('Confirmación no recibida. Actualiza la lectura antes de repetir la orden.');
    throw err;
@@ -70,8 +76,8 @@ window.AresTelemetria=(()=>{
  }
  const solicitarParada=()=>ordenVirtual('parada');
  const solicitarRecuperacion=version=>ordenVirtual('recuperacion',version);
- function leave(){samples=[];window.AresAlarmas?.reset();stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
- function enter(id){if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
+ function leave(){window.AresAlarmas?.reset();stop();const old=token;token=null;expiry=0;ship=null;data=null;status='SIN CONEXIÓN';if(old)request('/api/logout',old,'POST').catch(()=>{});notify();}
+ function enter(id){if(sampleShip!==null&&sampleShip!==id)clearSamples();if(ship===id){if(!valid()&&status==='LECTURA REMOTA'){data=null;status='IDENTIFICACIÓN REQUERIDA';}notify();return;}leave();ship=id;status='IDENTIFICACIÓN REQUERIDA';notify();}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ship&&valid())refresh();});
- return {enter,leave,login,refresh,solicitarParada,solicitarRecuperacion,get samples(){return samples.slice();},get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
+ return {enter,leave,clearSamples,login,refresh,solicitarParada,solicitarRecuperacion,get samples(){return valid()&&ship===sampleShip?samples.slice():[];},get busy(){return busy;},get data(){return data;},get status(){return status;},get authorized(){return !!valid();}};
 })();

@@ -86,6 +86,58 @@
   function junction(ctx,x,y) {
     ctx.fillStyle=C.wire; ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill();
   }
+  // Sólo observaciones reales de la lectura del Worker, agrupadas por ensayo.
+  // El índice de inicio distingue dos paradas en una misma misión.
+  const tableSize=5;
+  function trialSamples(){
+    const t=window.AresTelemetria,d=t?.data;
+    if(!t?.authorized||t.status!=='LECTURA REMOTA'||d?.nave?.id!==(typeof selectedShip==='string'?selectedShip:d?.nave?.id)||!d?.balance||d.balance.fisica?.estado==='BLOQUEADO')return null;
+    const trial=d.balance?.fisica?.transicion_energetica?.ensayo_disponibilidad;
+    if(!trial)return null;
+    const inicio=d.energia?.estado?.rn300?.parada_ensayo?.inicio_h??d.balance?.state?.rn300?.parada_ensayo?.inicio_h;
+    if(!Number.isFinite(inicio))return [];
+    return (t.samples||[]).filter(a=>a.ensayo?.inicio===inicio&&Number.isFinite(a.ensayo.t)&&a.ensayo.t>=0).map(a=>a.ensayo).sort((a,b)=>a.t-b.t);
+  }
+  function trialPageCount(){const rows=trialSamples();return rows===null?0:Math.max(1,Math.ceil(rows.length/tableSize));}
+  function drawTrial(ctx,rows){
+    const series=[['disp','Disponibilidad',0],['gen','Virtual',1],['pem','PEM',2],['bat','Baterías',3],['demand','Demanda',4],['deficit','Déficit',5]];
+    const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:1,useGrouping:false}):'N/D';
+    function marker(x,y,i){
+      // Símbolos de tamaños distintos para puntos coincidentes. Sin líneas entre datos.
+      ctx.beginPath();
+      if(i===0){ctx.rect(x-8,y-8,16,16);ctx.stroke();}
+      else if(i===1){ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();}
+      else if(i===2){ctx.moveTo(x,y-7);ctx.lineTo(x+7,y);ctx.lineTo(x,y+7);ctx.lineTo(x-7,y);ctx.closePath();ctx.stroke();}
+      else if(i===3){ctx.moveTo(x-5,y-5);ctx.lineTo(x+5,y+5);ctx.moveTo(x+5,y-5);ctx.lineTo(x-5,y+5);ctx.stroke();}
+      else if(i===4){ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-10);ctx.lineTo(x,y+10);ctx.stroke();}
+      else {ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+    }
+    const x0=90,y0=335,w=805,h=169;
+    const max=Math.max(1,...rows.flatMap(a=>series.map(([k])=>a[k]).filter(v=>Number.isFinite(v)&&v>=0)));
+    const maxt=Math.max(1,...rows.map(a=>a.t));
+    label(ctx,'TRANSITORIO ELÉCTRICO · MUESTRAS OBSERVADAS',40,125,17);
+    label(ctx,'kW',40,148,13,'left',C.dim);
+    for(let i=0;i<=4;i++){const y=y0-i*h/4;line(ctx,[[x0,y],[x0+w,y]],[3,4]);label(ctx,fmt(max*i/4),76,y+4,13,'right');}
+    ctx.save();ctx.strokeStyle=C.text;ctx.fillStyle=C.text;ctx.lineWidth=1.3;
+    for(const a of rows)for(const [k,,i] of series)if(Number.isFinite(a[k])&&a[k]>=0)marker(x0+a.t/maxt*w,y0-a[k]/max*h,i);
+    if(!rows.length)label(ctx,'SIN MUESTRAS DE ESTE ENSAYO',480,250,18,'center');
+    for(let i=0;i<=4;i++)label(ctx,fmt(maxt*i/4)+' s',x0+w*i/4,358,13,i===0?'left':i===4?'right':'center',C.dim);
+    for(let i=0;i<series.length;i++){const x=[55,245,395,505,650,795][i];marker(x,380,i);label(ctx,series[i][1],x+15,385,13);}
+    ctx.restore();
+    const pages=Math.max(1,Math.ceil(rows.length/tableSize)),page=Math.min(pages-1,window.AresNavegacion?.page||0);
+    const end=rows.length-page*tableSize, visible=rows.slice(Math.max(0,end-tableSize),end);
+    const columns=[58,185,305,425,545,665,785,902];
+    label(ctx,'TABLA DE MEDIDAS · POTENCIAS EN kW',40,409,15);
+    label(ctx,'PÁG. '+(page+1)+'/'+pages,920,409,14,'right',C.dim);
+    ['t (s)','Disp. (%)','Disp. kW','Virtual','PEM','Baterías','Demanda','Déficit'].forEach((v,i)=>label(ctx,v,columns[i],430,14,'center',C.dim));
+    for(let i=0;i<visible.length;i++){
+      const a=visible[i],y=454+i*24;
+      if(i%2===1){ctx.fillStyle='#0b1b10';ctx.fillRect(24,y-17,912,24);}
+      [a.t,a.pct,a.disp,a.gen,a.pem,a.bat,a.demand,a.deficit].forEach((v,j)=>label(ctx,fmt(v),columns[j],y,15,'center'));
+    }
+    label(ctx,'SIN INTERPOLAR · '+rows.length+(rows.length===1?' MUESTRA':' MUESTRAS')+' · MEMORIA LOCAL',40,580,14);
+    if(pages>1)label(ctx,window.AresNavegacion?.internal?'FLECHAS: PÁGINAS · ÍNDICE: SALIR':'ÍNDICE: ENTRAR EN TABLA',920,580,13,'right',C.dim);
+  }
   function render(active=0,mode='page',names=['GENERAL','REACTOR','REDES','CARGAS','BATERÍAS','PEM','TÉRMICO','GRÁFICAS','DIAG.']) {
     const canvas=document.getElementById('energySynoptic');
     window.AresAlarmas?.render();
@@ -114,24 +166,11 @@
       else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx,mark);
       else if(active===7){
         const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
-        label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
-        const ensayoActual=b?.fisica?.transicion_energetica?.ensayo_disponibilidad;
-        if(ensayoActual){
-          const inicio=b.state?.rn300?.parada_ensayo?.inicio_h??d.energia?.estado?.rn300?.parada_ensayo?.inicio_h;
-          const rows=samples.filter(a=>a.ensayo&&a.ensayo.inicio===inicio).slice(-12);
-          const columns=[58,185,305,425,545,665,785,902];
-          ['t (s)','Disp. (%)','Disp. kW','Virtual','PEM','Baterías','Demanda','Déficit'].forEach((v,i)=>label(ctx,v,columns[i],165,14,'center',C.dim));
-          for(let i=0;i<rows.length;i++){
-            const a=rows[i].ensayo,y=194+i*28;
-            if(i%2===1){ctx.fillStyle='rgba(112,183,125,.065)';ctx.fillRect(24,y-19,912,28);}
-            [a.t,a.pct,a.disp,a.gen,a.pem,a.bat,a.demand,a.deficit].forEach((v,j)=>label(ctx,Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:j===0?0:1}):'N/D',columns[j],y,16,'center'));
-          }
-          if(!rows.length)label(ctx,'SIN MUESTRAS DE ESTE ENSAYO',480,310,18,'center');
-          label(ctx,'POTENCIAS EN kW · LECTURAS OBSERVADAS, SIN INTERPOLAR',40,550,15);
-          label(ctx,'Últimas '+rows.length+' muestras · Datos solo de esta sesión',40,580,14);
-        }
-        else if(!b||!samples.length)label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');
+        const rows=trialSamples();
+        if(rows!==null)drawTrial(ctx,rows);
+        else if(!b||!samples.length){label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');}
         else {
+          label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
           const x0=90,y0=490,w=800,h=300,first=samples[0].h,last=samples.at(-1).h,max=Math.max(1,...samples.flatMap(a=>[a.gen,a.served,a.demand]));
           for(let i=0;i<=4;i++){const y=y0-i*h/4;line(ctx,[[x0,y],[x0+w,y]],[3,4]);label(ctx,fmt(max*i/4),80,y+5,13,'right');}
           // Símbolos concéntricos si coinciden: + demanda, círculo suministro,
@@ -244,5 +283,5 @@
     nav();
     updateFlowLayer(pulses);
   }
-  window.AresSinoptico={render,dibujarARES,updateFlowLayer};
+  window.AresSinoptico={render,dibujarARES,updateFlowLayer,trialPageCount};
 })();

@@ -48,7 +48,7 @@
     function box(x,y,w,h,lines,size=16){
       ctx.fillStyle=C.bg;ctx.fillRect(x,y,w,h);
       ctx.strokeStyle=staticCircuit?C.dim:C.border;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
-      lines.forEach((s,i)=>txt(s,x+w/2,y+h/2+(i-(lines.length-1)/2)*19+5,size));
+      lines.forEach((s,i)=>txt(s,x+w/2,y+h/2+(i-(lines.length-1)/2)*(lines.length>2?14:19)+5,size));
     }
 
     // La topología general permanece visible aun sin conversión.
@@ -57,6 +57,7 @@
     let staticCircuit=stopped;
     const trans=f?.transicion_energetica;
     const ensayo=trans?.ensayo_disponibilidad;
+    const trialActive=ensayo?.estado==='ACTIVO';
 
     // Primario: circuito independiente; el fluido no cruza al gas Brayton.
     if(docente){
@@ -101,14 +102,14 @@
     route([[550,200],[550,233]],C.shaft,[4,3],2);
     route([[550,247],[550,423]],C.shaft,[4,3],2);
     txt('EJE MECÁNICO',562,385,13,'left',C.dim);
-    box(500,148,100,52,docente?['TURBINA',stopped?'SIN FLUJO':kw(b?.turbina_kw)]:['TURBINA'],docente?14:17);
+    box(500,148,100,52,docente?(trialActive?['TURBINA','EN','TRANSITORIO']:['TURBINA',stopped?'DETENIDA':kw(b?.turbina_kw)]):['TURBINA'],docente?(trialActive?12:14):17);
     box(500,93,100,37,['ALTERNADOR'],13);
     if(!ensayo){route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);pulse(895,111,1,0,b?.electricidad_kw);}
     txt(ensayo?'APORTE VIRTUAL '+kw(ensayo.potencia_kw):docente?(stopped?'ENTREGA RED '+kw(trans?.entrega_red_kw??b?.electricidad_kw):'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw)):'SALIDA ELÉCTRICA',745,101,14);
     if(ensayo)txt('Disp. '+fmt(ensayo.disponibilidad_relativa_pct)+' % · '+kw(ensayo.disponibilidad_kw),745,117,13);
     if(docente){
-      txt(stopped?(ensayo?'BR-90 · GIRO NO MODELIZADO':'BR-90 · SIN CONVERSIÓN'):'η '+eta(b?.rendimiento),745,131,ensayo?14:15);
-      txt('Caudal '+fmt(b?.caudal_masico_kg_s,3)+' kg/s',745,146,14);
+      txt(stopped?(trialActive?'BR-90 · TRANSITORIO DOCENTE':ensayo?'BR-90 · TRANSITORIO FINALIZADO':'BR-90 · SIN CONVERSIÓN'):'η '+eta(b?.rendimiento),745,131,ensayo?14:15);
+      txt(stopped?'Caudal N/D · no modelizado':'Caudal '+fmt(b?.caudal_masico_kg_s,3)+' kg/s',745,146,14);
     }
 
     // Recuperador interno en contracorriente: el gas de escape cede calor
@@ -140,7 +141,7 @@
     // Retorno del gas enfriado al compresor y del comprimido al recuperador.
     route([[750,535],[750,550],[550,550],[550,492]]);arrow(550,500,0,-1);gasPulse(550,500,0,-1);
     txt('GAS ENFRIADO',646,568,14,'center',C.dim);
-    box(500,423,100,69,docente?['COMPRESOR',stopped?'SIN FLUJO':kw(b?.compresor_kw)]:['COMPRESOR'],14);
+    box(500,423,100,69,docente?(trialActive?['COMPRESOR','EN','TRANSITORIO']:['COMPRESOR',stopped?'DETENIDO':kw(b?.compresor_kw)]):['COMPRESOR'],trialActive?12:14);
     route([[600,458],[680,458],[680,370]]);arrow(680,379,0,-1);gasPulse(680,379,0,-1);
     txt('GAS',647,475,12);txt('COMPRIMIDO',647,491,12);
 
