@@ -61,7 +61,7 @@
       const old=r?.reserva_modelo==='HEREDADA_SIN_RECARGA';
       const mj=v=>fmt(v,2)+' MJ';
       txt('RN-300 · '+estado+(f?.ensayo_largo?.estado_frio_virtual?' · FRÍO VIRTUAL':''),28,105,19,'left');
-      txt('BR-90 DETENIDO',932,105,17,'right',C.dim);
+      txt('BR-90 · CONVERSIÓN DESCONECTADA',932,105,15,'right',C.dim);
       txt('Energía referida a '+fmt(r?.referencia_energia_K,1)+' K · coordenadas térmicas equivalentes',28,128,14,'left',C.dim);
 
       box(28,153,250,146,[
@@ -93,8 +93,8 @@
       txt(flowing?'CALOR':'SIN FLUJO',642,215,11);
 
       box(28,337,577,100,[]);
-      txt('BR-90 · GAS CONFINADO, SIN CIRCULACIÓN',44,360,16,'left',C.dim);
-      txt('P eléctrica '+kw(b.electricidad_kw)+' · caudal '+fmt(b.caudal_masico_kg_s,3)+' kg/s',44,382,14,'left');
+      txt('BR-90 · CONVERSIÓN FUERA DE SERVICIO',44,360,16,'left',C.dim);
+      txt('P eléctrica '+kw(b.electricidad_kw)+' · caudal del modelo '+fmt(b.caudal_masico_kg_s,3)+' kg/s',44,382,13,'left');
       const prior=b.gas?.referencia_anterior;
       if(prior){
         txt('Última referencia con circulación (no lectura actual):',44,402,12,'left',C.dim);
@@ -117,7 +117,7 @@
          ctx.fillStyle=C.text;ctx.fillRect(24,541,912,21);
          txt('RESERVA HEREDADA · NO SE RECONSTRUYE CALOR RESIDUAL PREVIO',28,557,14,'left',C.bg);
        }else txt('RESERVA VIRTUAL · liberación desde la energía almacenada',28,557,14,'left',C.dim);
-      txt('La dinámica de T y p del gas detenido aún no está modelizada.',28,577,13,'left',C.dim);
+      txt('Giro mecánico y dinámica del gas durante la parada: no modelizados.',28,577,13,'left',C.dim);
       route([[24,582],[936,582]],C.dim,[],.7);
       txt('MODELO EDUCATIVO · T EQ. NO ES T DEL NÚCLEO · SIN DIMENSIONAR RADIADORES',24,600,13,'left',C.dim);
       ctx.restore();

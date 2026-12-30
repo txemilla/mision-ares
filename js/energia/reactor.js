@@ -31,6 +31,19 @@
     const residual=physical?.BR90?.residual_kw??b?.waste;
     const recuperado=physical?.RN300?.calor_util_kw??b?.recovered;
     const noRecuperado=physical?.RN300?.rechazo_directo_kw??info?.rechazo_directo_kw;
+    const orc=physical?.ORC10;
+    const valid=v=>Number.isFinite(v)&&v>=0;
+    const close=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a),Math.abs(b));
+    const orcInput=orc?.aporte_externo_kw, orcPower=orc?.electricidad_neta_kw, orcReject=orc?.rechazo_kw;
+    // Separar rechazo directo BR de rechazo del ORC; no duplicar energía.
+    const brRejectRaw=orc?.rechazo_directo_br_kw??physical?.RN300?.rechazo_br_kw;
+    const brReject=valid(brRejectRaw)?brRejectRaw:
+      valid(noRecuperado)&&valid(orcReject)&&noRecuperado+1e-7>=orcReject?Math.max(0,noRecuperado-orcReject):null;
+    const splitOK=orc&&[residual,recuperado,orcInput,orcPower,orcReject,brReject,noRecuperado,electrica,b?.gen].every(valid)&&
+      close(residual,recuperado+orcInput+brReject)&&close(orcInput,orcPower+orcReject)&&
+      close(noRecuperado,brReject+orcReject)&&close(b.gen,electrica+orcPower);
+    const disconnected=physical?.BR90?.estado==='DETENIDO'&&['ENSAYO_PARADA','ENSAYO_REPOSO','ENSAYO_RECUPERACION'].includes(f?.estado);
+
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     function txt(s,x,y,size=17,align='center',color=C.text){
       ctx.font=size+'px monospace';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);
@@ -44,6 +57,7 @@
       ctx.fillStyle=C.bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.wire;ctx.lineWidth=1.4;ctx.strokeRect(x,y,w,h);
     }
     txt((ship||'ARES')+' · ESTADO RN/BR: '+estado,38,127,18,'left');
+    if(disconnected)txt('CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
     line([[38,145],[920,145]]);
     // Cadena energética: transferencia térmica indirecta, no conexión eléctrica RN-BR.
     box(38,183,190,104);txt('RN-300',133,212,22);txt('REACTOR NUCLEAR',133,238,15);txt('Máx. '+kw(p?.REACTOR_PT_MAX),133,266,16,'center',C.dim);
@@ -51,17 +65,47 @@
     txt('TRANSFERENCIA',313,212,14);txt(kw(termica),313,263,20);
     box(398,183,190,104);txt('BR-90',493,212,22);txt('CICLO BRAYTON',493,238,15);txt('η '+porcentaje,493,266,19);
     line([[588,235],[724,235]]);arrow(724,235,1,0);mark(722,235,1,0,electrica);txt('ELECTRICIDAD',656,212,14);
-    box(724,183,196,104);txt('GENERACIÓN',822,208,16);txt(kw(electrica),822,238,25);txt('Disp. '+kw(info?.potencia_disponible_kw),822,266,15,'center',C.dim);
+    box(724,183,196,104);
+    if(orc){
+      txt('GENERACIÓN BR-90',822,204,15);
+      txt(kw(electrica),822,229,23);
+      txt('Total BR+ORC '+kw(b?.gen),822,252,13);
+      txt('Disp. total '+kw(info?.potencia_disponible_kw),822,272,13,'center',C.dim);
+    }else{
+      txt('GENERACIÓN',822,208,16);txt(kw(electrica),822,238,25);txt('Disp. '+kw(info?.potencia_disponible_kw),822,266,15,'center',C.dim);
+    }
     // El calor residual de conversión alimenta la recuperación y el rechazo.
     line([[493,287],[493,327]],[6,4]);arrow(493,327,0,1);mark(493,325,0,1,residual);
     box(365,327,256,80);txt('CALOR RESIDUAL BR-90',493,352,17);txt(kw(residual),493,385,25);
-    line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);mark(245,458,0,1,recuperado);
-    line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);mark(715,458,0,1,noRecuperado);
-    box(75,460,340,95);txt('CALOR ÚTIL PARA LA NAVE',245,486,17);txt(kw(recuperado),245,518,25);txt('Máx. '+kw(p?.COGENERACION_MAX),245,541,14,'center',C.dim);
-    box(545,460,340,95);txt('CALOR NO RECUPERADO',715,486,17);txt(kw(noRecuperado),715,518,25);txt('No equivale al calor evacuado',715,541,13,'center',C.dim);
+    if(orc){
+      // Reparto del calor residual BR, no topología de radiadores.
+      const branches=[[173,recuperado],[480,orcInput],[787,brReject]];
+      for(const [x,value] of branches){
+        line([[493,407],[493,430],[x,430],[x,460]],[6,4]);
+        arrow(x,460,0,1);if(splitOK)mark(x,458,0,1,value);
+      }
+      box(38,460,270,95);
+      txt('CALOR ÚTIL DIRECTO',173,484,16);txt(kw(recuperado),173,515,24);
+      txt('Límite común '+kw(p?.COGENERACION_MAX),173,541,13,'center',C.dim);
+      box(345,460,270,95);
+      txt('ORC-10'+(orc.estado==='SUSPENDIDO_PARADA_RECUPERACION'?' · SUSPENDIDO':''),480,478,15);
+      txt('Entrada térmica '+kw(orcInput),480,500,14);
+      txt('Electricidad neta '+kw(orcPower),480,521,16);
+      txt('Calor rechazado '+kw(orcReject),480,541,14,'center',C.dim);
+      box(652,460,268,95);
+      txt('RECHAZO DIRECTO BR',786,484,16);txt(kw(brReject),786,515,24);
+      txt('BR + ORC: '+kw(noRecuperado),786,541,13,'center',C.dim);
+      if(!splitOK)txt('BALANCE POR VERIFICAR',920,420,12,'right',C.dim);
+    }else{
+      line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);mark(245,458,0,1,recuperado);
+      line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);mark(715,458,0,1,noRecuperado);
+      box(75,460,340,95);txt('CALOR ÚTIL PARA LA NAVE',245,486,17);txt(kw(recuperado),245,518,25);txt('Máx. '+kw(p?.COGENERACION_MAX),245,541,14,'center',C.dim);
+      box(545,460,340,95);txt('CALOR NO RECUPERADO',715,486,17);txt(kw(noRecuperado),715,518,25);txt('No equivale al calor evacuado',715,541,13,'center',C.dim);
+    }
     txt('Auxiliar '+kw(physical?.RN300?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(physical?.RN300?.evacuado_kw)+' · E banco '+fmt(physical?.RN300?.energia_termica_total_MJ)+' MJ',38,570,14,'left');
     line([[38,578],[920,578]]);
-    txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
+    if(disconnected)txt('GIRO Y DINÁMICA DEL GAS: NO MODELIZADOS · RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
+    else txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
     ctx.restore();
   }
   window.AresReactor={draw};

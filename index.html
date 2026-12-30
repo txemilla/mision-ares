@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.30.4</title>
+<title>ARES — Prueba de navegación · 2026.12.30.5</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -105,8 +105,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.4</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.4</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.5</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.5</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
@@ -222,9 +222,9 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/monitor.js?v=2026.12.29.8"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
-<script src="js/reactor/terminal06.js?v=2026.12.30.3"></script>
+<script src="js/reactor/terminal06.js?v=2026.12.30.5"></script>
 <script src="js/reactor/consola.js?v=2026.12.30.3"></script>
-<script src="js/energia/reactor.js?v=2026.12.30.2"></script>
+<script src="js/energia/reactor.js?v=2026.12.30.5"></script>
 <script src="js/energia/redes.js?v=2026.12.30.2"></script>
 <script src="js/energia/cargas.js?v=2026.12.29.11"></script>
 <script src="js/energia/baterias.js?v=2026.12.30.2"></script>
@@ -239,7 +239,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.30.4';
+const ARES_RELEASE='2026.12.30.5';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
