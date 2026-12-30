@@ -61,7 +61,7 @@
     const rn=physical?.RN300;
     if(ensayo){
       const pct=v=>Number.isFinite(v)?fmt(v)+' %':'N/D';
-      txt('ARES-00 · TRANSITORIO ELÉCTRICO',38,127,18,'left');
+      txt('ARES-00 · CONVERSIÓN VIRTUAL',38,127,18,'left');
       txt(ensayo.potencia_kw>1e-9?'CON APORTE':'SIN APORTE',920,127,15,'right',C.dim);
       line([[38,145],[920,145]]);
       txt('Tiempo desde parada '+fmt(ensayo.tiempo_s,0)+ ' s · Referencia '+kw(ensayo.referencia_kw),38,169,15,'left');
@@ -87,11 +87,11 @@
       txt('T eq. caliente '+fmt(rn?.T_cal_K)+' K · fría '+fmt(rn?.T_fria_K)+' K · Remanente '+kw(rn?.remanente_kw),38,535,14,'left');
       txt('Auxiliar '+kw(rn?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(rn?.evacuado_kw)+' · '+(orc?'ORC SUSPENDIDO':'ORC SIN MODELO'),38,557,14,'left',C.dim);
       line([[38,578],[920,578]]);
-      txt('GIRO Y GAS FÍSICOS N/D · RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
+      txt('Índice mecánico virtual '+fmt(ensayo.indice_mecanico,3)+' · GAS Y GIRO FÍSICOS N/D',38,595,13,'left',C.dim);
       ctx.restore();return;
     }
     txt((ship||'ARES')+' · ESTADO RN/BR: '+estado,38,127,18,'left');
-    if(disconnected)txt(transition?.acoplamiento_red==='RECUPERACION_AUTORIZADA'?'CONVERSIÓN SIN ENTREGA':'CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
+    if(disconnected)txt(transition?.acoplamiento_red==='RECUPERACION_AUTORIZADA'?'CONVERSIÓN SIN ENTREGA':transition?.estado_disponibilidad==='CANCELADA'?'CUOTA CANCELADA':'CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
     line([[38,145],[920,145]]);
     if(transition){
       const virtual=Number.isFinite(transition.memoria_conversion_kw)?kw(transition.memoria_conversion_kw):'N/D';
@@ -144,8 +144,8 @@
     }
     txt('Auxiliar '+kw(physical?.RN300?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(physical?.RN300?.evacuado_kw)+' · E banco '+fmt(physical?.RN300?.energia_termica_total_MJ)+' MJ',38,570,14,'left');
     line([[38,578],[920,578]]);
-    if(disconnected)txt('GIRO Y DINÁMICA DEL GAS: NO MODELIZADOS · RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
-    else txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
+    if(disconnected)txt(transition?.estado_disponibilidad==='CANCELADA'?'CUOTA CANCELADA EN RECUPERACIÓN · NO RECONSTRUIDA':transition?.estado_disponibilidad==='RECUPERACION'?'RECUPERACIÓN VIRTUAL · GAS Y GIRO FÍSICOS N/D':'GAS Y GIRO FÍSICOS N/D · SIN CUOTA REGISTRADA',38,595,13,'left',C.dim);
+    else txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  BALANCE TÉRMICO VIRTUAL',38,595,13,'left',C.dim);
     ctx.restore();
   }
   window.AresReactor={draw};
