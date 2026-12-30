@@ -1,7 +1,7 @@
 /* Terminal 05: esquema térmico funcional. Sin telemetría ni maniobras. */
 (function(){
 'use strict';
-function draw(ctx){
+function draw(ctx,mark=()=>{}){
  ctx.save();
  const t=window.AresTelemetria,d=t?.data,ship=typeof selectedShip==='string'?selectedShip:d?.nave?.id;
  const b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===ship&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null;
@@ -22,12 +22,12 @@ function draw(ctx){
  block(24,259,190,75,'PILAS PEM',fmt(heat));
  block(24,405,190,75,'EQUIPOS Y NAVE','Disipación N/D');
  box(290,145,224,189,[6,4]);text('T1 / EXTRACCIÓN',402,185,17);text('Interfaz térmica',402,211,15,'center',dim);line([[310,239],[494,239]],[3,4]);text('Auxiliar '+fmt(r?.extraccion_auxiliar_kw),402,268,15);text('Evac. virtual '+fmt(r?.evacuado_kw),402,296,15);
- line([[214,182],[290,182]]);arrow(286,182);line([[214,296],[290,296]]);arrow(286,296);
+ line([[214,182],[290,182]]);arrow(286,182);mark(286,182,1,0,f?.BR90?.residual_kw??b?.waste);line([[214,296],[290,296]]);arrow(286,296);mark(286,296,1,0,heat);
  box(620,145,316,189);text('T2 / RECUPERACIÓN',778,169,17);text('Útil '+fmt(b?.recovered)+' / máx. '+fmt(p?.COGENERACION_MAX),778,193,14);line([[635,205],[921,205]]);
  for(const [i,s] of ['Habitáculos · Agua sanitaria','Tratamiento de agua','Laboratorio biológico','Laboratorio físico-químico','Cocina'].entries())text(s,635,227+i*21,14,'left',dim);
- line([[514,182],[620,182]]);arrow(616,182);text('CALOR ÚTIL',567,170,13);
+ line([[514,182],[620,182]]);arrow(616,182);mark(616,182,1,0,b?.recovered);text('CALOR ÚTIL',567,170,13);
  box(290,405,224,75,[6,4]);text('T3 / DISIPACIÓN',402,435,17);text('Circuito funcional',402,458,14,'center',dim);
- line([[402,334],[402,405]]);arrow(402,401,0,1);text('RECHAZO DIRECTO',414,371,13,'left',dim);
+ line([[402,334],[402,405]]);arrow(402,401,0,1);mark(402,401,0,1,r?.rechazo_directo_kw??b?.reactor_info?.rechazo_directo_kw);text('RECHAZO DIRECTO',414,371,13,'left',dim);
  line([[214,442],[290,442]]);arrow(286,442);
  line([[778,334],[778,382],[540,382],[540,421],[514,421]],[6,4]);arrow(518,421,-1,0);text('CALOR TRAS SU USO',660,371,13,'center',dim);
  box(620,405,316,75);text('RADIADORES',778,435,19);text('Rechazo global N/D',778,458,15,'center',dim);line([[514,456],[620,456]]);arrow(616,456);

@@ -47,9 +47,9 @@
   // Las flechas base siempre permanecen visibles. Solo el realce de las
   // transferencias medidas se dibuja en una capa pequeña, animada por CSS.
   const flowActive=v=>Number.isFinite(v)&&v>1e-6;
-  function arrowShape(ctx,x,y,dx,dy,color,width) {
+  function arrowShape(ctx,x,y,dx,dy,color,width,length=6,half=4) {
     ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';
-    path(ctx,[[x-dx*6-dy*4,y-dy*6+dx*4],[x,y],[x-dx*6+dy*4,y-dy*6-dx*4]]);
+    path(ctx,[[x-dx*length-dy*half,y-dy*length+dx*half],[x,y],[x-dx*length+dy*half,y-dy*length-dx*half]]);
     ctx.restore();
   }
   function arrow(ctx,pulses,x,y,dx,dy,active) {
@@ -60,13 +60,23 @@
     const layer=document.getElementById('energyFlowPulse');
     if(!layer)return;
     const c=layer.getContext('2d');if(!c){layer.hidden=true;return;}
-    c.clearRect(0,0,layer.width,layer.height);
-    if(pulses.length){
-      c.save();c.translate(-300,-250);
-      for(const p of pulses)arrowShape(c,...p,C.text,2.7);
-      c.restore();
-    }
-    layer.hidden=!pulses.length;
+    if(!pulses.length){layer.hidden=true;return;}
+    // Recorte mínimo de la región activa; coordenadas del lienzo base 960 × 640.
+    const x0=Math.max(0,Math.floor(Math.min(...pulses.map(p=>p[0]))-12));
+    const y0=Math.max(0,Math.floor(Math.min(...pulses.map(p=>p[1]))-12));
+    const x1=Math.min(960,Math.ceil(Math.max(...pulses.map(p=>p[0]))+12));
+    const y1=Math.min(640,Math.ceil(Math.max(...pulses.map(p=>p[1]))+12));
+    const w=x1-x0,h=y1-y0;
+    if(layer.width!==w)layer.width=w;
+    if(layer.height!==h)layer.height=h;
+    layer.style.left=(6+88*x0/960)+'%';layer.style.top=(9+72*y0/640)+'%';
+    layer.style.width=(88*w/960)+'%';layer.style.height=(72*h/640)+'%';
+    c.clearRect(0,0,w,h);
+    c.save();c.translate(-x0,-y0);
+    for(const [x,y,dx,dy,length=6,half=4] of pulses)
+      arrowShape(c,x,y,dx,dy,C.text,2.7,length,half);
+    c.restore();
+    layer.hidden=false;
   }
   // No hay temporizador JS ni llamadas al motor. La pestaña oculta no anima.
   document.addEventListener('visibilitychange',()=>{
@@ -90,16 +100,17 @@
     path(ctx,[[24,52],[936,52]]);
     label(ctx,active===1?'CICLO BRAYTON CERRADO':active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS · POTENCIA / '+(b?.disponibilidad?.ventana_s??'—')+' s':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
     label(ctx,t?.status||'SIN CONEXIÓN',936,86,15,'right',C.dim);
+    const pulses=[];
+    const mark=(x,y,dx,dy,value)=>{if(b&&flowActive(value))pulses.push([x,y,dx,dy,8,5]);};
     if(mode!=='page'||active!==0){
-      updateFlowLayer([]);
       if(mode==='menu'){titles.forEach((n,i)=>label(ctx,(i===active?'› ':'  ')+n,60,130+i*48,22));}
       else if(mode==='help'){['ANTERIOR / SIGUIENTE: cambiar pantalla','MENÚ: mostrar u ocultar índice','AYUDA: mostrar u ocultar instrucciones','IDENTIFICADOR DE NAVE: conectar / actualizar','VOLVER: cerrar terminal y detener consultas','Las lecturas no avanzan la simulación.'].forEach((n,i)=>label(ctx,n,40,150+i*48,20));}
-      else if(active===1 && window.AresReactor) window.AresReactor.draw(ctx);
-      else if(active===2 && window.AresRedes) window.AresRedes.draw(ctx);
+      else if(active===1 && window.AresReactor) window.AresReactor.draw(ctx,mark);
+      else if(active===2 && window.AresRedes) window.AresRedes.draw(ctx,mark);
       else if(active===3 && window.AresCargas) window.AresCargas.draw(ctx);
-      else if(active===4 && window.AresBaterias) window.AresBaterias.draw(ctx);
-      else if(active===5 && window.AresPEM) window.AresPEM.draw(ctx);
-      else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx);
+      else if(active===4 && window.AresBaterias) window.AresBaterias.draw(ctx,mark);
+      else if(active===5 && window.AresPEM) window.AresPEM.draw(ctx,mark);
+      else if(active===6 && window.AresTermico) window.AresTermico.draw(ctx,mark);
       else if(active===7){
         const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
         label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
@@ -132,7 +143,7 @@
         if(alarms.length)label(ctx,alarms.map(a=>a.texto).join(' · ').slice(0,98),40,428,14);
         label(ctx,'ÚLTIMOS EVENTOS REGISTRADOS',40,465,16);(b?state?.history||[]:[]).slice(-3).forEach((a,i)=>label(ctx,(a.time?.toFixed(2)??'—')+' h · '+String(a.text).slice(0,100),40,494+i*35,14));
       }
-      nav();return;
+      nav();updateFlowLayer(pulses);return;
     }
 
     // gen ya reúne BR-90 + ORC-10. No sumar el ORC por segunda vez.
@@ -160,7 +171,6 @@
     dibujarARES(ctx,32,151,.575);
 
     // Las flechas indican flujo medido, nunca estado inferido por la silueta.
-    const pulses=[];
     for (const [y,name,limit,dash] of [[283,'RED A','60 kW',[]],[315,'RED B','60 kW',[]],[347,'RED E','25 kW',[5,4]]]) {
       const key=name.slice(-1),kw=b?.network?.[key],active=flowActive(kw);
       const disconnected=state?.net?.[key]===false||state?.tripped?.[key]===true;

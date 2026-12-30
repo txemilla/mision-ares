@@ -1,7 +1,7 @@
 /* Terminal 05: esquema funcional de almacenamiento; sin telemetría ni maniobras. */
 (function(){
 'use strict';
-function draw(ctx){
+function draw(ctx,mark=()=>{}){
  const t=window.AresTelemetria,d=t?.data,ship=typeof selectedShip==='string'?selectedShip:d?.nave?.id;
  const b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===ship&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null;
  const state=b?d?.energia?.estado??b.state:null;
@@ -42,9 +42,19 @@ function draw(ctx){
  }
  bank(135,'01');bank(327,'02');
  // Independent functional paths, not a physical wiring specification.
- for(const y of [206,398]){line([[312,y],[400,y]]);arrow(393,y,1);arrow(319,y,-1);text('CC',356,y-12,15,'center',dim);}
+ for(const [i,y] of [206,398].entries()){
+   line([[312,y],[400,y]]);arrow(393,y,1);arrow(319,y,-1);text('CC',356,y-12,15,'center',dim);
+   // El reparto simétrico v0.4.20 asigna potencia a cada banco elegible.
+   // No estimamos su valor individual: solo señalamos dirección si está garantizada.
+   const e=banks?.[i],auth=b?.disponibilidad?.reserva_estrategica_autorizada;
+   const lower=auth===true?0:auth===false?floor:null;
+   if(banksOK&&valid(e)&&Number.isFinite(b?.charge)&&b?.discharge===0&&e<cap-1e-8)
+     mark(319,y,-1,0,b.charge);
+   if(banksOK&&valid(e)&&Number.isFinite(b?.discharge)&&b?.charge===0&&lower!==null&&e>lower+1e-8)
+     mark(393,y,1,0,b.discharge);
+ }
  box(400,135,222,334,[6,4]);text('GESTIÓN',511,208,20);text('DE BATERÍAS',511,234,20);line([[424,251],[598,251]]);text(flow,511,280,16);text('PROTECCIÓN',511,309,16);text('CONVERSIÓN',511,338,16);text(b?(b.disponibilidad?.reserva_estrategica_autorizada===true?'RESERVA AUTORIZADA':b.disponibilidad?.reserva_estrategica_autorizada===false?'RESERVA PROTEGIDA':'RESERVA N/D'):'RESERVA N/D',511,375,14,'center',dim);text('Topología',511,411,15,'center',dim);text('por definir',511,432,15,'center',dim);
- line([[622,255],[716,255]]);arrow(629,255,-1);text('CARGA',669,239,15);line([[622,350],[716,350]]);arrow(709,350,1);text('DESCARGA',669,334,15);
+ line([[622,255],[716,255]]);arrow(629,255,-1);mark(629,255,-1,0,b?.charge);text('CARGA',669,239,15);line([[622,350],[716,350]]);arrow(709,350,1);mark(709,350,1,0,b?.discharge);text('DESCARGA',669,334,15);
  box(716,202,220,202,[6,4]);text('DISTRIBUCIÓN',826,264,19);text('A / B / E',826,290,20);text('Acoplamiento',826,339,15,'center',dim);text('funcional',826,360,15,'center',dim);
  line([[24,493],[936,493]]);
  text('ENERGÍA ALMACENADA',24,516,15,'left',dim);

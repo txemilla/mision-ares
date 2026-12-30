@@ -4,7 +4,7 @@
 (function(){
   'use strict';
   const C={text:'#a2e8ad',dim:'#78b987',wire:'#70b77d',bg:'#06100a'};
-  function draw(ctx){
+  function draw(ctx,mark=()=>{}){
     const t=window.AresTelemetria,d=t?.data;
     const ship=typeof selectedShip==='string'?selectedShip:d?.nave?.id;
     const online=Boolean(t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===ship);
@@ -47,16 +47,16 @@
     line([[38,145],[920,145]]);
     // Cadena energética: transferencia térmica indirecta, no conexión eléctrica RN-BR.
     box(38,183,190,104);txt('RN-300',133,212,22);txt('REACTOR NUCLEAR',133,238,15);txt('Máx. '+kw(p?.REACTOR_PT_MAX),133,266,16,'center',C.dim);
-    line([[228,235],[398,235]],[6,4]);arrow(398,235,1,0);
+    line([[228,235],[398,235]],[6,4]);arrow(398,235,1,0);mark(396,235,1,0,termica);
     txt('TRANSFERENCIA',313,212,14);txt(kw(termica),313,263,20);
     box(398,183,190,104);txt('BR-90',493,212,22);txt('CICLO BRAYTON',493,238,15);txt('η '+porcentaje,493,266,19);
-    line([[588,235],[724,235]]);arrow(724,235,1,0);txt('ELECTRICIDAD',656,212,14);
+    line([[588,235],[724,235]]);arrow(724,235,1,0);mark(722,235,1,0,electrica);txt('ELECTRICIDAD',656,212,14);
     box(724,183,196,104);txt('GENERACIÓN',822,208,16);txt(kw(electrica),822,238,25);txt('Disp. '+kw(info?.potencia_disponible_kw),822,266,15,'center',C.dim);
     // El calor residual de conversión alimenta la recuperación y el rechazo.
-    line([[493,287],[493,327]],[6,4]);arrow(493,327,0,1);
+    line([[493,287],[493,327]],[6,4]);arrow(493,327,0,1);mark(493,325,0,1,residual);
     box(365,327,256,80);txt('CALOR RESIDUAL BR-90',493,352,17);txt(kw(residual),493,385,25);
-    line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);
-    line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);
+    line([[493,407],[493,430],[245,430],[245,460]],[6,4]);arrow(245,460,0,1);mark(245,458,0,1,recuperado);
+    line([[493,430],[715,430],[715,460]],[6,4]);arrow(715,460,0,1);mark(715,458,0,1,noRecuperado);
     box(75,460,340,95);txt('CALOR ÚTIL PARA LA NAVE',245,486,17);txt(kw(recuperado),245,518,25);txt('Máx. '+kw(p?.COGENERACION_MAX),245,541,14,'center',C.dim);
     box(545,460,340,95);txt('CALOR NO RECUPERADO',715,486,17);txt(kw(noRecuperado),715,518,25);txt('No equivale al calor evacuado',715,541,13,'center',C.dim);
     txt('Auxiliar '+kw(physical?.RN300?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(physical?.RN300?.evacuado_kw)+' · E banco '+fmt(physical?.RN300?.energia_termica_total_MJ)+' MJ',38,570,14,'left');
