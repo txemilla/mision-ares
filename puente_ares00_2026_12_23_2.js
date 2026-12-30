@@ -61,7 +61,8 @@ function clockUI(){
  const individualReason=clockIndividualReason(ship);
  clockEl('clockTrial').disabled=clockBusy||!active||!!individualReason;
  clockEl('clockTrialShip').disabled=clockBusy||!active||!clockData;
- clockEl('clockTrialHours').disabled=clockBusy||!active;
+ clockEl('clockTrialDuration').disabled=clockBusy||!active;
+ clockEl('clockTrialUnit').disabled=clockBusy||!active;
  clockEl('clockTrialInfo').textContent=individualReason||(ship.id==='ARES-00'?'ARES-00 · avance físico independiente.':'Desfase disponible: '+clockDuration(Math.max(0,ship.desfase_fisico_segundos)));
  clockEl('clockTrialCancel').disabled=!trialRunning;
 }
@@ -178,16 +179,27 @@ setInterval(clockAutoRead,60000);
 document.addEventListener('visibilitychange',clockAutoRead);
 
 clockEl('clockTrialShip').addEventListener('change',clockUI);
+// Unidad explícita para evitar convertir fracciones de hora o mezclar el
+// avance del maestro con el avance individual. El servidor recibe segundos.
+clockEl('clockTrialUnit').addEventListener('change',()=>{
+ const field=clockEl('clockTrialDuration'),hours=clockEl('clockTrialUnit').value==='h';
+ field.max=hours?'48':'3600';
+ field.value=hours?'1':'60';
+});
 clockEl('clockTerminal').addEventListener('close',()=>{if(trialRunning)trialCancel=true;});
 clockEl('clockTrialCancel').addEventListener('click',()=>{trialCancel=true;clockMessage('Deteniendo al finalizar el tramo actual…');});
 clockEl('clockTrial').addEventListener('click',()=>{
- const hours=Number(clockEl('clockTrialHours').value);
+ const unit=clockEl('clockTrialUnit').value;
+ const duration=Number(clockEl('clockTrialDuration').value);
+ const max=unit==='h'?48:3600;
  const ship=clockData?.naves?.find(n=>n.id===clockEl('clockTrialShip').value);
- if(!Number.isInteger(hours)||hours<1||hours>48){clockMessage('Introduce entre 1 y 48 horas.');return;}
+ if(!['s','h'].includes(unit)||!Number.isInteger(duration)||duration<1||duration>max){
+  clockMessage(unit==='h'?'Introduce entre 1 y 48 horas enteras.':'Introduce entre 1 y 3600 segundos enteros.');return;
+ }
  if(!clockAuthorized()||clockBusy)return;
  const blocker=clockIndividualReason(ship);
  if(blocker){clockMessage(blocker);return;}
- const id=ship.id, limit=hours*3600;
+ const id=ship.id, limit=duration*(unit==='h'?3600:1);
  const intended=id==='ARES-00'?limit:Math.min(limit,ship.desfase_fisico_segundos);
  if(!confirm('Confirmar avance individual de '+id+' hasta '+clockDuration(intended)+' sin mover el reloj maestro?'))return;
  const initialClockVersion=clockData.reloj.version;

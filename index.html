@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.30.8</title>
+<title>ARES — Prueba de navegación · 2026.12.30.9</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -105,8 +105,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.8</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.8</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.9</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.9</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
@@ -191,9 +191,9 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="clockControls" hidden>
 <div class="clock-metrics"><div><small>ESTADO</small><strong id="clockState">—</strong></div><div><small>TIEMPO MAESTRO</small><strong id="clockTime">—</strong></div><div><small>FACTOR</small><strong id="clockFactor">—</strong></div></div>
 <div class="clock-actions"><button class="action" data-master="iniciar">INICIAR</button><button class="action" data-master="pausar">PAUSAR</button><button class="action" data-master="reanudar">REANUDAR</button><button class="action" id="clockRefresh">ACTUALIZAR LECTURA</button></div>
-<div class="clock-actions"><label>Avance autorizado (s) <input id="clockSeconds" type="number" min="1" max="14400" step="1" value="60"></label><button class="action" id="clockAdvance">AVANZAR</button></div>
-<div class="clock-actions"><label>Nave <select id="clockTrialShip"></select></label><label>Duración (h) <input id="clockTrialHours" type="number" min="1" max="48" step="1" value="1"></label><button class="action" id="clockTrial">AVANCE INDIVIDUAL AUTORIZADO</button><button class="action" id="clockTrialCancel" disabled>DETENER AVANCE</button></div><p class="help" id="clockTrialInfo" aria-live="polite"></p>
-<p class="help">Avance individual: maestro pausado; tramos de hasta 1 h, máximo 48 h por operación. El alumnado permanece en pausa y no supera al maestro. ARES-00 requiere el resto de la flota pausado y puede avanzar más allá del maestro.</p>
+<div class="clock-actions"><label>Avance maestro (s) <input id="clockSeconds" type="number" min="1" max="14400" step="1" value="60"></label><button class="action" id="clockAdvance">AVANZAR</button></div>
+<div class="clock-actions"><label>Nave <select id="clockTrialShip"></select></label><label>Duración <input id="clockTrialDuration" type="number" min="1" max="3600" step="1" value="60"></label><label>Unidad <select id="clockTrialUnit"><option value="s" selected>segundos</option><option value="h">horas</option></select></label><button class="action" id="clockTrial">AVANCE INDIVIDUAL AUTORIZADO</button><button class="action" id="clockTrialCancel" disabled>DETENER AVANCE</button></div><p class="help" id="clockTrialInfo" aria-live="polite"></p>
+<p class="help">Avance individual: 1–3600 s o 1–48 h; maestro pausado; tramos de hasta 1 h. El alumnado permanece en pausa y no supera al maestro. ARES-00 requiere el resto de la flota pausado y puede avanzar más allá del maestro.</p>
 <p class="help">Máximo 4 h por petición. Más de 1 h requiere hibernación segura. Antes de avanzar o reanudar, sincroniza las naves pendientes.</p>
 <h3>ESTADO DE LA FLOTA</h3><div style="overflow:auto"><table class="clock-table"><thead><tr><th>Nave</th><th>Tiempo físico</th><th>Sincronización pendiente</th><th>Desfase físico</th><th>Estado</th><th>Operaciones</th></tr></thead><tbody id="clockFleet"></tbody></table></div>
 <div class="clock-actions"><button class="action" id="clockLogout">CERRAR SESIÓN DOCENTE</button></div>
@@ -237,9 +237,9 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
-<script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
+<script src="puente_ares00_2026_12_23_2.js?v=2026.12.30.9"></script>
 <script>
-const ARES_RELEASE='2026.12.30.8';
+const ARES_RELEASE='2026.12.30.9';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
