@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.30.2</title>
+<title>ARES — Prueba de navegación · 2026.12.30.4</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -16,7 +16,13 @@ body.in-engineering #engineering{display:flex;flex-direction:column;align-items:
 #engineering #engineeringScene{flex:none;max-width:100%;margin-inline:auto}
 #engineering #engineeringScene > #engineeringImage{width:100%;height:100%;display:block}
 #engineering #engineeringScene #engineeringHotspots{position:absolute;inset:0}
-#engineering>.toolbar{width:100%;padding:8px 12px;gap:7px;justify-content:center}
+/* Barra de pruebas retirada de la navegación. Se conserva el DOM interno
+   de compatibilidad para los módulos de indicadores ya desplegados. */
+#engineering>.toolbar{display:none!important}
+.engineering-exit{display:none;position:fixed;bottom:0;padding:0;border:0;background:transparent;cursor:pointer;z-index:4}
+body.in-engineering #engineering:has(#engineeringScene[data-view="1"])>.engineering-exit:not([hidden]){display:block}
+.engineering-exit:focus-visible{outline:2px solid #aaffb5;outline-offset:-3px}
+
 #engineering .view-info{margin:2px 0;line-height:1.25;text-align:center}
 #engineering .view-controls{justify-content:center}
 #engineering .view-controls .action{padding:7px 10px}
@@ -99,8 +105,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.2</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.2</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.4</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.4</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
@@ -144,7 +150,10 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="terminalShipPlate" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
 </div>
-<div class="toolbar">
+<button type="button" class="engineering-exit" id="engineeringExitLeft" hidden onclick="goBridge()" aria-label="Volver al puente por el lateral izquierdo" title="Volver al puente"></button>
+<button type="button" class="engineering-exit" id="engineeringExitRight" hidden onclick="goBridge()" aria-label="Volver al puente por el lateral derecho" title="Volver al puente"></button>
+<button type="button" class="engineering-exit" id="engineeringExitBottom" hidden onclick="goBridge()" aria-label="Volver al puente por el umbral de entrada" title="Volver al puente"></button>
+<div class="toolbar" hidden inert aria-hidden="true">
 <button class="action" onclick="goBridge()">← Volver al puente</button>
 <button class="action" id="armarioPrueba" hidden type="button" onclick="AresArmario.next()">PRUEBA DE LUCES</button>
 <button class="action" id="armarioConexion" hidden type="button" onclick="AresTerminal.action('connect')">CONECTAR TELEMETRÍA</button>
@@ -230,7 +239,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.30.3';
+const ARES_RELEASE='2026.12.30.4';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -363,6 +372,23 @@ function fitAresScene(){
  const width=Math.max(1,portrait?section.clientWidth:Math.min(section.clientWidth,availableHeight*ratio));
  scene.style.width=width+'px';
  scene.style.height=(width/ratio)+'px';
+ if(active==='engineering')fitEngineeringExits(scene);
+}
+function fitEngineeringExits(scene){
+ const left=document.getElementById('engineeringExitLeft');
+ const right=document.getElementById('engineeringExitRight');
+ const bottom=document.getElementById('engineeringExitBottom');
+ if(scene.dataset.view!=='1'){left.hidden=right.hidden=bottom.hidden=true;return;}
+ const rect=scene.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+ const l=Math.max(0,rect.left),r=Math.max(0,vw-rect.right);
+ // Solo ocupar los márgenes reales: no tapar el WebP ni sus zonas activas.
+ Object.assign(left.style,{top:Math.max(0,rect.top)+'px',left:'0px',width:l+'px'});
+ Object.assign(right.style,{top:Math.max(0,rect.top)+'px',right:'0px',width:r+'px'});
+ left.hidden=l<24;right.hidden=r<24;
+ // Si la imagen ocupa todo el ancho (móvil), el umbral inferior libre
+ // sustituye a los laterales. El acceso al taller termina en el 94 %.
+ bottom.hidden=!(left.hidden&&right.hidden);
+ Object.assign(bottom.style,{top:Math.max(0,rect.top+rect.height*.94)+'px',left:'0px',right:'0px'});
 }
 function fitEngineeringScene(){fitAresScene();}
 document.getElementById('settings').addEventListener('toggle',()=>requestAnimationFrame(fitAresScene));
@@ -373,6 +399,7 @@ function showEngineeringView(view){
  const config=engineeringViews[view];if(!config)return;
  const scene=document.getElementById('engineeringScene');
  const img=document.getElementById('engineeringImage');
+ for(const id of ['engineeringExitLeft','engineeringExitRight','engineeringExitBottom'])document.getElementById(id).hidden=true;
  scene.dataset.view=String(view);window.AresArmario.show(view===5);window.AresArmarioReactor.show(view===7);img.src=config.src;img.width=config.w;img.height=config.h;img.alt=config.alt;
  const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;
  const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6&&view!==8;plate.textContent=selectedShip;
