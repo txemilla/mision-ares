@@ -44,16 +44,41 @@
     ctx.save(); ctx.strokeStyle=C.wire; ctx.lineWidth=1.7; ctx.setLineDash(dash);
     path(ctx,points); ctx.restore();
   }
-  function arrow(ctx,x,y,dir) {
-    line(ctx,[[x+dir*6,y-4],[x,y],[x+dir*6,y+4]]);
+  // Las flechas base siempre permanecen visibles. Solo el realce de las
+  // transferencias medidas se dibuja en una capa pequeña, animada por CSS.
+  const flowActive=v=>Number.isFinite(v)&&v>1e-6;
+  function arrowShape(ctx,x,y,dx,dy,color,width) {
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';
+    path(ctx,[[x-dx*6-dy*4,y-dy*6+dx*4],[x,y],[x-dx*6+dy*4,y-dy*6-dx*4]]);
+    ctx.restore();
   }
+  function arrow(ctx,pulses,x,y,dx,dy,active) {
+    arrowShape(ctx,x,y,dx,dy,active?C.wire:C.dim,1.4);
+    if(active)pulses.push([x,y,dx,dy]);
+  }
+  function updateFlowLayer(pulses) {
+    const layer=document.getElementById('energyFlowPulse');
+    if(!layer)return;
+    const c=layer.getContext('2d');if(!c){layer.hidden=true;return;}
+    c.clearRect(0,0,layer.width,layer.height);
+    if(pulses.length){
+      c.save();c.translate(-300,-250);
+      for(const p of pulses)arrowShape(c,...p,C.text,2.7);
+      c.restore();
+    }
+    layer.hidden=!pulses.length;
+  }
+  // No hay temporizador JS ni llamadas al motor. La pestaña oculta no anima.
+  document.addEventListener('visibilitychange',()=>{
+    document.getElementById('energyFlowPulse')?.classList.toggle('flow-suspended',document.hidden);
+  });
   function junction(ctx,x,y) {
     ctx.fillStyle=C.wire; ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill();
   }
   function render(active=0,mode='page',names=['GENERAL','REACTOR','REDES','CARGAS','BATERÍAS','PEM','TÉRMICO','GRÁFICAS','DIAG.']) {
     const canvas=document.getElementById('energySynoptic');
     window.AresAlarmas?.render();
-    if (!canvas || canvas.hidden) return;
+    if (!canvas || canvas.hidden) {updateFlowLayer([]);return;}
     const ctx=canvas.getContext('2d'); if(!ctx)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const t=window.AresTelemetria, d=t?.data, b=t?.authorized&&t.status==='LECTURA REMOTA'&&d?.nave?.id===(typeof selectedShip==='string'?selectedShip:d?.nave?.id)&&d.balance?.fisica?.estado!=='BLOQUEADO'?d.balance:null, r=b?.reactor_info, state=b?d?.energia?.estado??b.state:null;
@@ -66,6 +91,7 @@
     label(ctx,active===1?'CICLO BRAYTON CERRADO':active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS · POTENCIA / '+(b?.disponibilidad?.ventana_s??'—')+' s':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
     label(ctx,t?.status||'SIN CONEXIÓN',936,86,15,'right',C.dim);
     if(mode!=='page'||active!==0){
+      updateFlowLayer([]);
       if(mode==='menu'){titles.forEach((n,i)=>label(ctx,(i===active?'› ':'  ')+n,60,130+i*48,22));}
       else if(mode==='help'){['ANTERIOR / SIGUIENTE: cambiar pantalla','MENÚ: mostrar u ocultar índice','AYUDA: mostrar u ocultar instrucciones','IDENTIFICADOR DE NAVE: conectar / actualizar','VOLVER: cerrar terminal y detener consultas','Las lecturas no avanzan la simulación.'].forEach((n,i)=>label(ctx,n,40,150+i*48,20));}
       else if(active===1 && window.AresReactor) window.AresReactor.draw(ctx);
@@ -128,26 +154,47 @@
     if(splitOK&&numeric(totalGen)&&tenth(brKW)+tenth(orcKW??0)+tenth(b.fuel)!==tenth(totalGen))
       label(ctx,'POTENCIAS REDONDEADAS A 0,1 kW',936,113,13,'right',C.dim);
 
+    label(ctx,'FLECHA INTENSA: TRANSFERENCIA ACTIVA',24,113,13,'left',C.dim);
+
     // Silueta validada, reducida uniformemente para alojar las toberas.
     dibujarARES(ctx,32,151,.575);
 
-    // Conexiones funcionales (sin asignar rutas físicas ni indicar actividad).
-    // Las tres redes son alternativas de alimentación de las cargas.
+    // Las flechas indican flujo medido, nunca estado inferido por la silueta.
+    const pulses=[];
     for (const [y,name,limit,dash] of [[283,'RED A','60 kW',[]],[315,'RED B','60 kW',[]],[347,'RED E','25 kW',[5,4]]]) {
-      line(ctx,[[312,y],[558,y]],dash);
-      arrow(ctx,312,y,1);
-      label(ctx,name+'  /  '+(b?fmt(b.network?.[name.slice(-1)])+' / '+limit:limit),435,y-6,16,'center',C.text);
+      const key=name.slice(-1),kw=b?.network?.[key],active=flowActive(kw);
+      const disconnected=state?.net?.[key]===false||state?.tripped?.[key]===true;
+      line(ctx,[[312,y],[558,y]],active?[]:disconnected?[5,4]:dash);
+      arrow(ctx,pulses,316,y,-1,0,active);
+      label(ctx,name+'  /  '+(b?fmt(kw)+' / '+limit:limit),435,y-6,16,'center',C.text);
     }
-    // RN → Brayton: transferencia térmica indirecta, no conexión eléctrica.
-    line(ctx,[[766,264],[755,264]],[3,3]); arrow(ctx,755,264,1);
-    // Generación eléctrica y respaldo hacia el bloque de distribución.
-    line(ctx,[[714,288],[714,309],[660,309]]); arrow(ctx,660,309,1);
-    // El ORC aprovecha calor de conversión; su salida eléctrica es independiente.
-    line(ctx,[[755,279],[760,279],[760,297],[766,297]],[3,3]); arrow(ctx,766,297,-1);
-    line(ctx,[[766,317],[734,317],[734,309],[714,309]]); junction(ctx,714,309);
-    line(ctx,[[714,340],[714,331],[660,331]]); arrow(ctx,660,331,1);
-    line(ctx,[[714,340],[710,334]]); line(ctx,[[714,340],[718,334]]);
-    line(ctx,[[806,340],[806,331],[714,331]]); junction(ctx,714,331);
+    // RN → BR y BR → ORC: transferencias térmicas, no eléctricas.
+    const heatBR=b?.fisica?b.fisica.RN300?.transferencia_kw:b?.thermal;
+    line(ctx,[[766,264],[755,264]],[3,3]);
+    arrow(ctx,pulses,756,264,-1,0,flowActive(heatBR));
+    line(ctx,[[755,279],[760,279],[760,297],[766,297]],[3,3]);
+    arrow(ctx,pulses,765,297,1,0,flowActive(orc?.aporte_externo_kw));
+
+    // Salidas eléctricas independientes BR, ORC y su tramo común.
+    line(ctx,[[714,288],[714,309],[660,309]]);
+    arrow(ctx,pulses,714,302,0,1,Boolean(splitOK)&&flowActive(brKW));
+    line(ctx,[[766,317],[734,317],[734,309],[714,309]]);
+    arrow(ctx,pulses,742,317,-1,0,Boolean(splitOK)&&flowActive(orcKW));
+    arrow(ctx,pulses,664,309,-1,0,flowActive(b?.gen));
+    junction(ctx,714,309);
+
+    // Respaldo: el tramo común invierte la dirección durante la carga.
+    // Una batería en reposo conserva su enlace, sin flecha direccional falsa.
+    line(ctx,[[714,340],[714,331],[660,331]]);
+    line(ctx,[[806,340],[806,331],[714,331]]);
+    junction(ctx,714,331);
+    const charging=flowActive(b?.charge),discharging=flowActive(b?.discharge);
+    if(charging&&!discharging)arrow(ctx,pulses,714,339,0,1,true);
+    else if(discharging&&!charging)arrow(ctx,pulses,714,332,0,-1,true);
+    arrow(ctx,pulses,806,332,0,-1,flowActive(b?.fuel));
+    const backup=b&&[b.fuel,b.charge,b.discharge].every(numeric)?b.fuel+b.discharge-b.charge:null;
+    if(flowActive(backup))arrow(ctx,pulses,664,331,-1,0,true);
+    else if(Number.isFinite(backup)&&backup < -1e-6)arrow(ctx,pulses,682,331,1,0,true);
 
     unit(ctx,174,265,138,100,'CARGAS',b?.profile==='R'?'C01–C22':'C01–C21',19);
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
@@ -168,6 +215,7 @@
     const summary=[[b&&!splitOK?'GEN. TOTAL / REVISAR':'GEN. TOTAL',totalGen],['SUMINISTRO',b?.served],['DEMANDA',b?.demand],['DÉFICIT',b?.deficit]];
     summary.forEach(([name,v],i)=>{const x=24+i*232;label(ctx,name,x,570,15,'left',C.dim);label(ctx,fmt(v),x,598,22);});
     nav();
+    updateFlowLayer(pulses);
   }
   window.AresSinoptico={render,dibujarARES};
 })();

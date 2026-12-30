@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.29.12</title>
+<title>ARES — Prueba de navegación · 2026.12.30.1</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -39,6 +39,12 @@ body.in-bridge #bridge{display:flex}
 #crewChart{display:block;width:100%;height:auto;background:#06140b;border:1px solid #31523a}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 #energySynoptic,#reactorSynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden],#reactorSynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
+/* Capa de 520 × 112 píxeles: realce de flechas, sin redibujar el terminal. */
+#energyFlowPulse{position:absolute;left:33.5%;top:37.125%;width:47.6666667%;height:12.6%;pointer-events:none;z-index:1;display:block;animation:ares-flow-pulse 1s steps(1,end) infinite}
+#energyFlowPulse[hidden],#energyFlowPulse.flow-suspended,#energySynoptic[hidden]+#energyFlowPulse,#engineeringScene:not([data-view="6"]) #energyFlowPulse{display:none!important}
+@keyframes ares-flow-pulse{0%,100%{opacity:1}50%{opacity:0}}
+body.ares-static-flow #energyFlowPulse{animation:none;opacity:1}
+@media(prefers-reduced-motion:reduce){#energyFlowPulse{animation:none;opacity:1}}
 #armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 #armarioMonitor{position:absolute;left:50.7084%;top:50.5541%;width:24.6085%;height:19.6931%;pointer-events:none;z-index:1;display:block}#armarioMonitor[hidden]{display:none}
 #terminalShipPlate{position:absolute;left:6.35%;top:92.95%;width:10.7%;height:3.55%;background:#160e09;color:#e5c6a1;display:flex;align-items:center;justify-content:center;font:normal 2.0cqw monospace;letter-spacing:0;pointer-events:none;z-index:1;border-radius:2px} #terminalShipPlate[hidden]{display:none} #engineeringScene{container-type:inline-size}
@@ -93,8 +99,9 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.29.12</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.29.12</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.1</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.1</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
 <main>
@@ -115,6 +122,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="engineeringScene" class="scene" data-view="1">
 <img id="engineeringImage" src="images/ingenieria/vistas/ingenieria.4dc5a77934d2.webp" alt="Vista general de entrada a Ingeniería" width="1672" height="941">
 <canvas id="energySynoptic" width="960" height="640" hidden aria-label="Sinóptico funcional del sistema energético de ARES"></canvas>
+<canvas id="energyFlowPulse" width="520" height="112" hidden aria-hidden="true"></canvas>
 <div id="energyAlert" class="ares-alarm-slot" hidden aria-live="polite"><button type="button" class="ares-alarm" id="energyAlertButton"></button></div>
 <canvas id="reactorSynoptic" width="960" height="640" hidden aria-label="Terminal 06: sinóptico funcional RN-300 y BR-90"></canvas>
 <div id="reactorControlPanel" hidden aria-label="Control virtual del banco docente">
@@ -213,7 +221,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/pem.js?v=2026.12.29.8"></script>
 <script src="js/energia/termico.js?v=2026.12.29.5"></script>
 <script src="js/energia/alarmas.js?v=2026.12.29.8"></script>
-<script src="js/energia/sinoptico.js?v=2026.12.29.12"></script>
+<script src="js/energia/sinoptico.js?v=2026.12.30.1"></script>
 <script src="js/energia/telemetria.js?v=2026.12.29.11"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
@@ -221,7 +229,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.29.12';
+const ARES_RELEASE='2026.12.30.1';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
