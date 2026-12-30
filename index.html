@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Prueba de navegación · 2026.12.30.13</title>
+<title>ARES — Expedición a Marte · 2026.12.30.14</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -62,14 +62,6 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 /* Armario 06: solo se ilumina la lente, conservando el bisel del WebP base. */
 #engineering .scene[data-view="7"]{aspect-ratio:1044/1506}
 /* Panel de operación del 06 dentro de la pantalla física; no altera el WebP. */
-#aulaRedOpen{position:absolute;right:9%;top:82%;z-index:4;font-size:clamp(10px,1.55cqw,17px);padding:.5em .8em;border-radius:2px}
-#aulaRedOpen[hidden]{display:none!important}
-#aulaRedDialog{width:min(720px,94vw);max-width:94vw;max-height:90vh;overflow:auto}
-#aulaRedDialog .aula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}
-#aulaRedDialog .aula-grid>div{border:1px solid #31523a;padding:10px}
-#aulaRedDialog .aula-grid small,#aulaRedDialog .aula-grid strong{display:block}
-#aulaRedDialog .aula-grid strong{font-size:19px;margin-top:6px}
-#aulaRedDialog .aula-minor{font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
 #reactorControlPanel[hidden]{display:none!important}
 #reactorControlPanel{position:absolute;left:8.2%;top:20.8%;width:83.6%;height:55%;z-index:3;overflow:auto;container-type:inline-size;color:#a2e8ad;background:#030805;pointer-events:auto}
 #reactorControlPanel .reactor-control-body{padding:3% 3.5%;display:flex;flex-direction:column;gap:.8em;font-size:clamp(10px,2.1cqw,20px);line-height:1.35}
@@ -113,8 +105,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PROTOTIPO DE NAVEGACIÓN · PUBLICACIÓN 2026.12.30.13</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.13</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PUBLICACIÓN 2026.12.30.14</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.14</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
@@ -140,7 +132,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="energyAlert" class="ares-alarm-slot" hidden aria-live="polite"><button type="button" class="ares-alarm" id="energyAlertButton"></button></div>
 <canvas id="reactorSynoptic" width="960" height="640" hidden aria-label="Terminal 06: sinóptico funcional RN-300 y BR-90"></canvas>
 <canvas id="reactorFlowPulse" width="1" height="1" hidden aria-hidden="true"></canvas>
-<div id="reactorControlPanel" hidden aria-label="Control virtual del banco docente">
+<div id="reactorControlPanel" hidden aria-label="Control del sistema energético simulado">
  <div class="reactor-control-body">
   <p id="reactorControlState"></p>
   <p id="reactorControlInfo"></p>
@@ -157,7 +149,6 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <div id="reactorIndicadores" hidden></div>
 <div id="terminalShipPlate" hidden aria-hidden="true"></div>
 <div id="engineeringHotspots"></div>
-<button class="action" id="aulaRedOpen" type="button" hidden>ENSAYO ENERGÉTICO</button>
 </div>
 <button type="button" class="engineering-exit" id="engineeringExitLeft" hidden onclick="goBridge()" aria-label="Volver al puente por el lateral izquierdo" title="Volver al puente"></button>
 <button type="button" class="engineering-exit" id="engineeringExitRight" hidden onclick="goBridge()" aria-label="Volver al puente por el lateral derecho" title="Volver al puente"></button>
@@ -228,53 +219,27 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="energyTelemetryLogin"><h2 id="energyTelemetryTitle">TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
-<dialog id="aulaRedDialog" aria-labelledby="aulaRedTitle">
-<h2 id="aulaRedTitle">ARES-00 // ENSAYO ENERGÉTICO</h2>
-<p class="help">Escenario virtual independiente. Utiliza una copia de las reservas de la nave. No avanza el reloj ni modifica el suministro operativo.</p>
-<p id="aulaRedState" role="status">SIN LECTURA</p>
-<div class="aula-grid">
- <div><small>TURNOS (60 s)</small><strong id="aulaRedTurns">—</strong></div>
- <div><small>GENERACIÓN (kW)</small><strong id="aulaRedGen">—</strong></div>
- <div><small>DEMANDA (kW)</small><strong id="aulaRedDemand">—</strong></div>
- <div><small>SUMINISTRO (kW)</small><strong id="aulaRedServed">—</strong></div>
- <div><small>PEM (kW)</small><strong id="aulaRedPEM">—</strong></div>
- <div><small>BATERÍAS (kW)</small><strong id="aulaRedBat">—</strong></div>
- <div><small>DÉFICIT (kW)</small><strong id="aulaRedDeficit">—</strong></div>
- <div><small>ÍNDICE MECÁNICO</small><strong id="aulaRedIndex">—</strong></div>
-</div>
-<p class="aula-minor" id="aulaRedInventory">—</p>
-<p class="aula-minor" id="aulaRedBalance">—</p>
-<div class="clock-actions">
- <button class="action" id="aulaRedStart" type="button" disabled>INICIAR ENSAYO</button>
- <label for="aulaRedCount">Turnos</label><input id="aulaRedCount" type="number" min="1" max="60" step="1" value="2">
- <button class="action" id="aulaRedAdvance" type="button" disabled>AVANZAR ENSAYO</button>
- <button class="action" id="aulaRedEnd" type="button" disabled>FINALIZAR ENSAYO</button>
-</div>
-<p id="aulaRedMessage" class="aula-minor" role="status" aria-live="polite"></p>
-<div class="clock-actions"><button class="action" id="aulaRedRefresh" type="button">ACTUALIZAR LECTURA</button><button class="action" id="aulaRedClose" type="button">VOLVER AL TERMINAL 06</button></div>
-</dialog>
 <script src="js/energia/monitor.js?v=2026.12.29.8"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
-<script src="js/reactor/terminal06.js?v=2026.12.30.12"></script>
-<script src="js/reactor/consola.js?v=2026.12.30.3"></script>
-<script src="js/energia/reactor.js?v=2026.12.30.11"></script>
+<script src="js/reactor/terminal06.js?v=2026.12.30.14"></script>
+<script src="js/reactor/consola.js?v=2026.12.30.14"></script>
+<script src="js/energia/reactor.js?v=2026.12.30.14"></script>
 <script src="js/energia/redes.js?v=2026.12.30.8"></script>
 <script src="js/energia/cargas.js?v=2026.12.29.11"></script>
 <script src="js/energia/baterias.js?v=2026.12.30.2"></script>
 <script src="js/energia/pem.js?v=2026.12.30.2"></script>
 <script src="js/energia/termico.js?v=2026.12.30.8"></script>
 <script src="js/energia/alarmas.js?v=2026.12.29.8"></script>
-<script src="js/energia/sinoptico.js?v=2026.12.30.12"></script>
-<script src="js/energia/telemetria.js?v=2026.12.30.13"></script>
-<script src="js/reactor/aula-red.js?v=2026.12.30.13"></script>
+<script src="js/energia/sinoptico.js?v=2026.12.30.14"></script>
+<script src="js/energia/telemetria.js?v=2026.12.30.14"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.30.10"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.30.9"></script>
 <script>
-const ARES_RELEASE='2026.12.30.13';
+const ARES_RELEASE='2026.12.30.14';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -440,7 +405,6 @@ function showEngineeringView(view){
  const canvas=document.getElementById('energySynoptic');canvas.hidden=view!==6;
  const plate=document.getElementById("terminalShipPlate");plate.hidden=view!==6&&view!==8;plate.textContent=selectedShip;
  window.AresConsolaReactor.show(view===8);
- document.getElementById("aulaRedOpen").hidden=view!==8||selectedShip!=="ARES-00";
  document.getElementById("energyTelemetryTitle").textContent="TERMINAL "+([7,8].includes(view)?"06":"05")+" · IDENTIFICACIÓN";
  if(view===5||view===6)window.AresTerminal.enter(selectedShip);
  else if([7,8].includes(view)&&selectedShip==="ARES-00")window.AresTelemetria.enter(selectedShip);

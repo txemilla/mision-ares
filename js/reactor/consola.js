@@ -57,15 +57,15 @@ window.AresConsolaReactor=(()=>{
   else if(r?.estado==='ACTIVA')info.textContent='Perfil virtual 5 kW · almacenada '+fmt(energy)+' kWh · consumo acumulado '+fmt(r.consumo_kWh)+' kWh · generación '+fmt(r.generacion_kWh)+' kWh.';
   else if(r?.estado==='FINALIZADA'&&s?.reactor)info.textContent='Reserva estratégica restablecida. Consumo virtual '+fmt(r.consumo_kWh)+' kWh · descarga '+fmt(r.descarga_kWh)+' kWh.';
   else if(recoveryReady)info.textContent='Recuperación virtual: 5 kW · almacenada '+fmt(energy)+' kWh · útil '+fmt(energy===null||!Number.isFinite(eta)?null:energy*eta)+' kWh. Maestro y flota deben estar pausados.';
-  else if(stop?.estado==='PENDIENTE')info.textContent='Orden guardada en D1. Se iniciará al avanzar el reloj simulado.';
-  else if(ready)info.textContent='Parada voluntaria del banco virtual ARES-00.';
+  else if(stop?.estado==='PENDIENTE')info.textContent='Orden registrada. Se iniciará al avanzar el reloj simulado.';
+  else if(ready)info.textContent='Orden disponible: parada programada.';
   else info.textContent='Estado incompatible con una nueva orden. Revisa la telemetría y la pausa de ARES-00.';
   if(phase==='confirm'&&(!connected||kind!==offered||!can||kind==='recuperacion'&&t.data.nave.version_estado!==version)){
     phase='idle';message='LECTURA CAMBIADA · confirma de nuevo';tone='pending';
   }
   if((phase==='done'||phase==='uncertain')&&connected&&t.data!==readAtSend){
     const registered=kind==='recuperacion'?r?.solicitada_h===receipt?.tiempo_simulado_h||['PENDIENTE','ACTIVA'].includes(r?.estado):stop?.origen==='TERMINAL_06'&&['PENDIENTE','ACTIVA','REPOSO','RECUPERACION'].includes(stop?.estado);
-    if(registered){message='ORDEN VERIFICADA EN D1';tone='ok';}
+    if(registered){message='ORDEN VERIFICADA';tone='ok';}
     else if(phase==='uncertain'){message='LECTURA ACTUALIZADA · verifica el estado antes de repetir';tone='pending';}
     phase='idle';
   }
@@ -92,7 +92,7 @@ window.AresConsolaReactor=(()=>{
   function line(y){ctx.strokeStyle=C.wire;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(24,y);ctx.lineTo(936,y);ctx.stroke();}
   text('TERMINAL 06 // '+(mode==='menu'?'ÍNDICE':mode==='help'?'AYUDA':ps[active].title),24,36,20);
   line(52);
-  text(docente()?'CONTROL DEL REACTOR · BANCO DOCENTE':'CONTROL DEL REACTOR · SOLO LECTURA',24,76,15,'left',C.dim);
+  text(docente()?'CONTROL DEL REACTOR · ARES-00':'CONTROL DEL REACTOR · SOLO LECTURA',24,76,15,'left',C.dim);
   text(status(),936,76,15,'right',C.dim);
   if(mode==='menu'){
    ps.forEach((p,i)=>text((i===active?'› ':'  ')+String(i+1).padStart(2,'0')+' · '+p.title,48,136+i*48,22));
@@ -128,7 +128,7 @@ window.AresConsolaReactor=(()=>{
  });
  el('reactorCancelStop').addEventListener('click',()=>{
   if(phase!=='confirm')return;
-  phase='idle';message='Operación cancelada. No se ha escrito en D1.';tone='';render();
+  phase='idle';message='Operación cancelada. No se ha enviado ninguna orden.';tone='';render();
  });
  el('reactorConfirmStop').addEventListener('click',async()=>{
   const {t,ready,recoveryReady}=current();
@@ -137,7 +137,7 @@ window.AresConsolaReactor=(()=>{
   readAtSend=t.data;receipt=null;phase='sending';message='ENVIANDO ORDEN AL SERVIDOR…';tone='pending';render();
   try{
    receipt=kind==='recuperacion'?await window.AresTelemetria.solicitarRecuperacion(version):await window.AresTelemetria.solicitarParada();
-   phase='done';message='ORDEN CONFIRMADA · REGISTRADA EN D1';tone='ok';
+   phase='done';message='ORDEN CONFIRMADA · REGISTRADA';tone='ok';
   }catch(err){
    if(err.status){phase='idle';message='ORDEN RECHAZADA · '+err.message;tone='error';}
    else{phase='uncertain';message='ESTADO DE LA ORDEN NO CONFIRMADO · '+err.message;tone='error';}

@@ -58,21 +58,13 @@
     const trans=f?.transicion_energetica;
     const ensayo=trans?.ensayo_disponibilidad;
     const trialActive=ensayo?.estado==='ACTIVO';
-    const rotor=trans?.rotor_docente;
 
     // Primario: circuito independiente; el fluido no cruza al gas Brayton.
     if(docente){
       txt('RN-300 · '+estado+(f?.ensayo_largo?.estado_frio_virtual?' · FRÍO VIRTUAL':f?.estado==='ENSAYO_RECUPERACION'&&f?.ensayo_largo?.arranque_frio?' · ARRANQUE FRÍO':''),28,105,16,'left');
       txt('T eq. caliente '+fmt(r?.T_cal_K)+' K  /  fría '+fmt(r?.T_fria_K)+' K',28,126,15,'left');
       txt('E nodos '+fmt(r?.energia_termica_nodos_MJ)+' MJ · Reserva '+fmt(r?.reserva_MJ,3)+' MJ',28,145,14,'left');
-      const lab=window.AresTelemetria?.data?.aula_energia;
-      if(lab?.version==='AULA-ENERGIA-0.1'&&lab.escenarios?.[0]){
-        txt('AULA INDEPENDIENTE · Turno '+lab.turno+' · M '+fmt(lab.escenarios[0].inventario?.M,2)+' FE',28,160,12,'left');
-        txt('No es giro BR · Ver terminal 05 / GRÁFICAS',28,173,11,'left',C.dim);
-      }else if(rotor){
-        txt('ROTOR DOCENTE · Giro '+fmt(rotor.giro_relativo_pct)+' % · E '+fmt(rotor.energia_cinetica_ue,2)+' UE',28,160,12,'left');
-        txt('Disipada '+fmt(rotor.energia_disipada_ue,2)+' UE'+(rotor.estado==='FINALIZADO'?' · FIN':''),28,173,11,'left',C.dim);
-      }
+      if(ensayo)txt('SUMINISTRO '+kw(ensayo.suministro_kw)+' / '+kw(ensayo.demanda_kw),28,162,12,'left');
       txt('CIRCUITO PRIMARIO',123,186,15);
     }else txt('CIRCUITO PRIMARIO',187,155,16);
     route([[168,225],[240,225]],C.primary,[7,4]);arrow(234,225,1,0,C.primary);
@@ -114,10 +106,10 @@
     box(500,148,100,52,docente?(stopped?['TURBINA','DINÁMICA N/D']:['TURBINA',kw(b?.turbina_kw)]):['TURBINA'],docente?(stopped?12:14):17);
     box(500,93,100,37,['ALTERNADOR'],13);
     if(!ensayo){route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);pulse(895,111,1,0,b?.electricidad_kw);}
-    txt(ensayo?'APORTE VIRTUAL '+kw(ensayo.potencia_kw):docente?(stopped?'ENTREGA RED '+kw(trans?.entrega_red_kw??b?.electricidad_kw):'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw)):'SALIDA ELÉCTRICA',745,101,14);
+    txt(ensayo?'ENTREGA RED '+kw(ensayo.potencia_kw):docente?(stopped?'ENTREGA RED '+kw(trans?.entrega_red_kw??b?.electricidad_kw):'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw)):'SALIDA ELÉCTRICA',745,101,14);
     if(ensayo)txt('Disp. '+fmt(ensayo.disponibilidad_relativa_pct)+' % · '+kw(ensayo.disponibilidad_kw),745,117,13);
     if(docente){
-      txt(stopped?(trialActive?'BR-90 · TRANSITORIO ELÉCTRICO':ensayo?'BR-90 · ELÉCTRICO FINALIZADO':'BR-90 · SIN CONVERSIÓN'):'η '+eta(b?.rendimiento),745,131,ensayo?14:15);
+      txt(stopped?(trialActive?'BR-90 · TRANSITORIO ELÉCTRICO':ensayo?'BR-90 · SIN APORTE':'BR-90 · SIN CONVERSIÓN'):'η '+eta(b?.rendimiento),745,131,ensayo?14:15);
       txt(stopped?'Caudal N/D · no modelizado':'Caudal '+fmt(b?.caudal_masico_kg_s,3)+' kg/s',745,146,14);
     }
 
@@ -205,7 +197,7 @@
       }
       route([[24,582],[936,582]],C.dim,[],.7);
       if(!stopped)txt('NOMINAL RN '+kw(p?.REACTOR_PT_MAX)+' / BR '+kw(p?.REACTOR_PE_MAX)+' / η '+eta(p?.REACTOR_RENDIMIENTO)+' / Q útil máx. '+kw(p?.COGENERACION_MAX),24,576,12,'left',C.dim);
-      txt(rotor?(stopped?'T EQ. NO ES T DEL NÚCLEO · ROTOR AISLADO · UE FICTICIA · GIRO Y GAS FÍSICOS N/D':'T EQ. NO ES T DEL NÚCLEO · ROTOR AISLADO · UE FICTICIA · GIRO FÍSICO N/D'):stopped?(ensayo?'T EQ. NO ES T DEL NÚCLEO · GIRO Y GAS FÍSICOS N/D · '+(f?.ORC10?'ORC SUSPENDIDO':'ORC SIN MODELO'):'T EQ. NO ES T DEL NÚCLEO · MEMORIA BR: REGULADOR, NO ENERGÍA NI GIRO MEDIDO · RECHAZO GLOBAL N/D'):'MODELO VIRTUAL · T EQ. NO ES T DEL NÚCLEO · *RECHAZO GLOBAL NO VALIDADO',24,600,stopped?12:13,'left',C.dim);
+      txt(stopped?(ensayo?'T EQ. NO ES T DEL NÚCLEO · GIRO Y GAS FÍSICOS N/D · '+(f?.ORC10?'ORC SUSPENDIDO':'ORC SIN MODELO'):'T EQ. NO ES T DEL NÚCLEO · MEMORIA BR: REGULADOR, NO ENERGÍA NI GIRO MEDIDO · RECHAZO GLOBAL N/D'):'MODELO VIRTUAL · T EQ. NO ES T DEL NÚCLEO · *RECHAZO GLOBAL NO VALIDADO',24,600,stopped?12:13,'left',C.dim);
     }else{
       // Leyenda de líneas: ningún estilo representa un estado operativo.
       const items=[
