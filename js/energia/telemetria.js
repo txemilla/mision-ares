@@ -1,9 +1,9 @@
 /* Lectura remota compartida de los terminales 05 y 06. Orden docente específica del 06. */
 window.AresTelemetria=(()=>{
  const base='https://ares-motor.morales-chema.workers.dev';
- let samples=[], sampleShip=null;
+ let samples=[], sampleShip=null, aulaDesde=null;
  // Historial local de la nave: navegar no equivale a abandonar la misión.
- function clearSamples(){samples=[];sampleShip=null;}
+ function clearSamples(){samples=[];sampleShip=null;aulaDesde=null;}
  let ship=null, token=null, expiry=0, timer=null, epoch=0, busy=false, data=null, status='SIN CONEXIÓN', controller=null;
  const notify=()=>{window.AresTerminal?.render();window.AresArmario?.render();window.AresArmarioReactor?.render();window.AresConsolaReactor?.render();};
  const valid=()=>token&&Date.now()/1000<expiry;
@@ -21,9 +21,10 @@ window.AresTelemetria=(()=>{
   if(!valid()){clearSamples();status='IDENTIFICACIÓN REQUERIDA';data=null;notify();return;}
   if(document.hidden){schedule();return;}
   const e=epoch,id=ship;busy=true;controller=new AbortController();
-  try{const d=await request('/api/naves/'+id+'/balance',token,'GET',controller.signal);
+  try{const d=await request('/api/naves/'+id+'/balance'+(id==='ARES-00'&&Number.isFinite(aulaDesde)?'?aula_desde='+encodeURIComponent(aulaDesde):''),token,'GET',controller.signal);
    if(e!==epoch)return;
    if(d.nave?.id!==id||!d.balance||!Number.isFinite(d.balance.gen))throw Error('Balance incompatible');
+   if(id==='ARES-00'&&d.aula_energia?.version==='AULA-ENERGIA-0.1'&&Number.isFinite(d.aula_energia.inicio_h))aulaDesde=d.aula_energia.inicio_h;
    data=d;status='LECTURA REMOTA';
    const b=d.balance,h=d.energia?.estado?.hours;if(b.fisica?.estado!=='BLOQUEADO'&&[h,b.gen,b.fuel,b.demand,b.served].every(Number.isFinite)){
     const a={h,gen:b.gen+b.fuel,demand:b.demand,served:b.served};

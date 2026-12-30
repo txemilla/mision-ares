@@ -98,7 +98,24 @@
     if(!Number.isFinite(inicio))return [];
     return (t.samples||[]).filter(a=>a.ensayo?.inicio===inicio&&Number.isFinite(a.ensayo.t)&&a.ensayo.t>=0).map(a=>a.ensayo).sort((a,b)=>a.t-b.t);
   }
-  function trialPageCount(){const rows=trialSamples();return rows===null?0:Math.max(1,Math.ceil(rows.length/tableSize));}
+  function aula(){
+    const t=window.AresTelemetria,d=t?.data;
+    if(!t?.authorized||t.status!=='LECTURA REMOTA'||d?.nave?.id!=='ARES-00'||(typeof selectedShip==='string'&&selectedShip!=='ARES-00'))return null;
+    const a=d.aula_energia;return a?.version==='AULA-ENERGIA-0.1'&&Array.isArray(a.escenarios)&&a.escenarios.length===2?a:null;
+  }
+  function basePages(){const rows=trialSamples();return rows===null?1:Math.max(1,Math.ceil(rows.length/tableSize));}
+  function trialPageCount(){return aula()?basePages()+1:trialSamples()===null?0:basePages();}
+  function drawAula(ctx,a){
+    const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:3,useGrouping:false}):'N/D';
+    label(ctx,'AULA · CONVERSIÓN DE ENERGÍA (FE FICTICIAS)',40,125,18);
+    label(ctx,'TURNO '+a.turno+' / '+a.limite_turnos+ (a.limite_alcanzado?' · LÍMITE DEL EJERCICIO':''),920,125,14,'right',C.dim);
+    label(ctx,'Dos demandas de aula · mismo inventario inicial · no alimenta la nave',40,152,15);
+    const entries=[['Fuente accesible H',e=>e.inventario.H],['Inventario mecánico M',e=>e.inventario.M],['Energía degradada C',e=>e.inventario.C],['Respaldo B',e=>e.inventario.B],['Índice mecánico relativo',e=>e.indice],['Generación del turno',e=>e.ultimo?.generacion_FE],['Respaldo del turno',e=>e.ultimo?.respaldo_FE],['Servicio del turno',e=>e.ultimo?.servicio_FE],['Déficit del turno',e=>e.ultimo?.deficit_FE],['Servicio acumulado',e=>e.servicio_acumulado_FE],['Salida térmica acumulada',e=>e.salida_acumulada_FE],['Error de balance',e=>e.error_FE]];
+    a.escenarios.forEach((e,i)=>label(ctx,'DEMANDA '+fmt(e.demanda_FE)+' FE',650+i*240,182,17,'right'));
+    entries.forEach(([n,get],i)=>{const y=210+i*27;if(i%2){ctx.fillStyle='#0b1b10';ctx.fillRect(25,y-18,910,26);}label(ctx,n,40,y,16);a.escenarios.forEach((e,j)=>label(ctx,fmt(get(e)),650+j*240,y,16,'right'));});
+    label(ctx,'1 turno por '+a.cadencia_s+' s de reloj de clase · no es tiempo de maquinaria',40,552,14,'left',C.dim);
+    label(ctx,'FE sin equivalencia física · N/D: sin turno previo · ÍNDICE: salir',40,580,14,'left',C.dim);
+  }
   function drawTrial(ctx,rows){
     const series=[['disp','Disponibilidad',0],['gen','Virtual',1],['pem','PEM',2],['bat','Baterías',3],['demand','Demanda',4],['deficit','Déficit',5]];
     const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:1,useGrouping:false}):'N/D';
@@ -168,7 +185,9 @@
       else if(active===7){
         const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
         const rows=trialSamples();
-        if(rows!==null)drawTrial(ctx,rows);
+        const lab=aula();
+        if(lab&&(window.AresNavegacion?.page||0)>=basePages())drawAula(ctx,lab);
+        else if(rows!==null)drawTrial(ctx,rows);
         else if(!b||!samples.length){label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');}
         else {
           label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
@@ -187,6 +206,7 @@
           label(ctx,'+ Demanda    ○ Suministro    • Generación total',40,550,15);
           label(ctx,'PUNTOS OBSERVADOS · SIN INTERPOLAR · '+samples.length+' muestras',40,580,14);
         }
+        if(lab&&(window.AresNavegacion?.page||0)<basePages())label(ctx,'ÍNDICE → FLECHA ANTERIOR: AULA',920,107,13,'right',C.dim);
       } else if(active===8){
         const archive=state?.rn300?.recuperacion_estrategica?.incidencia_previa;
         const incidence=b?(d?.energia?.incidencia_suministro??archive):null;

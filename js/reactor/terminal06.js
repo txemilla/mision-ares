@@ -65,7 +65,11 @@
       txt('RN-300 · '+estado+(f?.ensayo_largo?.estado_frio_virtual?' · FRÍO VIRTUAL':f?.estado==='ENSAYO_RECUPERACION'&&f?.ensayo_largo?.arranque_frio?' · ARRANQUE FRÍO':''),28,105,16,'left');
       txt('T eq. caliente '+fmt(r?.T_cal_K)+' K  /  fría '+fmt(r?.T_fria_K)+' K',28,126,15,'left');
       txt('E nodos '+fmt(r?.energia_termica_nodos_MJ)+' MJ · Reserva '+fmt(r?.reserva_MJ,3)+' MJ',28,145,14,'left');
-      if(rotor){
+      const lab=window.AresTelemetria?.data?.aula_energia;
+      if(lab?.version==='AULA-ENERGIA-0.1'&&lab.escenarios?.[0]){
+        txt('AULA INDEPENDIENTE · Turno '+lab.turno+' · M '+fmt(lab.escenarios[0].inventario?.M,2)+' FE',28,160,12,'left');
+        txt('No es giro BR · Ver terminal 05 / GRÁFICAS',28,173,11,'left',C.dim);
+      }else if(rotor){
         txt('ROTOR DOCENTE · Giro '+fmt(rotor.giro_relativo_pct)+' % · E '+fmt(rotor.energia_cinetica_ue,2)+' UE',28,160,12,'left');
         txt('Disipada '+fmt(rotor.energia_disipada_ue,2)+' UE'+(rotor.estado==='FINALIZADO'?' · FIN':''),28,173,11,'left',C.dim);
       }
