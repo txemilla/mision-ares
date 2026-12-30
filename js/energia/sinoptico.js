@@ -99,7 +99,7 @@
     label(ctx,'TERMINAL 05 // '+titles[active],24,36,20);
     ctx.strokeStyle=C.detail; ctx.lineWidth=1;
     path(ctx,[[24,52],[936,52]]);
-    label(ctx,active===1?'CICLO BRAYTON CERRADO':active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS · POTENCIA / '+(b?.disponibilidad?.ventana_s??'—')+' s':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
+    label(ctx,active===1?(b?.fisica?.transicion_energetica?.ensayo_disponibilidad?'TRANSICIÓN DOCENTE':'CICLO BRAYTON CERRADO'):active===2?'DISTRIBUCIÓN A / B / E':active===3?'INVENTARIO DE CARGAS · POTENCIA / '+(b?.disponibilidad?.ventana_s??'—')+' s':active===4?'ALMACENAMIENTO ELÉCTRICO':active===5?'GENERACIÓN ELECTROQUÍMICA':active===6?'RECUPERACIÓN Y DISIPACIÓN':'DISTRIBUCIÓN ELÉCTRICA',24,86,17,'left',C.dim);
     label(ctx,t?.status||'SIN CONEXIÓN',936,86,15,'right',C.dim);
     const pulses=[];
     const mark=(x,y,dx,dy,value)=>{if(b&&flowActive(value))pulses.push([x,y,dx,dy,8,5]);};
@@ -115,7 +115,22 @@
       else if(active===7){
         const samples=(window.AresTelemetria?.samples||[]).filter(a=>[a.h,a.gen,a.demand,a.served].every(Number.isFinite));
         label(ctx,'POTENCIA ELÉCTRICA · MUESTRAS DE ESTA SESIÓN',40,130,17);
-        if(!b||!samples.length)label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');
+        const ensayoActual=b?.fisica?.transicion_energetica?.ensayo_disponibilidad;
+        if(ensayoActual){
+          const inicio=b.state?.rn300?.parada_ensayo?.inicio_h??d.energia?.estado?.rn300?.parada_ensayo?.inicio_h;
+          const rows=samples.filter(a=>a.ensayo&&a.ensayo.inicio===inicio).slice(-12);
+          const columns=[58,185,305,425,545,665,785,902];
+          ['t (s)','Disp. (%)','Disp. kW','Virtual','PEM','Baterías','Demanda','Déficit'].forEach((v,i)=>label(ctx,v,columns[i],165,14,'center',C.dim));
+          for(let i=0;i<rows.length;i++){
+            const a=rows[i].ensayo,y=194+i*28;
+            if(i%2===1){ctx.fillStyle='rgba(112,183,125,.065)';ctx.fillRect(24,y-19,912,28);}
+            [a.t,a.pct,a.disp,a.gen,a.pem,a.bat,a.demand,a.deficit].forEach((v,j)=>label(ctx,Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:j===0?0:1}):'N/D',columns[j],y,16,'center'));
+          }
+          if(!rows.length)label(ctx,'SIN MUESTRAS DE ESTE ENSAYO',480,310,18,'center');
+          label(ctx,'POTENCIAS EN kW · LECTURAS OBSERVADAS, SIN INTERPOLAR',40,550,15);
+          label(ctx,'Últimas '+rows.length+' muestras · Datos solo de esta sesión',40,580,14);
+        }
+        else if(!b||!samples.length)label(ctx,'SIN MUESTRAS DISPONIBLES',480,310,20,'center');
         else {
           const x0=90,y0=490,w=800,h=300,first=samples[0].h,last=samples.at(-1).h,max=Math.max(1,...samples.flatMap(a=>[a.gen,a.served,a.demand]));
           for(let i=0;i<=4;i++){const y=y0-i*h/4;line(ctx,[[x0,y],[x0+w,y]],[3,4]);label(ctx,fmt(max*i/4),80,y+5,13,'right');}
@@ -151,8 +166,9 @@
     // Una nave sin ORC publicado conserva el cálculo anterior; una lectura
     // ORC presente pero incompleta no se sustituye por una diferencia inferida.
     const orc=b?.fisica?.ORC10;
+    const ensayo=b?.fisica?.transicion_energetica?.ensayo_disponibilidad;
     const numeric=v=>Number.isFinite(v)&&v>=0;
-    const brKW=b?(numeric(b.fisica?.BR90?.electricidad_kw)?b.fisica.BR90.electricidad_kw:
+    const brKW=ensayo?ensayo.potencia_kw:b?(numeric(b.fisica?.BR90?.electricidad_kw)?b.fisica.BR90.electricidad_kw:
       (!b.fisica&&!orc&&numeric(b.gen)?b.gen:null)):null;
     const orcKW=b&&orc&&numeric(orc.electricidad_neta_kw)?orc.electricidad_neta_kw:null;
     const splitOK=b&&numeric(b.gen)&&numeric(brKW)&&(!orc||numeric(orcKW))&&
@@ -180,7 +196,7 @@
       label(ctx,name+'  /  '+(b?fmt(kw)+' / '+limit:limit),435,y-6,16,'center',C.text);
     }
     // RN → BR y BR → ORC: transferencias térmicas, no eléctricas.
-    const heatBR=b?.fisica?b.fisica.RN300?.transferencia_kw:b?.thermal;
+    const heatBR=ensayo?ensayo.entrada_termica_kw:b?.fisica?b.fisica.RN300?.transferencia_kw:b?.thermal;
     line(ctx,[[766,264],[755,264]],[3,3]);
     arrow(ctx,pulses,756,264,-1,0,flowActive(heatBR));
     line(ctx,[[755,279],[760,279],[760,297],[766,297]],[3,3]);
@@ -209,7 +225,7 @@
 
     unit(ctx,174,265,138,100,'CARGAS',b?.profile==='R'?'C01–C22':'C01–C21',19);
     unit(ctx,558,265,102,100,'DISTRIB.','A / B / E',17);
-    unit(ctx,672,239,83,49,'BRAYTON',b?fmt(brKW):'90 kW e',15);
+    unit(ctx,672,239,83,49,ensayo?'VIRTUAL':'BRAYTON',b?fmt(brKW):'90 kW e',15);
     unit(ctx,766,239,80,49,'RN',b?fmt(b.fisica?.RN300?.aporte_kw??b.thermal):'300 kW t',19);
     unit(ctx,766,290,80,40,'ORC-10',orcText,15,12);
     unit(ctx,672,340,83,40,'BATERÍAS',b?fmt(Array.isArray(state?.banks)&&state.banks.every(Number.isFinite)?state.banks.reduce((a,v)=>a+v,0):null,'kWh'):'SIN DATOS',15);
@@ -219,7 +235,7 @@
 
     // Balance térmico funcional separado: no es el circuito de distribución eléctrica.
     ctx.strokeStyle=C.detail; path(ctx,[[24,477],[936,477]]);
-    label(ctx,'CALOR RESIDUAL DE CONVERSIÓN',24,500,16);
+    label(ctx,ensayo?'CONVERSIÓN DOCENTE · DISP. '+fmt(ensayo.disponibilidad_relativa_pct,'%')+' · '+fmt(ensayo.tiempo_s,'s'):'CALOR RESIDUAL DE CONVERSIÓN',24,500,16);
     label(ctx,'RECUPERADO: '+fmt(b?.recovered)+' (máx. 65)',24,527,17);
     label(ctx,'RECHAZO DIRECTO: '+fmt(r?.rechazo_directo_kw),512,527,17);
     ctx.strokeStyle=C.detail; path(ctx,[[24,545],[936,545]]);

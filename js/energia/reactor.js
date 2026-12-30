@@ -57,6 +57,35 @@
     function box(x,y,w,h){
       ctx.fillStyle=C.bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.wire;ctx.lineWidth=1.4;ctx.strokeRect(x,y,w,h);
     }
+    const ensayo=transition?.ensayo_disponibilidad;
+    if(ensayo){
+      const pct=v=>Number.isFinite(v)?fmt(v)+' %':'N/D';
+      txt('ARES-00 · TRANSITORIO ELÉCTRICO DOCENTE',38,127,18,'left');
+      txt(ensayo.estado,920,127,15,'right',C.dim);
+      line([[38,145],[920,145]]);
+      txt('Tiempo desde parada '+fmt(ensayo.tiempo_s,0)+' s · Ventana '+fmt(ensayo.duracion_s,0)+' s · Referencia '+kw(ensayo.referencia_kw),38,169,15,'left');
+      box(38,190,420,145);
+      txt('CONVERSIÓN VIRTUAL · DISPONIBILIDAD',248,217,17);
+      txt(kw(ensayo.disponibilidad_kw)+' / '+pct(ensayo.disponibilidad_relativa_pct),248,252,25);
+      txt('Pérdida de disponibilidad '+pct(ensayo.perdida_disponibilidad_pct),248,282,16);
+      txt('Entrega '+kw(ensayo.potencia_kw)+' / '+pct(ensayo.entrega_relativa_pct),248,313,17);
+      box(502,190,418,145);
+      txt('BALANCE ELÉCTRICO',711,217,17);
+      txt('Demanda '+kw(ensayo.demanda_kw),711,252,20);
+      txt('Suministro '+kw(ensayo.suministro_kw),711,282,19);
+      txt('Déficit '+kw(ensayo.deficit_kw),711,313,19);
+      const data=[['APORTE VIRTUAL',ensayo.potencia_kw],['PEM',ensayo.pem_kw],['BATERÍAS',ensayo.baterias_kw]];
+      for(let i=0;i<data.length;i++){
+        const [name,value]=data[i],x=38+i*301;
+        box(x,370,280,75);txt(name,x+140,394,16);txt(kw(value),x+140,427,22);
+      }
+      txt('Energía almacenada en baterías: '+fmt(ensayo.energia_baterias_kWh,2)+' kWh',38,480,16,'left');
+      txt('Extracción térmica del banco '+kw(ensayo.entrada_termica_kw)+' · Rechazo '+kw(ensayo.rechazo_termico_kw),38,511,14,'left');
+      txt((orc?'ORC SUSPENDIDO':'ORC SIN MODELO')+' · GIRO Y GAS NO MODELIZADOS',38,546,14,'left',C.dim);
+      line([[38,578],[920,578]]);
+      txt('CURVA DIDÁCTICA · NO REPRESENTA UNA TURBINA REAL · PERFIL DE EMERGENCIA',38,595,13,'left',C.dim);
+      ctx.restore();return;
+    }
     txt((ship||'ARES')+' · ESTADO RN/BR: '+estado,38,127,18,'left');
     if(disconnected)txt(transition?.acoplamiento_red==='RECUPERACION_AUTORIZADA'?'CONVERSIÓN SIN ENTREGA':'CONVERSIÓN DESCONECTADA',920,127,14,'right',C.dim);
     line([[38,145],[920,145]]);

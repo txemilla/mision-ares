@@ -25,6 +25,10 @@ window.AresTelemetria=(()=>{
    data=d;status='LECTURA REMOTA';
    const b=d.balance,h=d.energia?.estado?.hours;if(b.fisica?.estado!=='BLOQUEADO'&&[h,b.gen,b.fuel,b.demand,b.served].every(Number.isFinite)){
     const a={h,gen:b.gen+b.fuel,demand:b.demand,served:b.served};
+    const x=b.fisica?.transicion_energetica?.ensayo_disponibilidad;
+    const inicio=d.energia?.estado?.rn300?.parada_ensayo?.inicio_h;
+    if(x&&Number.isFinite(inicio))a.ensayo={inicio,t:x.tiempo_s,pct:x.disponibilidad_relativa_pct,
+      disp:x.disponibilidad_kw,gen:x.potencia_kw,pem:x.pem_kw,bat:x.baterias_kw,demand:x.demanda_kw,deficit:x.deficit_kw};
     // Una vuelta a un tiempo anterior inicia otro conjunto de muestras.
     if(samples.length&&h<samples.at(-1).h)samples=[];
     if(samples.at(-1)?.h===h)samples[samples.length-1]=a;else samples.push(a);

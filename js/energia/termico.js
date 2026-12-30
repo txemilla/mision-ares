@@ -10,6 +10,8 @@ function draw(ctx,mark=()=>{}){
  const rate=Number.isFinite(b?.fuel)&&p?.PEM_ETA>0&&p?.H2_PCI>0?b.fuel/(p.PEM_ETA*p.H2_PCI):null;
  const heat=Number.isFinite(rate)?rate*p.H2_PCI-b.fuel:null;
  const f=b?.fisica,r=f?.RN300;
+ const ensayo=f?.transicion_energetica?.ensayo_disponibilidad;
+ const residual=ensayo?ensayo.rechazo_termico_kw:f?.BR90?.residual_kw??b?.waste;
 
  const ink='#a2e8ad',dim='#78b987',wire='#70b77d',bg='#06100a';
  function text(s,x,y,size=17,align='center',color=ink){ctx.font=size+'px monospace';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);}
@@ -18,11 +20,11 @@ function draw(ctx,mark=()=>{}){
  function arrow(x,y,dx=1,dy=0){line([[x-8*dx+5*dy,y-8*dy-5*dx],[x,y],[x-8*dx-5*dy,y-8*dy+5*dx]]);}
  function block(x,y,w,h,a,b){box(x,y,w,h);text(a,x+w/2,y+30,17);text(b,x+w/2,y+53,14,'center',dim);}
  text('FUENTES TÉRMICAS',119,122,15,'center',dim);text('GESTIÓN TÉRMICA',402,122,15,'center',dim);text('DESTINOS',768,122,15,'center',dim);
- block(24,145,190,75,'REACTOR / BRAYTON',fmt(f?.BR90?.residual_kw??b?.waste));
+ block(24,145,190,75,ensayo?'CONVERSIÓN VIRTUAL':'REACTOR / BRAYTON',fmt(residual));
  block(24,259,190,75,'PILAS PEM',fmt(heat));
  block(24,405,190,75,'EQUIPOS Y NAVE','Disipación N/D');
  box(290,145,224,189,[6,4]);text('T1 / EXTRACCIÓN',402,185,17);text('Interfaz térmica',402,211,15,'center',dim);line([[310,239],[494,239]],[3,4]);text('Auxiliar '+fmt(r?.extraccion_auxiliar_kw),402,268,15);text('Evac. virtual '+fmt(r?.evacuado_kw),402,296,15);
- line([[214,182],[290,182]]);arrow(286,182);mark(286,182,1,0,f?.BR90?.residual_kw??b?.waste);line([[214,296],[290,296]]);arrow(286,296);mark(286,296,1,0,heat);
+ line([[214,182],[290,182]]);arrow(286,182);mark(286,182,1,0,residual);line([[214,296],[290,296]]);arrow(286,296);mark(286,296,1,0,heat);
  box(620,145,316,189);text('T2 / RECUPERACIÓN',778,169,17);text('Útil '+fmt(b?.recovered)+' / máx. '+fmt(p?.COGENERACION_MAX),778,193,14);line([[635,205],[921,205]]);
  for(const [i,s] of ['Habitáculos · Agua sanitaria','Tratamiento de agua','Laboratorio biológico','Laboratorio físico-químico','Cocina'].entries())text(s,635,227+i*21,14,'left',dim);
  line([[514,182],[620,182]]);arrow(616,182);mark(616,182,1,0,b?.recovered);text('CALOR ÚTIL',567,170,13);

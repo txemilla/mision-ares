@@ -56,6 +56,7 @@
     const stopped=docente&&remoto&&b?.estado==='DETENIDO';
     let staticCircuit=stopped;
     const trans=f?.transicion_energetica;
+    const ensayo=trans?.ensayo_disponibilidad;
 
     // Primario: circuito independiente; el fluido no cruza al gas Brayton.
     if(docente){
@@ -84,7 +85,7 @@
     txt('INTERCAMBIADOR',292,178,15);
     txt('TÉRMICO',292,195,14);
     if(docente){
-      txt('TRANSFERENCIA',360,310,13,'left',C.dim);
+      txt(ensayo?'TRANSF. BR':'TRANSFERENCIA',360,310,13,'left',C.dim);
       txt(kw(r?.transferencia_kw),360,328,16,'left');
     }
 
@@ -102,10 +103,11 @@
     txt('EJE MECÁNICO',562,385,13,'left',C.dim);
     box(500,148,100,52,docente?['TURBINA',stopped?'SIN FLUJO':kw(b?.turbina_kw)]:['TURBINA'],docente?14:17);
     box(500,93,100,37,['ALTERNADOR'],13);
-    route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);pulse(895,111,1,0,b?.electricidad_kw);
-    txt(docente?(stopped?'ENTREGA RED '+kw(trans?.entrega_red_kw??b?.electricidad_kw):'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw)):'SALIDA ELÉCTRICA',745,101,14);
+    if(!ensayo){route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);pulse(895,111,1,0,b?.electricidad_kw);}
+    txt(ensayo?'APORTE VIRTUAL '+kw(ensayo.potencia_kw):docente?(stopped?'ENTREGA RED '+kw(trans?.entrega_red_kw??b?.electricidad_kw):'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw)):'SALIDA ELÉCTRICA',745,101,14);
+    if(ensayo)txt('Disp. '+fmt(ensayo.disponibilidad_relativa_pct)+' % · '+kw(ensayo.disponibilidad_kw),745,117,13);
     if(docente){
-      txt(stopped?'BR-90 · SIN CONVERSIÓN':'η '+eta(b?.rendimiento),745,131,15);
+      txt(stopped?(ensayo?'BR-90 · GIRO NO MODELIZADO':'BR-90 · SIN CONVERSIÓN'):'η '+eta(b?.rendimiento),745,131,ensayo?14:15);
       txt('Caudal '+fmt(b?.caudal_masico_kg_s,3)+' kg/s',745,146,14);
     }
 
@@ -172,10 +174,10 @@
         txt('Al nodo caliente '+kw(r?.potencia_al_nodo_caliente_kw)+' · '+fmt(r?.segundos_desde_parada,0)+' s',28,513,12,'left');
         txt('Error balance '+fmt(r?.error_balance_intervalo_kJ,4)+' kJ · Ref. '+fmt(r?.referencia_energia_K)+' K',28,530,12,'left');
         const mem=Number.isFinite(trans?.memoria_conversion_kw)?kw(trans.memoria_conversion_kw):'N/D';
-        txt('Memoria BR '+mem+' · Cap. térmica '+kw(trans?.capacidad_termica_virtual_kw??r?.extraccion_disponible_kw),28,548,12,'left');
+        txt(ensayo?'Conversión virtual: Q '+kw(ensayo.entrada_termica_kw)+' · Rech. '+kw(ensayo.rechazo_termico_kw):'Memoria BR '+mem+' · Cap. térmica '+kw(trans?.capacidad_termica_virtual_kw??r?.extraccion_disponible_kw),28,548,12,'left');
         const prior=b?.gas?.referencia_anterior;
-        txt(prior?'Ref. previa gas: '+fmt(prior.T_min_K,0)+'–'+fmt(prior.T_max_K,0)+' K / '+fmt(prior.p_min_kPa,0)+'–'+fmt(prior.p_max_kPa,0)+' kPa':'T, p y densidad del gas actuales: N/D',28,565,12,'left',C.dim);
-        txt(r?.reserva_modelo==='HEREDADA_SIN_RECARGA'?'RESERVA HEREDADA · NO RECONSTRUIDA':'Gas actual: T, p, densidad N/D',28,578,11,'left',C.dim);
+        txt(ensayo?'PEM '+kw(ensayo.pem_kw)+' · Baterías '+kw(ensayo.baterias_kw):prior?'Ref. previa gas: '+fmt(prior.T_min_K,0)+'–'+fmt(prior.T_max_K,0)+' K / '+fmt(prior.p_min_kPa,0)+'–'+fmt(prior.p_max_kPa,0)+' kPa':'T, p y densidad del gas actuales: N/D',28,565,12,'left',C.dim);
+        txt(ensayo?'Demanda '+kw(ensayo.demanda_kw)+' · Déficit '+kw(ensayo.deficit_kw):r?.reserva_modelo==='HEREDADA_SIN_RECARGA'?'RESERVA HEREDADA · NO RECONSTRUIDA':'Gas actual: T, p, densidad N/D',28,578,11,'left',C.dim);
       }else{
       txt('Remanente '+fmt(r?.remanente_kw,3)+' kW · Captura '+kw(r?.captura_reserva_kw),28,360,13,'left');
       txt('Q aux '+kw(r?.extraccion_auxiliar_kw)+' · Evacuación '+kw(r?.evacuado_kw),28,379,13,'left');
@@ -193,7 +195,7 @@
       }
       route([[24,582],[936,582]],C.dim,[],.7);
       if(!stopped)txt('NOMINAL RN '+kw(p?.REACTOR_PT_MAX)+' / BR '+kw(p?.REACTOR_PE_MAX)+' / η '+eta(p?.REACTOR_RENDIMIENTO)+' / Q útil máx. '+kw(p?.COGENERACION_MAX),24,576,12,'left',C.dim);
-      txt(stopped?'T EQ. NO ES T DEL NÚCLEO · MEMORIA BR: REGULADOR, NO ENERGÍA NI GIRO MEDIDO · RECHAZO GLOBAL N/D':'MODELO VIRTUAL · T EQ. NO ES T DEL NÚCLEO · *RECHAZO GLOBAL NO VALIDADO',24,600,stopped?12:13,'left',C.dim);
+      txt(stopped?(ensayo?'T EQ. NO ES T DEL NÚCLEO · TRANSICIÓN DOCENTE · SIN MODELO DE GIRO NI GAS · '+(f?.ORC10?'ORC SUSPENDIDO':'ORC SIN MODELO'):'T EQ. NO ES T DEL NÚCLEO · MEMORIA BR: REGULADOR, NO ENERGÍA NI GIRO MEDIDO · RECHAZO GLOBAL N/D'):'MODELO VIRTUAL · T EQ. NO ES T DEL NÚCLEO · *RECHAZO GLOBAL NO VALIDADO',24,600,stopped?12:13,'left',C.dim);
     }else{
       // Leyenda de líneas: ningún estilo representa un estado operativo.
       const items=[
