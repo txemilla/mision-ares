@@ -53,14 +53,20 @@ window.AresTelemetria=(()=>{
  }
  // Única nueva operación de simulación: no exponer el token al controlador del 06.
  async function ordenVirtual(kind,version){
-  if(ship!=='ARES-00'||!valid()||status!=='LECTURA REMOTA'||data?.nave?.id!=='ARES-00')
-   throw Error('Conecta la telemetría de ARES-00');
+  if(!ship||!valid()||status!=='LECTURA REMOTA'||data?.nave?.id!==ship)
+   throw Error('Conecta la telemetría de tu nave');
   if(busy)throw Error('Hay una consulta en curso. Reintenta al terminar.');
   const e=epoch;clearTimeout(timer);timer=null;busy=true;controller=new AbortController();notify();
   try{
-   const d=await request('/api/reactor/'+kind,token,'POST',controller.signal,kind==='recuperacion'?{confirmar:true,version_estado:version}:{confirmar:true});
-   if(e!==epoch)throw Error('Sesión cambiada: verifica la orden al volver a conectar');
-   if(d.ok!==true||d.nave_id!=='ARES-00'||d.estado!=='PENDIENTE'||!Number.isFinite(d.tiempo_simulado_h))
+   const id=ship;let d;
+   for(let i=0;i<96;i++){
+    d=await request('/api/reactor/'+kind,token,'POST',controller.signal,{confirmar:true});
+    if(e!==epoch)throw Error('Sesión cambiada: verifica la orden al volver a conectar');
+    if(d.ok===true)break;
+    if(d.interrumpida)throw Error('Incidencia durante la sincronización: '+d.motivo);
+    if(!d.pendiente)throw Error('Respuesta no verificable');
+   }
+   if(d.ok!==true||d.nave_id!==id||!['PENDIENTE','APLICADA'].includes(d.estado)||!Number.isFinite(d.tiempo_simulado_h))
     throw Error('Respuesta no verificable: actualiza la lectura antes de repetir');
    return d;
   }catch(err){

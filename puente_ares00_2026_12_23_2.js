@@ -49,42 +49,16 @@ function clockUI(){
  const active=clockAuthorized();
  clockEl('clockLogin').hidden=active;clockEl('clockControls').hidden=!active;
  clockEl('clockLogin').querySelector('button').disabled=clockBusy;
- const state=clockData?.reloj?.estado;
- const expected={iniciar:'NO_INICIADO',pausar:'ACTIVO',reanudar:'PAUSADO'};
- clockEl('clockControls').querySelectorAll('button').forEach(b=>b.disabled=clockBusy||!active);
- clockEl('clockControls').querySelectorAll('[data-master]').forEach(b=>{
-  b.disabled=clockBusy||!active||state!==expected[b.dataset.master]||(b.dataset.master==='reanudar'&&clockData?.sincronizacion_pendiente);
- });
- clockEl('clockControls').querySelectorAll('[data-ship-action]').forEach(b=>b.disabled=clockBusy||!active||!clockData);
- clockEl('clockAdvance').disabled=clockBusy||!active||state!=='PAUSADO'||!!clockData?.sincronizacion_pendiente;
- const ship=clockData?.naves?.find(n=>n.id===clockEl('clockTrialShip').value);
- const individualReason=clockIndividualReason(ship);
- clockEl('clockTrial').disabled=clockBusy||!active||!!individualReason;
- clockEl('clockTrialShip').disabled=clockBusy||!active||!clockData;
- clockEl('clockTrialDuration').disabled=clockBusy||!active;
- clockEl('clockTrialUnit').disabled=clockBusy||!active;
- clockEl('clockTrialInfo').textContent=individualReason||(ship.id==='ARES-00'?'ARES-00 · avance físico independiente.':'Desfase disponible: '+clockDuration(Math.max(0,ship.desfase_fisico_segundos)));
+ clockEl('clockControls').querySelectorAll('button,select,input').forEach(b=>b.disabled=clockBusy||!active);
+ for(const id of ['clockMarcha','clockPausa','clockTrial'])clockEl(id).disabled=clockBusy||!active||!clockData;
  clockEl('clockTrialCancel').disabled=!trialRunning;
-}
-function clockIndividualReason(ship){
- if(!clockData||!ship)return 'Selecciona una nave y actualiza la lectura.';
- if(!Number.isFinite(ship.desfase_fisico_segundos))return 'Actualiza el Worker a la nueva versión.';
- if(clockData.reloj.estado!=='PAUSADO')return 'Pausa el reloj maestro.';
- if(ship.id==='ARES-00'){
-  if(clockData.naves.some(n=>n.id!==ship.id&&!n.reloj_pausado))return 'Pausa las demás naves antes de avanzar ARES-00.';
-  if(!ship.reloj_pausado&&ship.segundos_pendientes>0.00001)return 'Sincroniza ARES-00 antes del avance individual.';
- }else{
-  if(!ship.reloj_pausado)return 'Pausa individualmente esta nave.';
-  if(ship.desfase_fisico_segundos<=0.00001)return 'Nave al día con el reloj maestro.';
- }
- return '';
 }
 async function clockRequest(path,{method='GET',body,credential=clockToken}={}){
  const headers={'Authorization':'Bearer '+credential};
  if(body!==undefined)headers['Content-Type']='application/json';
  const response=await fetch(clockAPI+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
  let data;try{data=await response.json();}catch{throw Error('Respuesta inválida (HTTP '+response.status+')');}
- if(!response.ok){if(response.status===401&&path!=='/api/login'){clockToken=null;clockExpiry=0;clockData=null;}throw Error('HTTP '+response.status+' · '+(data.error||'Error del servidor'));}
+ if(!response.ok){if(response.status===401&&path!=='/api/login'){clockToken=null;clockExpiry=0;clockData=null;}throw Error(data.error||'Error del servidor');}
  return data;
 }
 function clockDuration(s){
@@ -94,28 +68,19 @@ function clockDuration(s){
 }
 function clockRender(data){
  clockData=data;
- clockEl('clockState').textContent=data.reloj.estado;
- clockEl('clockTime').textContent=clockDuration(data.reloj.tiempo_actual);
- clockEl('clockFactor').textContent='×'+data.reloj.factor_tiempo;
  const selector=clockEl('clockTrialShip'), previous=selector.value;
  selector.replaceChildren();
- for(const n of data.naves){
-  const option=document.createElement('option');option.value=n.id;option.textContent=n.id;selector.append(option);
+ for(const [id,label] of [['FLOTA','Toda la flota'],...data.naves.map(n=>[n.id,n.id])]){
+  const option=document.createElement('option');option.value=id;option.textContent=label;selector.append(option);
  }
- if(data.naves.some(n=>n.id===previous))selector.value=previous;
- else if(data.naves.some(n=>n.id==='ARES-00'))selector.value='ARES-00';
+ selector.value=[...selector.options].some(o=>o.value===previous)?previous:'ARES-00';
  const fleet=clockEl('clockFleet');fleet.replaceChildren();
  for(const n of data.naves){
   const tr=document.createElement('tr');
-  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),clockDuration(n.segundos_pendientes),Number.isFinite(n.desfase_fisico_segundos)?(Math.abs(n.desfase_fisico_segundos)<=0.00001?'AL DÍA':(n.desfase_fisico_segundos<0?'ADELANTO ':'ATRASO ')+clockDuration(Math.abs(n.desfase_fisico_segundos))):'N/D',n.reloj_pausado?'PAUSADA':'NO PAUSADA']){
+  const pending=Number(n.segundos_pendientes)>0.00001;
+  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),n.reloj_pausado?'PAUSADA':data.reloj.estado==='ACTIVO'?'EN MARCHA':pending?'PAUSANDO':'PAUSADA']){
    const td=document.createElement('td');td.textContent=val;tr.append(td);
-  }
-  const ops=document.createElement('td');
-  for(const [label,action] of [['SINCRONIZAR','sync'],[n.reloj_pausado?'REANUDAR':'PAUSAR',n.reloj_pausado?'reanudar':'pausar']]){
-   const b=document.createElement('button');b.type='button';b.className='action';b.textContent=label;
-   b.dataset.ship=n.id;b.dataset.shipAction=action;
-   b.addEventListener('click',()=>clockOperation(action==='sync'?'/api/reloj/sincronizar':'/api/reloj/nave',action==='sync'?{nave_id:n.id}:{nave_id:n.id,accion:action},label+' '+n.id));ops.append(b);
-  }tr.append(ops);fleet.append(tr);
+  }fleet.append(tr);
  }
  clockUI();
 }
@@ -128,24 +93,66 @@ async function clockRun(work){
 }
 function openClockTerminal(mode){
  if(selectedShip!=='ARES-00')return;
- clockEl('clockTitle').textContent=mode==='fleet'?'ARES-00 // SUPERVISIÓN DE LA FLOTA':'ARES-00 // RELOJ MAESTRO';
+ clockEl('clockTitle').textContent=mode==='fleet'?'ARES-00 // SUPERVISIÓN DE LA FLOTA':'ARES-00 // CONTROL TEMPORAL';
  clockUI();clockMessage(clockAuthorized()?'Consultando estado…':'Introduce la clave docente.');
  clockEl('clockTerminal').showModal();
  if(clockAuthorized())clockRun(async()=>{await clockRefresh();clockMessage('Lectura actualizada.');});
 }
-async function clockOperation(path,body,label){
- if(!clockAuthorized()||clockBusy)return;
- if(path!=='/api/reloj/sincronizar'&&!confirm('Confirmar operación docente: '+label+'?'))return;
- await clockRun(async()=>{
-  clockMessage('Ejecutando '+label+'…');
-  const r=await clockRequest(path,{method:'POST',body});
-  const summary=[r.mensaje||'Orden aceptada por el servidor.'];
-  if(r.interrumpida)summary.push('INCIDENCIA: '+(r.motivo||'interrupción'));
-  if(r.segundos_pendientes>0)summary.push('Atraso restante: '+clockDuration(r.segundos_pendientes));
-  for(const n of (r.naves||[]))if(n.interrumpida)summary.push(n.nave_id+': '+(n.motivo||'interrupción'));
-  try{await clockRefresh();}catch(e){summary.push('La orden fue aceptada; no se pudo actualizar la lectura: '+e.message);clockData=null;}
-  clockMessage(summary.join('\n'));
- });
+const postClock=(path,body)=>clockRequest(path,{method:'POST',body});
+const currentShip=id=>clockData?.naves.find(n=>n.id===id);
+async function settleClock(id){
+ for(let i=0;i<96;i++){
+  const n=currentShip(id);if(!n||n.segundos_pendientes<=0.00001||n.reloj_pausado)return;
+  const r=await postClock('/api/reloj/sincronizar',{nave_id:id});
+  await clockRefresh();
+  if(r.interrumpida){clockMessage(id+' · INCIDENCIA: '+r.motivo);return;}
+  if(r.completa)return;
+ }
+ throw Error('Atraso muy largo: actualiza y continúa más tarde.');
+}
+async function pauseShip(id){
+ for(let i=0;i<96;i++){
+  if(currentShip(id)?.reloj_pausado)return;
+  const r=await postClock('/api/reloj/nave',{nave_id:id,accion:'pausar'});
+  await clockRefresh();
+  if(r.interrumpida)throw Error(id+' · INCIDENCIA: '+r.motivo);
+  if(r.completa||currentShip(id)?.reloj_pausado)return;
+ }
+ throw Error('La pausa requiere más tiempo de cálculo; reintenta.');
+}
+async function pauseFleet(){
+ if(clockData.reloj.estado==='ACTIVO'){
+  await postClock('/api/reloj/accion',{accion:'pausar'});await clockRefresh();
+ }
+ for(const n of clockData.naves)await settleClock(n.id);
+}
+async function runSelection(id){
+ await clockRefresh();
+ if(id==='FLOTA'){
+  const blocked=[];
+  if(clockData.reloj.estado!=='ACTIVO')for(const n of clockData.naves)await settleClock(n.id);
+  for(const n of clockData.naves){
+   if(!n.reloj_pausado)continue;
+   try{await postClock('/api/reloj/nave',{nave_id:n.id,accion:'reanudar'});}
+   catch(e){blocked.push(n.id+': '+e.message);}
+  }
+  await clockRefresh();
+  if(clockData.reloj.estado!=='ACTIVO'&&clockData.naves.some(n=>!n.reloj_pausado)){
+   await postClock('/api/reloj/accion',{accion:clockData.reloj.estado==='NO_INICIADO'?'iniciar':'reanudar'});
+  }
+  await clockRefresh();return blocked;
+ }else{
+  // Si el reloj global estaba parado, conservar las demás naves
+  // materializando su pausa individual antes de activar la referencia.
+  if(clockData.reloj.estado!=='ACTIVO'){
+   for(const n of clockData.naves)if(n.id!==id){try{await pauseShip(n.id);}catch(e){if(!currentShip(n.id)?.reloj_pausado)throw e;}}
+   await settleClock(id);
+   if(currentShip(id)?.reloj_pausado)await postClock('/api/reloj/nave',{nave_id:id,accion:'reanudar'});
+   await clockRefresh();
+   await postClock('/api/reloj/accion',{accion:clockData.reloj.estado==='NO_INICIADO'?'iniciar':'reanudar'});
+  }else if(currentShip(id)?.reloj_pausado)await postClock('/api/reloj/nave',{nave_id:id,accion:'reanudar'});
+ }
+ await clockRefresh();
 }
 async function closeClockSession(){
  const token=clockToken;clockToken=null;clockExpiry=0;clockData=null;
@@ -161,73 +168,67 @@ clockEl('clockLogin').addEventListener('submit',e=>{
   clockToken=data.token;clockExpiry=data.expira;await clockRefresh();clockMessage('Acceso docente confirmado.');
  });
 });
-document.querySelectorAll('[data-master]').forEach(b=>b.addEventListener('click',()=>clockOperation('/api/reloj/accion',{accion:b.dataset.master},b.textContent)));
 clockEl('clockRefresh').addEventListener('click',()=>clockRun(async()=>{await clockRefresh();clockMessage('Lectura actualizada.');}));
-clockEl('clockAdvance').addEventListener('click',()=>{
- const segundos=Number(clockEl('clockSeconds').value);
- if(!Number.isInteger(segundos)||segundos<1||segundos>14400){clockMessage('Introduce entre 1 y 14.400 segundos.');return;}
- clockOperation('/api/reloj/avanzar',{segundos},'AVANCE DE '+segundos+' s');
-});
 clockEl('clockLogout').addEventListener('click',()=>clockRun(closeClockSession));
-// Supervisión docente de solo lectura; el Cron de Cloudflare realiza los avances.
+clockEl('clockMarcha').addEventListener('click',()=>clockRun(async()=>{
+ const id=clockEl('clockTrialShip').value;const blocked=await runSelection(id);clockMessage('Marcha · '+id+(blocked?.length?' · No reanudadas: '+blocked.join(' · '):''));
+}));
+clockEl('clockPausa').addEventListener('click',()=>clockRun(async()=>{
+ const id=clockEl('clockTrialShip').value;await clockRefresh();
+ if(id==='FLOTA')await pauseFleet();else await pauseShip(id);
+ clockMessage('Pausa · '+id);
+}));
 function clockAutoRead(){
  if(!clockEl('clockTerminal').open || document.hidden || clockBusy)return;
- if(clockToken && !clockAuthorized()){clockToken=null;clockExpiry=0;clockData=null;clockEl('clockFleet').replaceChildren();clockUI();clockMessage('Sesión docente caducada. Identifícate de nuevo.');return;}
- if(clockAuthorized())clockRun(async()=>{await clockRefresh();clockMessage('Lectura automática actualizada.');});
+ if(clockToken && !clockAuthorized()){clockToken=null;clockExpiry=0;clockData=null;clockEl('clockFleet').replaceChildren();clockUI();clockMessage('Sesión docente caducada.');return;}
+ if(clockAuthorized())clockRun(async()=>{await clockRefresh();});
 }
 setInterval(clockAutoRead,60000);
 document.addEventListener('visibilitychange',clockAutoRead);
-
-clockEl('clockTrialShip').addEventListener('change',clockUI);
-// Unidad explícita para evitar convertir fracciones de hora o mezclar el
-// avance del maestro con el avance individual. El servidor recibe segundos.
-clockEl('clockTrialUnit').addEventListener('change',()=>{
- const field=clockEl('clockTrialDuration'),hours=clockEl('clockTrialUnit').value==='h';
- field.max=hours?'48':'3600';
- field.value=hours?'1':'60';
-});
-clockEl('clockTerminal').addEventListener('close',()=>{if(trialRunning)trialCancel=true;});
 clockEl('clockTrialCancel').addEventListener('click',()=>{trialCancel=true;clockMessage('Deteniendo al finalizar el tramo actual…');});
+clockEl('clockTerminal').addEventListener('close',()=>{if(trialRunning)trialCancel=true;});
 clockEl('clockTrial').addEventListener('click',()=>{
- const unit=clockEl('clockTrialUnit').value;
- const duration=Number(clockEl('clockTrialDuration').value);
- const max=unit==='h'?48:3600;
- const ship=clockData?.naves?.find(n=>n.id===clockEl('clockTrialShip').value);
- if(!['s','h'].includes(unit)||!Number.isInteger(duration)||duration<1||duration>max){
-  clockMessage(unit==='h'?'Introduce entre 1 y 48 horas enteras.':'Introduce entre 1 y 3600 segundos enteros.');return;
- }
- if(!clockAuthorized()||clockBusy)return;
- const blocker=clockIndividualReason(ship);
- if(blocker){clockMessage(blocker);return;}
- const id=ship.id, limit=duration*(unit==='h'?3600:1);
- const intended=id==='ARES-00'?limit:Math.min(limit,ship.desfase_fisico_segundos);
- if(!confirm('Confirmar avance individual de '+id+' hasta '+clockDuration(intended)+' sin mover el reloj maestro?'))return;
- const initialClockVersion=clockData.reloj.version;
- let version=ship.version_estado;
+ const id=clockEl('clockTrialShip').value, duration=Number(clockEl('clockTrialDuration').value);
+ const limit=duration*({s:1,m:60,h:3600}[clockEl('clockTrialUnit').value]||0);
+ if(!Number.isSafeInteger(limit)||limit<1||limit>172800){clockMessage('Introduce una duración entre 1 segundo y 48 horas.');return;}
+ if(!confirm('Avanzar '+id+' '+clockDuration(limit)+' y dejar la selección pausada?'))return;
  trialRunning=true;trialCancel=false;
  clockRun(async()=>{
-  let done=0,reason='';
+  let done=0,reason='',incidences=[];
   try{
-   while(done<limit-0.00001&&!trialCancel&&clockAuthorized()&&clockEl('clockTerminal').open){
-    const segundos=Math.min(3600,Math.max(1,Math.ceil(limit-done-0.00001)));
-    const r=await clockRequest('/api/reloj/avance-individual',{method:'POST',body:{
-     nave_id:id,segundos,confirmar:true,version_estado:version,version_reloj:initialClockVersion
-    }});
-    if(!Number.isFinite(r.segundos_avanzados)||r.segundos_avanzados<0||r.segundos_avanzados>segundos+0.00001||
-       !Number.isSafeInteger(r.version_estado)||r.nave_id!==id)throw Error('Respuesta inválida; actualiza la lectura antes de continuar.');
-    done+=r.segundos_avanzados;version=r.version_estado;
-    clockMessage('Avance '+id+': '+clockDuration(done)+' / '+clockDuration(intended)+' · H₂ '+r.h2.toFixed(2)+' kg · O₂ '+r.o2.toFixed(2)+' kg');
-    if(r.interrumpida){reason='INCIDENCIA: '+r.motivo;break;}
-    if(r.alcanzado_maestro){reason='TIEMPO MAESTRO ALCANZADO';break;}
-    if(r.segundos_avanzados<=0.00001)throw Error('El servidor no ha avanzado el tiempo.');
-   }
-   if(!reason)reason=trialCancel||!clockEl('clockTerminal').open?'DETENIDO':!clockAuthorized()?'SESIÓN CADUCADA':'COMPLETADO';
    await clockRefresh();
-   clockMessage(id+': '+clockDuration(done)+' · '+reason);
+   if(id==='FLOTA'){
+    if(clockData.reloj.estado==='NO_INICIADO'){
+     await postClock('/api/reloj/accion',{accion:'iniciar'});await clockRefresh();
+    }
+    await pauseFleet();
+    if(clockData.naves.every(n=>n.reloj_pausado))throw Error('Todas las naves están en pausa individual. Selecciona una nave.');
+   }else await pauseShip(id);
+   while(done<limit-0.00001&&!trialCancel&&clockAuthorized()&&clockEl('clockTerminal').open){
+    let seconds=Math.min(id==='FLOTA'?14400:3600,Math.ceil(limit-done-0.00001));
+    let r;
+    if(id==='FLOTA'){
+     r=await postClock('/api/reloj/avanzar',{segundos:seconds});
+     done+=seconds;
+     const incidents=(r.naves||[]).filter(n=>n.interrumpida);
+     if(incidents.length)incidences.push(...incidents.map(n=>n.nave_id+': '+n.motivo));
+    }else{
+     const n=currentShip(id);
+     r=await postClock('/api/reloj/avance-individual',{nave_id:id,segundos:seconds,confirmar:true,version_estado:n.version_estado,version_reloj:clockData.reloj.version});
+     if(!Number.isFinite(r.segundos_avanzados)||r.segundos_avanzados<0||r.segundos_avanzados>seconds+0.00001)throw Error('Respuesta inválida');
+     done+=r.segundos_avanzados;
+     if(r.interrumpida)reason='INCIDENCIA: '+r.motivo;
+     if(!reason&&r.segundos_avanzados<=0.00001)throw Error('No se ha producido avance.');
+    }
+    await clockRefresh();
+    clockMessage(id+' · '+clockDuration(done)+' / '+clockDuration(limit));
+    if(id==='FLOTA'&&clockData.naves.every(n=>n.reloj_pausado)){reason='TODAS LAS NAVES INTERRUMPIDAS';break;}
+    if(reason)break;
+   }
+   clockMessage(id+' · '+clockDuration(done)+' · '+(reason||(trialCancel?'DETENIDO':done>=limit-0.00001?'COMPLETADO':'INTERRUMPIDO'))+(incidences.length?' · Incidencias: '+incidences.join(' · '):''));
   }catch(e){
-   // Nunca repetir automáticamente una petición cuyo resultado pueda ser incierto.
    try{await clockRefresh();}catch{clockData=null;}
-   clockMessage(id+': '+clockDuration(done)+' confirmado(s) · '+(e.message||'Error de conexión')+' · Revisa la lectura antes de continuar.');
+   clockMessage(id+' · '+clockDuration(done)+' confirmado(s) · '+e.message+' · Revisa antes de repetir.');
   }finally{trialRunning=false;}
  });
 });

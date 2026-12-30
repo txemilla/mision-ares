@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARES — Expedición a Marte · 2026.12.30.15</title>
+<title>ARES — Expedición a Marte · 2026.12.30.16</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -105,8 +105,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <link rel="stylesheet" href="energia.b076c81da569.css">
 </head>
 <body>
-<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PUBLICACIÓN 2026.12.30.15</small></header>
-<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.15</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
+<header><strong>ARES // EXPEDICIÓN A MARTE</strong><small>PUBLICACIÓN 2026.12.30.16</small></header>
+<details id="settings" class="settings"><summary>CONFIGURACIÓN</summary><div class="toolbar"><span class="help" id="releaseStatus">RECURSOS: 2026.12.30.16</span><button type="button" class="action" onclick="forceReleaseRefresh()">↻ BUSCAR ACTUALIZACIÓN</button></div><div id="audioToolbar" class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><button id="audioToggle" class="action" type="button" onclick="toggleAudio()">▶ ACTIVAR SONIDO</button><label class="help" for="audioVolume">VOLUMEN</label><input id="audioVolume" type="range" min="0" max="100" value="35" oninput="changeVolume(this.value)" aria-label="Volumen del sonido"></div>
 <div class="toolbar" style="justify-content:center;border-top:1px solid #31523a"><label class="help"><input type="checkbox" checked onchange="document.body.classList.toggle('ares-static-flow',!this.checked)"> ANIMAR FLECHAS DE TRANSFERENCIA</label></div>
 <p id="audioStatus" class="help" role="status" style="text-align:center;margin:0 12px 12px">Sonido desactivado</p>
 </details>
@@ -185,17 +185,15 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 
 <dialog id="bridgeInfo"><h2 id="bridgeInfoTitle"></h2><p id="bridgeInfoText"></p><form method="dialog"><button class="action">CERRAR</button></form></dialog>
 <dialog id="clockTerminal" aria-labelledby="clockTitle">
-<h2 id="clockTitle">ARES-00 // RELOJ MAESTRO</h2>
+<h2 id="clockTitle">ARES-00 // CONTROL TEMPORAL</h2>
 <p class="help">Acceso docente verificado por el servidor. Consulta automática cada 60 s con el terminal abierto. No modifica la misión al abrir o consultar.</p>
 <form id="clockLogin"><label for="clockKey">CLAVE DOCENTE DE CLOUDFLARE</label><p><input id="clockKey" type="password" class="access-field" autocomplete="off" required></p><button class="action">CONECTAR</button></form>
 <div id="clockControls" hidden>
-<div class="clock-metrics"><div><small>ESTADO</small><strong id="clockState">—</strong></div><div><small>TIEMPO MAESTRO</small><strong id="clockTime">—</strong></div><div><small>FACTOR</small><strong id="clockFactor">—</strong></div></div>
-<div class="clock-actions"><button class="action" data-master="iniciar">INICIAR</button><button class="action" data-master="pausar">PAUSAR</button><button class="action" data-master="reanudar">REANUDAR</button><button class="action" id="clockRefresh">ACTUALIZAR LECTURA</button></div>
-<div class="clock-actions"><label>Avance maestro (s) <input id="clockSeconds" type="number" min="1" max="14400" step="1" value="60"></label><button class="action" id="clockAdvance">AVANZAR</button></div>
-<div class="clock-actions"><label>Nave <select id="clockTrialShip"></select></label><label>Duración <input id="clockTrialDuration" type="number" min="1" max="3600" step="1" value="60"></label><label>Unidad <select id="clockTrialUnit"><option value="s" selected>segundos</option><option value="h">horas</option></select></label><button class="action" id="clockTrial">AVANCE INDIVIDUAL AUTORIZADO</button><button class="action" id="clockTrialCancel" disabled>DETENER AVANCE</button></div><p class="help" id="clockTrialInfo" aria-live="polite"></p>
-<p class="help">Avance individual: 1–3600 s o 1–48 h; maestro pausado; tramos de hasta 1 h. El alumnado permanece en pausa y no supera al maestro. ARES-00 requiere el resto de la flota pausado y puede avanzar más allá del maestro.</p>
-<p class="help">Máximo 4 h por petición. Más de 1 h requiere hibernación segura. Antes de avanzar o reanudar, sincroniza las naves pendientes.</p>
-<h3>ESTADO DE LA FLOTA</h3><div style="overflow:auto"><table class="clock-table"><thead><tr><th>Nave</th><th>Tiempo físico</th><th>Sincronización pendiente</th><th>Desfase físico</th><th>Estado</th><th>Operaciones</th></tr></thead><tbody id="clockFleet"></tbody></table></div>
+<div class="clock-actions"><label>Seleccionar <select id="clockTrialShip"></select></label><button class="action" id="clockMarcha">MARCHA</button><button class="action" id="clockPausa">PAUSA</button></div>
+<div class="clock-actions"><label>Duración <input id="clockTrialDuration" type="number" min="1" max="172800" step="1" value="60"></label><label>Unidad <select id="clockTrialUnit"><option value="s">segundos</option><option value="m">minutos</option><option value="h">horas</option></select></label><button class="action" id="clockTrial">AVANZAR</button><button class="action" id="clockTrialCancel" disabled>DETENER AVANCE</button></div>
+<p id="clockTrialInfo" class="help">El avance deja la selección pausada. El avance de flota respeta las pausas individuales; MARCHA de flota reanuda las naves sin incidencia. Los saltos colectivos superiores a una hora requieren hibernación segura.</p>
+<h3>ESTADO DE LA FLOTA</h3><div style="overflow:auto"><table class="clock-table"><thead><tr><th>Nave</th><th>Tiempo simulado</th><th>Estado</th></tr></thead><tbody id="clockFleet"></tbody></table></div>
+<div class="clock-actions"><button class="action" id="clockRefresh">ACTUALIZAR LECTURA</button></div>
 <div class="clock-actions"><button class="action" id="clockLogout">CERRAR SESIÓN DOCENTE</button></div>
 </div>
 <p id="clockMessage" role="status" aria-live="polite"></p>
@@ -218,12 +216,12 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 </div>
 <p id="crewEnergyMessage" role="status" aria-live="polite"></p>
 </dialog>
-<dialog id="energyTelemetryLogin"><h2 id="energyTelemetryTitle">TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
+<dialog id="reactorTelemetryLogin"><h2>TERMINAL 06 · IDENTIFICACIÓN</h2><form id="reactorTelemetryForm"><label for="reactorTelemetryKey">Clave Cloudflare de tu nave</label><p><input id="reactorTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="reactorTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog><dialog id="energyTelemetryLogin"><h2 id="energyTelemetryTitle">TERMINAL 05 · IDENTIFICACIÓN</h2><form id="energyTelemetryForm"><label for="energyTelemetryKey">Clave de acceso Cloudflare de la nave</label><p><input id="energyTelemetryKey" type="password" autocomplete="off" required class="access-field"></p><button class="action">CONECTAR</button></form><p id="energyTelemetryError" role="status"></p><form method="dialog"><button class="action">CANCELAR</button></form></dialog>
 <script src="js/energia/monitor.js?v=2026.12.29.8"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
 <script src="js/reactor/terminal06.js?v=2026.12.30.14"></script>
-<script src="js/reactor/consola.js?v=2026.12.30.14"></script>
+<script src="js/reactor/consola.js?v=2026.12.30.16"></script>
 <script src="js/energia/reactor.js?v=2026.12.30.14"></script>
 <script src="js/energia/redes.js?v=2026.12.30.8"></script>
 <script src="js/energia/cargas.js?v=2026.12.29.11"></script>
@@ -232,14 +230,14 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/termico.js?v=2026.12.30.8"></script>
 <script src="js/energia/alarmas.js?v=2026.12.29.8"></script>
 <script src="js/energia/sinoptico.js?v=2026.12.30.15"></script>
-<script src="js/energia/telemetria.js?v=2026.12.30.14"></script>
+<script src="js/energia/telemetria.js?v=2026.12.30.16"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.30.10"></script>
 <script src="energia.e29a0f84f0da.js"></script>
 <script src="energia_ares01_2026_12_23_2.js"></script>
-<script src="puente_ares00_2026_12_23_2.js?v=2026.12.30.9"></script>
+<script src="puente_ares00_2026_12_23_2.js?v=2026.12.30.16"></script>
 <script>
-const ARES_RELEASE='2026.12.30.15';
+const ARES_RELEASE='2026.12.30.16';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {
@@ -407,7 +405,7 @@ function showEngineeringView(view){
  window.AresConsolaReactor.show(view===8);
  document.getElementById("energyTelemetryTitle").textContent="TERMINAL "+([7,8].includes(view)?"06":"05")+" · IDENTIFICACIÓN";
  if(view===5||view===6)window.AresTerminal.enter(selectedShip);
- else if([7,8].includes(view)&&selectedShip==="ARES-00")window.AresTelemetria.enter(selectedShip);
+ else if([7,8].includes(view))window.AresTelemetria.enter(selectedShip);
  else window.AresTerminal.leave();
  const root=document.getElementById('engineeringHotspots');root.replaceChildren();
  config.zones.forEach(z=>{
