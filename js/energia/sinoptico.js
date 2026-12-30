@@ -126,14 +126,15 @@
     ctx.restore();
     const pages=Math.max(1,Math.ceil(rows.length/tableSize)),page=Math.min(pages-1,window.AresNavegacion?.page||0);
     const end=rows.length-page*tableSize, visible=rows.slice(Math.max(0,end-tableSize),end);
-    const columns=[58,185,305,425,545,665,785,902];
-    label(ctx,'TABLA DE MEDIDAS · POTENCIAS EN kW',40,409,15);
+    const mechanical=rows.some(a=>a.rotor);
+    const columns=mechanical?[53,142,237,332,427,522,617,712,807,902]:[58,185,305,425,545,665,785,902];
+    label(ctx,mechanical?'TABLA · POTENCIAS kW · ROTOR AISLADO (UE FICTICIA)':'TABLA DE MEDIDAS · POTENCIAS EN kW',40,409,14);
     label(ctx,'PÁG. '+(page+1)+'/'+pages,920,409,14,'right',C.dim);
-    ['t (s)','Disp. (%)','Disp. kW','Virtual','PEM','Baterías','Demanda','Déficit'].forEach((v,i)=>label(ctx,v,columns[i],430,14,'center',C.dim));
+    ['t (s)','Disp. (%)','Disp. kW','Virtual','PEM','Baterías','Demanda','Déficit',...(mechanical?['Giro (%)','E rot. UE']:[])].forEach((v,i)=>label(ctx,v,columns[i],430,14,'center',C.dim));
     for(let i=0;i<visible.length;i++){
       const a=visible[i],y=454+i*24;
       if(i%2===1){ctx.fillStyle='#0b1b10';ctx.fillRect(24,y-17,912,24);}
-      [a.t,a.pct,a.disp,a.gen,a.pem,a.bat,a.demand,a.deficit].forEach((v,j)=>label(ctx,fmt(v),columns[j],y,15,'center'));
+      [a.t,a.pct,a.disp,a.gen,a.pem,a.bat,a.demand,a.deficit,...(mechanical?[a.rotor?.giro,a.rotor?.energia]:[])].forEach((v,j)=>label(ctx,fmt(v),columns[j],y,15,'center'));
     }
     label(ctx,'SIN INTERPOLAR · '+rows.length+(rows.length===1?' MUESTRA':' MUESTRAS')+' · MEMORIA LOCAL',40,580,14);
     if(pages>1)label(ctx,window.AresNavegacion?.internal?'FLECHAS: PÁGINAS · ÍNDICE: SALIR':'ÍNDICE: ENTRAR EN TABLA',920,580,13,'right',C.dim);

@@ -31,6 +31,9 @@ window.AresTelemetria=(()=>{
     const inicio=d.energia?.estado?.rn300?.parada_ensayo?.inicio_h;
     if(x&&Number.isFinite(inicio))a.ensayo={inicio,t:x.tiempo_s,pct:x.disponibilidad_relativa_pct,
       disp:x.disponibilidad_kw,gen:x.potencia_kw,pem:x.pem_kw,bat:x.baterias_kw,demand:x.demanda_kw,deficit:x.deficit_kw};
+    const rotor=b.fisica?.transicion_energetica?.rotor_docente;
+    if(a.ensayo&&rotor?.tipo==='LECTURA'&&[rotor.giro_relativo_pct,rotor.energia_cinetica_ue].every(Number.isFinite))
+      a.ensayo.rotor={giro:rotor.giro_relativo_pct,energia:rotor.energia_cinetica_ue};
     // Una vuelta a un tiempo anterior inicia otro conjunto de muestras.
     if(samples.length&&h<samples.at(-1).h)samples=[];
     sampleShip=id;

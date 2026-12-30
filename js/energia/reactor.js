@@ -58,6 +58,9 @@
       ctx.fillStyle=C.bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.wire;ctx.lineWidth=1.4;ctx.strokeRect(x,y,w,h);
     }
     const ensayo=transition?.ensayo_disponibilidad;
+    const rotor=transition?.rotor_docente;
+    const rn=physical?.RN300;
+    const rotorText=rotor?'Giro relativo '+fmt(rotor.giro_relativo_pct)+' % · E cinética '+fmt(rotor.energia_cinetica_ue,2)+' UE':'Giro y energía cinética: N/D · ensayo no registrado';
     if(ensayo){
       const pct=v=>Number.isFinite(v)?fmt(v)+' %':'N/D';
       txt('ARES-00 · TRANSITORIO ELÉCTRICO DOCENTE',38,127,18,'left');
@@ -77,13 +80,18 @@
       const data=[['APORTE VIRTUAL',ensayo.potencia_kw],['PEM',ensayo.pem_kw],['BATERÍAS',ensayo.baterias_kw]];
       for(let i=0;i<data.length;i++){
         const [name,value]=data[i],x=38+i*301;
-        box(x,370,280,75);txt(name,x+140,394,16);txt(kw(value),x+140,427,22);
+        box(x,350,280,65);txt(name,x+140,372,16);txt(kw(value),x+140,400,22);
       }
-      txt('Energía almacenada en baterías: '+fmt(ensayo.energia_baterias_kWh,2)+' kWh',38,480,16,'left');
-      txt('Extracción térmica del banco '+kw(ensayo.entrada_termica_kw)+' · Rechazo '+kw(ensayo.rechazo_termico_kw),38,511,14,'left');
-      txt((orc?'ORC SUSPENDIDO':'ORC SIN MODELO')+' · GIRO Y GAS NO MODELIZADOS',38,546,14,'left',C.dim);
+      box(38,425,882,66);
+      txt('ROTOR DOCENTE AISLADO',52,445,16,'left');
+      txt(rotor?rotor.estado.replaceAll('_',' '):'N/D',905,445,14,'right',C.dim);
+      txt(rotorText,52,473,16,'left');
+      if(rotor)txt('Disipada '+fmt(rotor.energia_disipada_ue,2)+' UE',905,473,16,'right');
+      txt('Baterías: '+fmt(ensayo.energia_baterias_kWh,2)+' kWh · E banco térmico '+fmt(rn?.energia_termica_total_MJ,2)+' MJ',38,513,15,'left');
+      txt('T eq. caliente '+fmt(rn?.T_cal_K)+' K · fría '+fmt(rn?.T_fria_K)+' K · Remanente '+kw(rn?.remanente_kw),38,535,14,'left');
+      txt('Auxiliar '+kw(rn?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(rn?.evacuado_kw)+' · '+(orc?'ORC SUSPENDIDO':'ORC SIN MODELO'),38,557,14,'left',C.dim);
       line([[38,578],[920,578]]);
-      txt('CURVA DIDÁCTICA · NO REPRESENTA UNA TURBINA REAL · PERFIL DE EMERGENCIA',38,595,13,'left',C.dim);
+      txt('UE: UNIDAD FICTICIA · ROTOR SIN ACOPLAMIENTO · GIRO Y GAS FÍSICOS N/D',38,595,13,'left',C.dim);
       ctx.restore();return;
     }
     txt((ship||'ARES')+' · ESTADO RN/BR: '+estado,38,127,18,'left');
@@ -91,7 +99,7 @@
     line([[38,145],[920,145]]);
     if(transition){
       const virtual=Number.isFinite(transition.memoria_conversion_kw)?kw(transition.memoria_conversion_kw):'N/D';
-      txt('Memoria virtual BR: '+virtual+' · Cap. térmica virtual: '+kw(transition.capacidad_termica_virtual_kw),38,169,14,'left',C.dim);
+      txt(rotor?'Rotor docente aislado · '+rotorText:'Memoria virtual BR: '+virtual+' · Cap. térmica virtual: '+kw(transition.capacidad_termica_virtual_kw),38,169,14,'left',C.dim);
     }
     // Cadena energética: transferencia térmica indirecta, no conexión eléctrica RN-BR.
     box(38,183,190,104);txt('RN-300',133,212,22);txt('REACTOR NUCLEAR',133,238,15);txt('Máx. '+kw(p?.REACTOR_PT_MAX),133,266,16,'center',C.dim);
@@ -140,7 +148,8 @@
     }
     txt('Auxiliar '+kw(physical?.RN300?.extraccion_auxiliar_kw)+' · Evac. virtual '+kw(physical?.RN300?.evacuado_kw)+' · E banco '+fmt(physical?.RN300?.energia_termica_total_MJ)+' MJ',38,570,14,'left');
     line([[38,578],[920,578]]);
-    if(disconnected)txt('GIRO Y DINÁMICA DEL GAS: NO MODELIZADOS · RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
+    if(rotor)txt('ROTOR AISLADO · UE FICTICIA · SIN INFERIR GIRO NI GAS FÍSICOS',38,595,13,'left',C.dim);
+    else if(disconnected)txt('GIRO Y DINÁMICA DEL GAS: NO MODELIZADOS · RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
     else txt('CONVERSIÓN NOMINAL: '+kw(p?.REACTOR_PE_MAX)+' e  /  η '+(Number.isFinite(p?.REACTOR_RENDIMIENTO)?fmt(100*p.REACTOR_RENDIMIENTO,2)+' %':'— %')+'  ·  RECHAZO GLOBAL POR VALIDAR',38,595,13,'left',C.dim);
     ctx.restore();
   }
