@@ -18,8 +18,14 @@
       useGrouping:false,minimumFractionDigits:dec,maximumFractionDigits:dec
     }):'—';
   }
-  function draw(ctx){
+  function draw(ctx,mark=()=>{}){
     const {docente,remoto,f,r,b,p}=lectura();
+    // Realce visual exclusivamente de magnitudes existentes, nunca del
+    // esquema conceptual ni de una lectura no autorizada o bloqueada.
+    const live=remoto&&f?.estado!=='BLOQUEADO';
+    const pulse=(x,y,dx,dy,value)=>{if(live)mark(x,y,dx,dy,value);};
+    const gas=b?.estado==='DETENIDO'?null:b?.caudal_masico_kg_s;
+    const gasPulse=(x,y,dx,dy)=>pulse(x,y,dx,dy,gas);
     const kw=v=>fmt(v)+' kW';
     const eta=v=>fmt(Number.isFinite(v)?100*v:undefined,2)+' %';
     const estado={ENSAYO_NORMAL:'NORMAL',ENSAYO_PARADA:'PARADA',ENSAYO_REPOSO:'REPOSO',
@@ -82,7 +88,7 @@
       const flowColor=flowing?C.text:C.dim;
       route([[278,226],[355,226]],flowColor,flowing?[]:[4,4],2.2);
       route([[605,226],[680,226]],flowColor,flowing?[]:[4,4],2.2);
-      if(flowing){arrow(354,226,1,0,flowColor);arrow(679,226,1,0,flowColor);}
+      if(flowing){arrow(354,226,1,0,flowColor);arrow(679,226,1,0,flowColor);pulse(351,226,1,0,qAux);pulse(676,226,1,0,qAux);}
       txt(flowing?(activeAux?'CALOR':'PASIVO'):'SIN FLUJO',316,215,11);
       txt(flowing?'CALOR':'SIN FLUJO',642,215,11);
 
@@ -100,7 +106,7 @@
 
       const rejectFlow=Number.isFinite(qOut)&&qOut>1e-9;
       route([[805,299],[805,337]],rejectFlow?C.text:C.dim,rejectFlow?[]:[4,4],2.2);
-      if(rejectFlow)arrow(805,336,0,1,C.text);
+      if(rejectFlow){arrow(805,336,0,1,C.text);pulse(805,333,0,1,qOut);}
       box(680,337,250,100,['EVACUACIÓN VIRTUAL',kw(qOut),'RECHAZO GLOBAL N/D'],15);
 
       txt('BALANCE TÉRMICO DEL BANCO VIRTUAL',28,466,17,'left');
@@ -139,9 +145,9 @@
     route([[240,225],[267,225],[267,275],[240,275]],C.primary,[7,4]);
     arrow(267,259,0,1,C.primary);
     route([[345,275],[318,275],[318,225],[345,225]]);
-    arrow(318,241,0,-1);
+    arrow(318,241,0,-1);gasPulse(318,241,0,-1);
     route([[292,210],[292,300]],C.dim,[2,4],1);
-    route([[274,250],[310,250]],C.heat,[2,4],1.2);arrow(310,250,1,0,C.heat);
+    route([[274,250],[310,250]],C.heat,[2,4],1.2);arrow(310,250,1,0,C.heat);pulse(310,250,1,0,r?.transferencia_kw);
     txt('INTERCAMBIADOR',292,178,15);
     txt('TÉRMICO',292,195,14);
     if(docente){
@@ -150,8 +156,8 @@
     }
 
     // Gas de trabajo Brayton: aporte → turbina → lado caliente del recuperador.
-    route([[345,225],[420,225],[420,174],[500,174]]);arrow(488,174,1,0);
-    route([[600,174],[750,174],[750,280]]);arrow(750,272,0,1);
+    route([[345,225],[420,225],[420,174],[500,174]]);arrow(488,174,1,0);gasPulse(488,174,1,0);
+    route([[600,174],[750,174],[750,280]]);arrow(750,272,0,1);gasPulse(750,272,0,1);
     txt('GAS CALIENTE',427,160,14);
     txt('ESCAPE DE TURBINA',675,160,14);
 
@@ -163,7 +169,7 @@
     txt('EJE MECÁNICO',562,385,13,'left',C.dim);
     box(500,148,100,52,docente?['TURBINA',kw(b?.turbina_kw)]:['TURBINA'],docente?14:17);
     box(500,93,100,37,['ALTERNADOR'],13);
-    route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);
+    route([[600,111],[895,111]],C.text,[8,3,2,3],1.6);arrow(895,111,1,0,C.text);pulse(895,111,1,0,b?.electricidad_kw);
     txt(docente?'SALIDA ELÉCTRICA '+kw(b?.electricidad_kw):'SALIDA ELÉCTRICA',745,101,14);
     if(docente){
       txt('η '+eta(b?.rendimiento),745,131,15);
@@ -173,34 +179,34 @@
     // Recuperador interno en contracorriente: el gas de escape cede calor
     // al gas comprimido sin mezclarse con él.
     route([[680,280],[680,240],[440,240],[440,275],[345,275]]);
-    arrow(456,240,-1,0);arrow(355,275,-1,0);
+    arrow(456,240,-1,0);gasPulse(456,240,-1,0);arrow(355,275,-1,0);gasPulse(355,275,-1,0);
     box(642,280,158,90,[]);
-    route([[680,370],[680,280]]);arrow(680,290,0,-1);
-    route([[750,280],[750,370]]);arrow(750,360,0,1);
+    route([[680,370],[680,280]]);arrow(680,290,0,-1);gasPulse(680,290,0,-1);
+    route([[750,280],[750,370]]);arrow(750,360,0,1);gasPulse(750,360,0,1);
     route([[715,286],[715,364]],C.dim,[2,4],1);
-    route([[742,325],[688,325]],C.heat,[2,4],1.2);arrow(688,325,-1,0,C.heat);
+    route([[742,325],[688,325]],C.heat,[2,4],1.2);arrow(688,325,-1,0,C.heat);pulse(688,325,-1,0,b?.recuperador_interno_kw);
     txt('RECUPERADOR',810,316,15,'left');
     txt('INTERNO',810,334,14,'left');
     if(docente)txt(kw(b?.recuperador_interno_kw),810,354,15,'left');
     txt('GAS PRECALENTADO',635,226,14,'center',C.dim);
 
     // Tras el recuperador se extrae calor útil y se enfría el gas restante.
-    route([[750,370],[750,410]]);arrow(750,402,0,1);
+    route([[750,370],[750,410]]);arrow(750,408,0,1);gasPulse(750,408,0,1);
     box(690,410,125,50,['RECUPERACIÓN','CALOR'],14);
-    route([[750,460],[750,485]]);arrow(750,479,0,1);
+    route([[750,460],[750,485]]);arrow(750,479,0,1);gasPulse(750,479,0,1);
     box(690,485,125,50,['ENFRIADOR'],16);
-    route([[815,435],[845,435]],C.heat,[2,4],1.5);arrow(845,435,1,0,C.heat);
+    route([[815,435],[845,435]],C.heat,[2,4],1.5);arrow(845,435,1,0,C.heat);pulse(845,435,1,0,r?.calor_util_kw);
     txt('CALOR ÚTIL',892,430,14);txt('NAVE',892,448,14);
     if(docente)txt(kw(r?.calor_util_kw),892,466,15);
-    route([[815,510],[845,510]],C.heat,[2,4],1.5);arrow(845,510,1,0,C.heat);
+    route([[815,510],[845,510]],C.heat,[2,4],1.5);arrow(845,510,1,0,C.heat);pulse(845,510,1,0,b?.enfriador_kw);
     txt(docente?'CALOR DEL':'RECHAZO',892,503,14);txt(docente?'ENFRIADOR*':'RADIADORES',892,521,13);
     if(docente)txt(kw(b?.enfriador_kw),892,539,15);
 
     // Retorno del gas enfriado al compresor y del comprimido al recuperador.
-    route([[750,535],[750,550],[550,550],[550,492]]);arrow(550,500,0,-1);
+    route([[750,535],[750,550],[550,550],[550,492]]);arrow(550,500,0,-1);gasPulse(550,500,0,-1);
     txt('GAS ENFRIADO',646,568,14,'center',C.dim);
     box(500,423,100,69,docente?['COMPRESOR',kw(b?.compresor_kw)]:['COMPRESOR'],14);
-    route([[600,458],[680,458],[680,370]]);arrow(680,379,0,-1);
+    route([[600,458],[680,458],[680,370]]);arrow(680,379,0,-1);gasPulse(680,379,0,-1);
     txt('GAS',647,475,12);txt('COMPRIMIDO',647,491,12);
 
     if(docente){

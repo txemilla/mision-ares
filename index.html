@@ -40,11 +40,11 @@ body.in-bridge #bridge{display:flex}
 #crewEnergyMessage{white-space:pre-line;overflow-wrap:anywhere}
 #energySynoptic,#reactorSynoptic{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block}#energySynoptic[hidden],#reactorSynoptic[hidden]{display:none}#engineeringHotspots{z-index:2}
 /* Capa recortada a las flechas activas, sin redibujar el terminal. */
-#energyFlowPulse{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block;animation:ares-flow-pulse 1s steps(1,end) infinite}
-#energyFlowPulse[hidden],#energyFlowPulse.flow-suspended,#energySynoptic[hidden]+#energyFlowPulse,#engineeringScene:not([data-view="6"]) #energyFlowPulse{display:none!important}
+#energyFlowPulse,#reactorFlowPulse{position:absolute;left:6%;top:9%;width:88%;height:72%;pointer-events:none;z-index:1;display:block;animation:ares-flow-pulse 1s steps(1,end) infinite}
+#energyFlowPulse[hidden],#energyFlowPulse.flow-suspended,#energySynoptic[hidden]+#energyFlowPulse,#engineeringScene:not([data-view="6"]) #energyFlowPulse,#reactorFlowPulse[hidden],#reactorFlowPulse.flow-suspended,#reactorSynoptic[hidden]+#reactorFlowPulse,#engineeringScene:not([data-view="8"]) #reactorFlowPulse{display:none!important}
 @keyframes ares-flow-pulse{0%,100%{opacity:1}50%{opacity:0}}
-body.ares-static-flow #energyFlowPulse{animation:none;opacity:1}
-@media(prefers-reduced-motion:reduce){#energyFlowPulse{animation:none;opacity:1}}
+body.ares-static-flow #energyFlowPulse,body.ares-static-flow #reactorFlowPulse{animation:none;opacity:1}
+@media(prefers-reduced-motion:reduce){#energyFlowPulse,#reactorFlowPulse{animation:none;opacity:1}}
 #armarioIndicadores{position:absolute;inset:0;pointer-events:none;z-index:1}#armarioIndicadores[hidden]{display:none}#armarioIndicadores img{position:absolute;object-fit:fill;display:block}#engineering #engineeringScene #armarioIndicadores img[hidden]{display:none!important}#armarioPrueba[hidden],#armarioConexion[hidden],#armarioEstado[hidden]{display:none}
 #armarioMonitor{position:absolute;left:50.7084%;top:50.5541%;width:24.6085%;height:19.6931%;pointer-events:none;z-index:1;display:block}#armarioMonitor[hidden]{display:none}
 #terminalShipPlate{position:absolute;left:6.35%;top:92.95%;width:10.7%;height:3.55%;background:#160e09;color:#e5c6a1;display:flex;align-items:center;justify-content:center;font:normal 2.0cqw monospace;letter-spacing:0;pointer-events:none;z-index:1;border-radius:2px} #terminalShipPlate[hidden]{display:none} #engineeringScene{container-type:inline-size}
@@ -125,6 +125,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <canvas id="energyFlowPulse" width="520" height="112" hidden aria-hidden="true"></canvas>
 <div id="energyAlert" class="ares-alarm-slot" hidden aria-live="polite"><button type="button" class="ares-alarm" id="energyAlertButton"></button></div>
 <canvas id="reactorSynoptic" width="960" height="640" hidden aria-label="Terminal 06: sinóptico funcional RN-300 y BR-90"></canvas>
+<canvas id="reactorFlowPulse" width="1" height="1" hidden aria-hidden="true"></canvas>
 <div id="reactorControlPanel" hidden aria-label="Control virtual del banco docente">
  <div class="reactor-control-body">
   <p id="reactorControlState"></p>
@@ -212,8 +213,8 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/monitor.js?v=2026.12.29.8"></script>
 <script src="js/energia/armario.js?v=2026.12.27.15"></script>
 <script src="js/reactor/armario.js?v=2026.12.28.10"></script>
-<script src="js/reactor/terminal06.js?v=2026.12.29.5"></script>
-<script src="js/reactor/consola.js?v=2026.12.29.11"></script>
+<script src="js/reactor/terminal06.js?v=2026.12.30.3"></script>
+<script src="js/reactor/consola.js?v=2026.12.30.3"></script>
 <script src="js/energia/reactor.js?v=2026.12.30.2"></script>
 <script src="js/energia/redes.js?v=2026.12.30.2"></script>
 <script src="js/energia/cargas.js?v=2026.12.29.11"></script>
@@ -221,7 +222,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="js/energia/pem.js?v=2026.12.30.2"></script>
 <script src="js/energia/termico.js?v=2026.12.30.2"></script>
 <script src="js/energia/alarmas.js?v=2026.12.29.8"></script>
-<script src="js/energia/sinoptico.js?v=2026.12.30.2"></script>
+<script src="js/energia/sinoptico.js?v=2026.12.30.3"></script>
 <script src="js/energia/telemetria.js?v=2026.12.29.11"></script>
 <script src="js/energia/terminal.js?v=2026.12.27.11"></script>
 <script src="js/energia/navegacion.js?v=2026.12.28.7"></script>
@@ -229,7 +230,7 @@ body.in-engineering:has(#engineeringScene[data-view="6"],#engineeringScene[data-
 <script src="energia_ares01_2026_12_23_2.js"></script>
 <script src="puente_ares00_2026_12_23_2.js?v=2026.12.29.7"></script>
 <script>
-const ARES_RELEASE='2026.12.30.2';
+const ARES_RELEASE='2026.12.30.3';
 async function forceReleaseRefresh(){
  const status=document.getElementById('releaseStatus');status.textContent='COMPROBANDO PUBLICACIÓN…';
  try {

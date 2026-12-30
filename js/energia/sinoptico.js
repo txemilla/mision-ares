@@ -56,8 +56,8 @@
     arrowShape(ctx,x,y,dx,dy,active?C.wire:C.dim,1.4);
     if(active)pulses.push([x,y,dx,dy]);
   }
-  function updateFlowLayer(pulses) {
-    const layer=document.getElementById('energyFlowPulse');
+  function updateFlowLayer(pulses,id='energyFlowPulse') {
+    const layer=document.getElementById(id);
     if(!layer)return;
     const c=layer.getContext('2d');if(!c){layer.hidden=true;return;}
     if(!pulses.length){layer.hidden=true;return;}
@@ -80,7 +80,8 @@
   }
   // No hay temporizador JS ni llamadas al motor. La pestaña oculta no anima.
   document.addEventListener('visibilitychange',()=>{
-    document.getElementById('energyFlowPulse')?.classList.toggle('flow-suspended',document.hidden);
+    for(const id of ['energyFlowPulse','reactorFlowPulse'])
+      document.getElementById(id)?.classList.toggle('flow-suspended',document.hidden);
   });
   function junction(ctx,x,y) {
     ctx.fillStyle=C.wire; ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill();
@@ -227,5 +228,5 @@
     nav();
     updateFlowLayer(pulses);
   }
-  window.AresSinoptico={render,dibujarARES};
+  window.AresSinoptico={render,dibujarARES,updateFlowLayer};
 })();

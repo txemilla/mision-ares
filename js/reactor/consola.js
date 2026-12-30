@@ -4,7 +4,7 @@
 window.AresConsolaReactor=(()=>{
  'use strict';
  const C={text:'#a2e8ad',dim:'#78b987',wire:'#386c44',bg:'#030805'};
- const general={name:'GENERAL',title:'RN-300 / BR-90',draw:ctx=>window.AresReactorDetalle.draw(ctx)};
+ const general={name:'GENERAL',title:'RN-300 / BR-90',draw:(ctx,mark)=>window.AresReactorDetalle.draw(ctx,mark)};
  const control={name:'CONTROL',title:'PARADA / RECUPERACIÓN'};
  let active=0,mode='page',visible=false,phase='idle',message='',tone='',receipt=null,readAtSend=null,kind=null,version=null;
  const canvas=()=>document.getElementById('reactorSynoptic');
@@ -78,10 +78,13 @@ window.AresConsolaReactor=(()=>{
   msg.textContent=message;msg.className=tone;
  }
  function render(){
-  const c=canvas();if(!visible||!c||c.hidden){renderControl(false);return;}
+  const pulse=points=>window.AresSinoptico?.updateFlowLayer(points,'reactorFlowPulse');
+  const c=canvas();if(!visible||!c||c.hidden){pulse([]);renderControl(false);return;}
   const ps=pages();if(active>=ps.length)active=0;
   renderControl(mode==='page'&&ps[active]===control);
-  const ctx=c.getContext('2d');if(!ctx)return;
+  const ctx=c.getContext('2d');if(!ctx){pulse([]);return;}
+  const pulses=[];
+  const mark=(x,y,dx,dy,value)=>{if(Number.isFinite(value)&&value>1e-6)pulses.push([x,y,dx,dy,7,4]);};
   ctx.clearRect(0,0,c.width,c.height);ctx.save();
   function text(s,x,y,size=17,align='left',color=C.text){
    ctx.font=size+'px monospace';ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y);
@@ -105,7 +108,7 @@ window.AresConsolaReactor=(()=>{
     ...(docente()?['CONTROL: parada y recuperación virtual con confirmación.']:[])
    ];
    lines.forEach((s,i)=>text(s,40,130+i*48,18));
-  }else if(ps[active].draw)ps[active].draw(ctx);
+  }else if(ps[active].draw)ps[active].draw(ctx,mark);
   const width=Math.min(150,912/ps.length);
   ps.forEach((p,i)=>{
    const x=24+i*width;
@@ -114,6 +117,7 @@ window.AresConsolaReactor=(()=>{
   });
   text(String(active+1).padStart(2,'0')+' / '+String(ps.length).padStart(2,'0'),936,628,15,'right',C.dim);
   ctx.restore();
+  pulse(pulses);
  }
  el('reactorRequestStop').addEventListener('click',()=>{
   const {s,t,ready,recoveryReady}=current();
