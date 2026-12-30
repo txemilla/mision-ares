@@ -66,8 +66,9 @@ function clockDuration(s){
  const d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),sec=total%60;
  return (d?d+' d ':'')+[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
 }
+let clockReadAt=0;
 function clockRender(data){
- clockData=data;
+ clockData=data;clockReadAt=Date.now();
  const selector=clockEl('clockTrialShip'), previous=selector.value;
  selector.replaceChildren();
  for(const [id,label] of [['FLOTA','Toda la flota'],...data.naves.map(n=>[n.id,n.id])]){
@@ -78,7 +79,7 @@ function clockRender(data){
  for(const n of data.naves){
   const tr=document.createElement('tr');
   const pending=Number(n.segundos_pendientes)>0.00001;
-  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),n.reloj_pausado?'PAUSADA':data.reloj.estado==='ACTIVO'?'EN MARCHA':pending?'PAUSANDO':'PAUSADA']){
+  for(const val of [n.id,clockDuration(n.tiempo_simulado*3600),clockDuration(n.tiempo_simulado*3600+Number(n.segundos_pendientes||0)),n.reloj_pausado?'PAUSADA':data.reloj.estado==='ACTIVO'?'EN MARCHA':pending?'PAUSANDO':'PAUSADA']){
    const td=document.createElement('td');td.textContent=val;tr.append(td);
   }fleet.append(tr);
  }
@@ -168,7 +169,7 @@ clockEl('clockLogin').addEventListener('submit',e=>{
   clockToken=data.token;clockExpiry=data.expira;await clockRefresh();clockMessage('Acceso docente confirmado.');
  });
 });
-clockEl('clockRefresh').addEventListener('click',()=>clockRun(async()=>{await clockRefresh();clockMessage('Lectura actualizada.');}));
+
 clockEl('clockLogout').addEventListener('click',()=>clockRun(closeClockSession));
 clockEl('clockMarcha').addEventListener('click',()=>clockRun(async()=>{
  const id=clockEl('clockTrialShip').value;const blocked=await runSelection(id);clockMessage('Marcha · '+id+(blocked?.length?' · No reanudadas: '+blocked.join(' · '):''));
@@ -181,9 +182,17 @@ clockEl('clockPausa').addEventListener('click',()=>clockRun(async()=>{
 function clockAutoRead(){
  if(!clockEl('clockTerminal').open || document.hidden || clockBusy)return;
  if(clockToken && !clockAuthorized()){clockToken=null;clockExpiry=0;clockData=null;clockEl('clockFleet').replaceChildren();clockUI();clockMessage('Sesión docente caducada.');return;}
- if(clockAuthorized())clockRun(async()=>{await clockRefresh();});
+ if(clockAuthorized())clockRun(async()=>{await clockRefresh();for(const n of clockData.naves){if(!n.reloj_pausado&&n.segundos_pendientes>0.00001){const r=await postClock('/api/reloj/sincronizar',{nave_id:n.id});if(r.interrumpida)clockMessage(n.id+' · INCIDENCIA: '+r.motivo);}}await clockRefresh();});
 }
 setInterval(clockAutoRead,60000);
+setInterval(()=>{
+ if(!clockEl('clockTerminal').open||!clockAuthorized()||!clockData||clockBusy)return;
+ const rows=clockEl('clockFleet').children;
+ clockData.naves.forEach((n,i)=>{
+  const elapsed=!n.reloj_pausado&&clockData.reloj.estado==='ACTIVO'?Math.min(60,Math.max(0,(Date.now()-clockReadAt)/1000))*clockData.reloj.factor_tiempo:0;
+  if(rows[i]?.children[2])rows[i].children[2].textContent=clockDuration(n.tiempo_simulado*3600+Number(n.segundos_pendientes||0)+elapsed);
+ });
+},1000);
 document.addEventListener('visibilitychange',clockAutoRead);
 clockEl('clockTrialCancel').addEventListener('click',()=>{trialCancel=true;clockMessage('Deteniendo al finalizar el tramo actual…');});
 clockEl('clockTerminal').addEventListener('close',()=>{if(trialRunning)trialCancel=true;});

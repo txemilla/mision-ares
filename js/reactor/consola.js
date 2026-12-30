@@ -22,12 +22,13 @@ window.AresConsolaReactor=(()=>{
   const s=connected?t.data.energia?.estado:null;
   const f=connected?t.data.balance?.fisica:null;
   const stop=s?.rn300?.parada_ensayo;
-  const ready=connected&&!docente()?!!(s?.reactor&&s.profile==='N'):!!(s?.reactor&&s.profile==='N'&&!s.interrupcion_reloj&&s.rn300&&
+  const r=s?.rn300?.recuperacion_estrategica;
+  const cancelRecovery=connected&&docente()&&['PENDIENTE','ACTIVA'].includes(r?.estado);
+  const ready=cancelRecovery|| (connected&&!docente()?!!(s?.reactor&&s.profile==='N'):!!(s?.reactor&&s.profile==='N'&&!s.interrupcion_reloj&&s.rn300&&
    f?.estado==='ENSAYO_NORMAL'&&(!stop||stop.estado==='RECUPERADA')&&
    Array.isArray(s.scheduled)&&s.scheduled.length===0&&
    Array.isArray(s.faults)&&s.faults.length===0&&s.settings&&Object.keys(s.settings).length===0&&
-   ['A','B','E'].every(r=>s.net?.[r]===true));
-  const r=s?.rn300?.recuperacion_estrategica;
+   ['A','B','E'].every(r=>s.net?.[r]===true)));
   const recoveryReady=connected&&!docente()?!!(!s?.reactor&&s?.profile==='N'):!!(connected&&!s?.reactor&&s?.profile==='N'&&
     ['ACTIVA','REPOSO'].includes(stop?.estado)&&!['PENDIENTE','ACTIVA'].includes(r?.estado)&&
     !stop?.rearranque_pendiente&&
@@ -44,7 +45,7 @@ window.AresConsolaReactor=(()=>{
   const msg=el('reactorControlMessage');
   const stopLabels={PENDIENTE:'PARADA PENDIENTE',ACTIVA:'PARADA EN CURSO',REPOSO:'REACTOR EN REPOSO',RECUPERACION:'RECUPERACIÓN EN CURSO',RECUPERADA:'OPERACIÓN NORMAL RECUPERADA'};
   const rLabels={PENDIENTE:'RECUPERACIÓN AUTORIZADA',ACTIVA:'RECUPERACIÓN VIRTUAL ACTIVA',FINALIZADA:'RECUPERACIÓN FINALIZADA',INTERRUMPIDA:'RECUPERACIÓN INTERRUMPIDA'};
-  const offered=connected&&s?.reactor?'parada':'recuperacion';
+  const offered=connected&&(s?.reactor||['PENDIENTE','ACTIVA'].includes(r?.estado))?'parada':'recuperacion';
   const can=offered==='parada'?ready:recoveryReady;
   const fmt=v=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:2}):'N/D';
   const energy=Array.isArray(s?.banks)&&s.banks.every(Number.isFinite)?s.banks.reduce((a,b)=>a+b,0):null;
@@ -70,7 +71,7 @@ window.AresConsolaReactor=(()=>{
     phase='idle';
   }
   if(phase==='confirm')info.textContent=kind==='recuperacion'?'¿Confirmas la recuperación virtual de tu nave? No se cambiará el reloj con esta orden.':'¿Confirmas la parada programada? Se ejecutará al avanzar el reloj simulado.';
-  request.textContent=offered==='parada'?'SOLICITAR PARADA':'SOLICITAR RECUPERACIÓN';
+  request.textContent=offered==='parada'?(['PENDIENTE','ACTIVA'].includes(r?.estado)?'INTERRUMPIR RECUPERACIÓN':'SOLICITAR PARADA'):'SOLICITAR RECUPERACIÓN';
   confirm.textContent=kind==='recuperacion'?'CONFIRMAR RECUPERACIÓN':'CONFIRMAR PARADA';
   request.hidden=phase==='confirm';request.disabled=!can||!!t?.busy||phase!=='idle';
   confirm.hidden=phase!=='confirm';confirm.disabled=!can||!!t?.busy;
@@ -127,7 +128,7 @@ window.AresConsolaReactor=(()=>{
  el('reactorRequestStop').addEventListener('click',()=>{
   const {s,t,ready,recoveryReady}=current();
   if(!visible||mode!=='page'||pages()[active]!==control||t?.busy||phase!=='idle'||!(ready||recoveryReady))return;
-  kind=s.reactor?'parada':'recuperacion';version=t.data?.nave?.version_estado;
+  kind=ready?'parada':'recuperacion';version=t.data?.nave?.version_estado;
   phase='confirm';message='CONFIRMACIÓN REQUERIDA · ORDEN NO ENVIADA';tone='pending';render();
   el('reactorConfirmStop').focus();
  });

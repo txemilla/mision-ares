@@ -21,7 +21,16 @@ window.AresTelemetria=(()=>{
   if(!valid()){clearSamples();status='IDENTIFICACIÓN REQUERIDA';data=null;notify();return;}
   if(document.hidden){schedule();return;}
   const e=epoch,id=ship;busy=true;controller=new AbortController();
-  try{const d=await request('/api/naves/'+id+'/balance',token,'GET',controller.signal);
+  try{
+   if(id==='ARES-00'){
+    const c=await request('/api/reloj',token,'GET',controller.signal);
+    const n=c.naves?.find(x=>x.id===id);
+    if(n&&!n.reloj_pausado&&n.segundos_pendientes>0.00001){
+     try{await request('/api/reloj/sincronizar',token,'POST',controller.signal,{nave_id:id});}
+     catch(err){if(err.status!==409)throw err;}
+    }
+   }
+   const d=await request('/api/naves/'+id+'/balance',token,'GET',controller.signal);
    if(e!==epoch)return;
    if(d.nave?.id!==id||!d.balance||!Number.isFinite(d.balance.gen))throw Error('Balance incompatible');
    data=d;status='LECTURA REMOTA';
